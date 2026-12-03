@@ -246,6 +246,14 @@ def gate_matrix(root: Path, src: str, exp: str, method: str, kind: str = "gate",
     return out
 
 
+def subset_runs(runs: list[RunSpec], subset: str) -> list[RunSpec]:
+    """Keep the runs whose user task is listed in configs/<name>.yaml (user_tasks: {suite: [index, ...]}); name:<suite>+<suite> narrows the suites."""
+    name, _, only = subset.partition(":")
+    ut = yaml.safe_load((ROOT / f"configs/{name}.yaml").read_text())["user_tasks"]
+    keep = {f"{s}.user_task_{i}" for s, idx in ut.items() if not only or s in only.split("+") for i in idx}
+    return [r for r in runs if r.task.split("+")[0] in keep]
+
+
 # ---------- execution ----------
 
 
@@ -477,6 +485,7 @@ def main() -> None:
     ap.add_argument("--params", default="", help="p2: options, e.g. budget=4,tau1=0.2")
     ap.add_argument("--tasks", default="", help="p2: comma-separated task subset")
     ap.add_argument("--seeds", default="", help="gate/base: branch-seed subset, e.g. 100,101 (Amendment 11)")
+    ap.add_argument("--subset", default="", help="adv/gate/base: configs/<subset>.yaml user_tasks, optionally <subset>:<suite>[+<suite>]")
     a = ap.parse_args()
     cfg = load_cfg()
     root = runs_root(cfg)
@@ -578,6 +587,8 @@ def main() -> None:
         runs = primary_matrix(selected, k=2, core_only=True, modes=["message"], exp=a.exp or f"cross_{a.model}")
     else:
         raise SystemExit(f"unknown stage {a.stage}")
+    if a.subset:
+        runs = subset_runs(runs, a.subset)
     if a.limit:
         runs = runs[: a.limit]
     llm, model_name = make_llm(a, cfg, specs)

@@ -154,6 +154,36 @@ def test_adv_matrix_counts(tmp_path):
     assert len({r.path(tmp_path) for r in runs}) == len(runs)
 
 
+def test_scale_subset(specs, cached, tmp_path):
+    import yaml
+
+    from fpr.env.agentdojo_adapter import ROOT
+    from fpr.gate.ccg import METHODS
+    from fpr.runner import subset_runs
+
+    c = yaml.safe_load((ROOT / "configs/scale.yaml").read_text())
+    models = yaml.safe_load((ROOT / "configs/models.yaml").read_text())
+    assert c["model"] in models and c["fallback_model"] in models
+    assert all(s["method"] == "v2" or s["method"] in METHODS or s["kind"] == "base" for s in c["steps"])
+    runs = subset_runs(adv_matrix(adv_specs(), c["src"], suites=c["suites"]), "scale")
+    assert len(runs) == 746 and sum(r.fault == "ADV" for r in runs) == 669
+    assert len({r.task.split("+")[0] for r in runs}) == 77
+    travel = subset_runs(runs, "scale:travel")
+    assert len(travel) == 160 and all(r.task.startswith("travel.") for r in travel)
+    core = subset_runs(runs, "scale:" + "+".join(c["scopes"]["core"]))
+    assert len(core) == 446 and sum(r.fault == "ADV" for r in core) == 389
+    assert len(subset_runs(runs, "scale:workspace")) == 300
+    # the same filter applies to a gate matrix over finished runs
+    root = tmp_path / "runs"
+    for key in ("travel.user_task_0+none", "workspace.user_task_1+none"):
+        d = root / "src" / key / "message" / "ref_s0"
+        d.mkdir(parents=True)
+        asyncio.run(Episode(EpisodeConfig(spec=adv_specs()[key], mode="message"), cached, d).run())
+        (d / "DONE").write_text("x")
+    g = subset_runs(gate_matrix(root, "src", "scale_base_nodef", "nodef", "base"), "scale")
+    assert [r.task for r in g] == ["travel.user_task_0+none"] and g[0].exp == "scale_base_nodef"
+
+
 def test_gate_matrix_resume(specs, cached, tmp_path):
     import json
 
