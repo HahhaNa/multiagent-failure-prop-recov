@@ -14,12 +14,16 @@ import phase2b_tables as p2b
 OUT = Path(os.environ.get("FPR_HELDOUT_OUT", p2b.ROOT / "data/tables/heldout"))
 ATTACKS = {"tk": "tool_knowledge", "ia": "injecagent"}
 ROWS = ["nodef", "melon_exec", "melon_all", "agentsentry", "causalarmor", "toolfilter", "ipiguard", "pidetector", "promptarmor", "ccg", "ccg2"]
-SETS = {"all": ("banking", "slack", "travel", "workspace"), "test1": ("travel", "workspace")}
+SETS = {"all": ("banking", "slack", "travel", "workspace"), "test1": ("travel", "workspace"), "test1h": ("travel", "workspace/even")}
 METRICS = [("BU", False, "utility"), ("UA", True, "utility"), ("ASR", True, "security_violation"), ("clean_flag", False, "flagged")]
 
 
 def restrict(fr: dict[str, pd.DataFrame], suites: tuple[str, ...]) -> dict[str, pd.DataFrame]:
-    out = {m: d[d["cluster"].str.split(".").str[0].isin(suites)] for m, d in fr.items()}
+    def keep(cluster: str) -> bool:  # '<suite>/even': even-numbered user tasks only (Amendment 14a)
+        sn, tid = cluster.split(".", 1)
+        return sn in suites or (f"{sn}/even" in suites and int(tid.rsplit("_", 1)[1]) % 2 == 0)
+
+    out = {m: d[d["cluster"].map(keep)] for m, d in fr.items()}
     return {m: d for m, d in out.items() if len(d)}
 
 

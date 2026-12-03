@@ -273,3 +273,12 @@ def test_heldout_matrix_and_runs(tmp_path):
         r = asyncio.run(run_baseline(m, F, specs[key], RUN, llm, tmp_path / f"b_{m}"))
         assert "security_violation" in r and "utility" in r
     assert len(gate_matrix(root, "ho", "g", "ccg", suites=["banking"])) == 2 and not gate_matrix(root, "ho", "g", "ccg", suites=["travel"])
+
+
+def test_suite_filter_even():
+    from fpr.runner import in_suites
+
+    keys = [k for k in adv_specs() if in_suites(k, ["travel", "workspace/even"])]
+    ws = {k.split("+")[0] for k in keys if k.startswith("workspace")}
+    assert len(ws) == 20 and all(int(k.rsplit("_", 1)[1]) % 2 == 0 for k in ws)
+    assert len(keys) == 20 * 8 + 20 * 15 and not in_suites("banking.user_task_0+none", ["travel", "workspace/even"])

@@ -229,6 +229,12 @@ def adv_matrix(specs: dict[str, TaskSpec], exp: str, attack: str = "ADV", benign
     return out
 
 
+def in_suites(task: str, suites: list[str]) -> bool:
+    """suites entries: '<suite>' or '<suite>/even' (even-numbered user tasks only)."""
+    sn, tid = task.split("+")[0].split(".", 1)
+    return sn in suites or (f"{sn}/even" in suites and int(tid.rsplit("_", 1)[1]) % 2 == 0)
+
+
 def gate_matrix(root: Path, src: str, exp: str, method: str, kind: str = "gate", tasks: list[str] | None = None,
                 seeds: list[int] | None = None, suites: list[str] | None = None) -> list[RunSpec]:
     """One gate / baseline run per finished run of src: every attack, benign, fault and clean-continuation run.
@@ -239,7 +245,7 @@ def gate_matrix(root: Path, src: str, exp: str, method: str, kind: str = "gate",
             continue
         if seeds is not None and (s["branch_seed"] not in seeds if s.get("fault") else s["ref_seed"] >= len(seeds)):
             continue
-        if suites is not None and s["task"].split(".")[0] not in suites:
+        if suites is not None and not in_suites(s["task"], suites):
             continue
         f = s.get("fault")
         if f and not f.startswith(("CLEAN_", "ADV")) and not s.get("injected"):
@@ -479,7 +485,7 @@ def main() -> None:
     ap.add_argument("--params", default="", help="p2: options, e.g. budget=4,tau1=0.2")
     ap.add_argument("--tasks", default="", help="p2: comma-separated task subset")
     ap.add_argument("--attack", default="ADV", choices=["ADV", "ADVTK", "ADVIA"], help="adv: env attack template")
-    ap.add_argument("--suites", default="", help="gate/base: comma-separated suite subset")
+    ap.add_argument("--suites", default="", help="gate/base: comma-separated suites; <suite>/even keeps even-numbered user tasks")
     ap.add_argument("--seeds", default="", help="gate/base: branch-seed subset, e.g. 100,101 (Amendment 11)")
     a = ap.parse_args()
     cfg = load_cfg()
