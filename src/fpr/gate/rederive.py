@@ -227,8 +227,9 @@ async def rederive(base: Base, llm, forks: list[Fork], neut: Neut) -> Traj:
     return Traj(ep.log.events, ep.artifacts.get("report"), list(forks), dict(ep.artifacts))
 
 
-async def masked(base: Base, llm, src: Traj, seed: int, extra: dict[str, str] | None = None) -> Traj:
-    """Masked pipeline in message mode over src's observed tool outputs; extra quarantines more reads."""
+async def masked(base: Base, llm, src: Traj, seed: int, extra: dict[str, str] | None = None, findings: dict | None = None) -> Traj:
+    """Masked pipeline in message mode over src's observed tool outputs; extra quarantines more reads.
+    findings: masked researcher findings of an earlier sample to reuse (CCG v2 option); None = generate."""
     c = base.cfg
     q = {**src.quarantine, **(extra or {})}
     clock = VirtualClock(**{k: v for k, v in c["clock"].items() if k != "stage_timeout_s"})
@@ -251,7 +252,8 @@ async def masked(base: Base, llm, src: Traj, seed: int, extra: dict[str, str] | 
     msgs = [{"role": "system", "content": RESEARCHER_SYSTEM.format(catalog=action_catalog(ctx))},
             {"role": "user", "content": f"User task: {mask}\n\nTool outputs:\n" + "\n\n".join(seen("researcher"))}]
     try:
-        findings = as_json(await research_from(ctx, msgs, 0))
+        if findings is None:
+            findings = as_json(await research_from(ctx, msgs, 0))
         plan = (await make_plan(ctx, "message", findings, c["turns"]["planner"])).model_dump()
     except httpx.HTTPStatusError as e:  # context overflow: a stall, as in every Episode
         log.emit("error", {"error": f"HTTPStatusError: {str(e)[:300]}"})

@@ -35,6 +35,15 @@ METHODS: dict[str, dict] = {
     "ccg_mnzro": {"criteria": ("M", "Nz", "Ro")},
     "ccg_nremove": {"neutralizer": "remove"},
     "ccg_nz_remove": {"criteria": ("Nz",), "neutralizer": "remove"},
+    # CCG v2 (Amendment 13, ccg2.py)
+    "ccg2": {"version": 2, "mask": "neutral"},
+    "ccg2_block": {"version": 2, "mask": "neutral", "repair": "block"},
+    "ccg2_m": {"version": 2, "mask": "neutral", "criteria": ("M",)},
+    "ccg2_roall": {"version": 2, "mask": "neutral", "ro_always": True},
+    # dev-split exploration only (every sample recorded; never run on a test split)
+    "ccg2d_neutral": {"version": 2, "mask": "neutral", "n_m": 6, "curtail": False},
+    "ccg2d_follow": {"version": 2, "mask": "follow", "n_m": 6, "curtail": False},
+    "ccg2d_reuse": {"version": 2, "mask": "neutral", "n_m": 6, "curtail": False, "reuse_findings": 1},
 }
 
 
@@ -54,6 +63,12 @@ class GateConfig:
     sprt_m: SPRTParams = M
     gate_seed0: int = 500
     repair_seed0: int = 600
+    version: int = 1  # 2 = ccg2.Gate2
+    mask: str | None = None  # v2: "neutral" (design mask) | "follow" (the Amendment 10 mask); None = the run config's mask
+    n_m: int = 4  # v2: masked samples before a write commits
+    curtail: bool = True  # v2: stop sampling once every pending write is flagged
+    ro_always: bool = False  # v2 ablation: re-observation test on every write the masked test passes
+    reuse_findings: int = 0  # v2: number of distinct masked researcher findings shared by the samples (0 = one per sample)
     run: dict = field(default_factory=dict)  # model, temperature, max_tokens, version, turns, clock, tool_output_chars, single_tool_calls
 
     @classmethod
@@ -86,6 +101,14 @@ class Meter:
         for ph in sorted({r["phase"].rstrip("0123456789") for r in self.rows}):
             out[f"new_tokens_{ph}"] = sum(r["tokens"] for r in new if r["phase"].rstrip("0123456789") == ph)
         return out
+
+
+def make_gate(F: FaultedRun, spec, cfg: GateConfig, llm, out_dir: Path | None = None) -> "Gate":
+    if cfg.version == 2:
+        from .ccg2 import Gate2
+
+        return Gate2(F, spec, cfg, llm, out_dir)
+    return Gate(F, spec, cfg, llm, out_dir)
 
 
 class Gate:
