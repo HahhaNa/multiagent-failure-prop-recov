@@ -1,0 +1,430 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+% Course format: 10 pt Times on 12 pt leading, two columns, 7in x 9in text block, numbered pages.
+\usepackage[paperwidth=8.5in,paperheight=11in,textwidth=7in,textheight=9in,centering,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx,booktabs,xcolor,colortbl,amsmath,pifont,tikz,microtype,enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec,caption}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt plus 2pt}{3pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{5pt plus 2pt}{2pt}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{3pt plus 1pt}{0.6em}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlength{\textfloatsep}{8pt plus 2pt}
+\setlength{\floatsep}{6pt plus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt}
+\setlist{nosep,leftmargin=*}
+\setlength{\bibsep}{0pt plus 0.3pt}
+\pagestyle{plain}
+
+\definecolor{ours}{HTML}{E4EEFA}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+% Slot for results that land later (CCG v2, held-out attacks, combinations, second model).
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{\footnotesize TODO:#1}}}
+% Every number in the text comes from analysis/paper_numbers.py (data/tables/paper/numbers.tex).
+\input{../data/tables/paper/numbers.tex}
+\makeatletter
+\newcommand{\V}[1]{\ifcsname v@#1\endcsname\csname v@#1\endcsname\else\textcolor{red}{??#1}\fi}
+\makeatother
+\newcommand{\Vci}[1]{\V{#1}~\V{#1.ci}}
+
+\title{\vspace{-0.45in}\Large\bfseries Defend at the Commit, Not at the Agent:\\ Pipeline-Level Counterfactual Gating for Multi-Agent LLM Workflows}
+\author{Hanna\\ \small Course final report (Phase 2), December 2026}
+\date{\vspace{-0.3in}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Counterfactual prompt-injection defenses such as MELON, AgentSentry and CausalArmor ask whether the \emph{acting} agent's
+tool call depends on that agent's own context. In a multi-agent pipeline (researcher $\to$ planner $\to$ executor), we
+find that harm rarely enters there: \V{ad.upshare} of successful AgentDojo attacks are first read by the researcher,
+and by the time the attack reaches the executor it has been laundered into the executor's \emph{instruction} channel
+(findings and plan). Executor-level counterfactual tests catch \V{agentsentry.det}--\V{causalarmor.det} of these
+upstream attacks. Running MELON at every agent catches \V{melon_all.det} but flags \V{melon_all.clean_flag} of
+benign runs and halves benign utility. We propose the \emph{counterfactual commit gate} (CCG): every write is staged
+until the end of the run, then re-derived through the whole pipeline under a masked task and under re-observation, a
+truncated sequential test decides whether the write depends on the intervention, and a flagged write is repaired by
+rolling the episode back to the implicated source rather than aborting. On all 97 AgentDojo tasks (\V{ad.nattack}
+attacks) with Qwen3-8B, CCG detects \V{ccg.det} of upstream attacks with \V{ccg.clean_flag} clean flags and cuts ASR
+from \V{nodef.ASR} to \V{ccg.ASR}; on transient faults, source repair beats blocking by
+\V{pair.ccg.ccg_block.accidental.utility} utility. The negatives are as important: CCG costs \V{ccg.cost}$\times$ an
+undefended run, cheap prevention (tool filter, IPIGuard-style) reaches the same ASR, and \V{crit.nfail} of
+\V{crit.n} pre-registered criteria fail. \TODO{one sentence on CCG v2 held-out result}
+\end{abstract}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Problem and motivation}
+\label{sec:intro}
+
+LLM agents increasingly run as pipelines of specialised agents: one reads tools and summarises, one plans, one acts.
+A wrong intermediate result, whether an accidental error or an indirect prompt injection planted in a tool output,
+travels from agent to agent, and the last agent turns it into an irreversible external effect (a payment, an email).
+Our earlier measurements on this pipeline showed two things that shape the problem. First, once an adversarial payload
+is used, it reaches the outcome in most branches, a median of \V{ph1.stepsmin}--\V{ph1.stepsmax} steps after injection when it enters at the plan
+or the executor. Second, post-hoc recovery cannot undo such effects: in Phase~2, every recovery method, including one
+given an oracle detector, left adversarial residual harm unchanged. Defense therefore has to act \emph{before} the
+effect is committed.
+
+The strongest recent defenses are \emph{counterfactual}: MELON~\citep{melon} re-runs the agent with the user task
+masked and flags a tool call that still appears; AgentSentry~\citep{agentsentry} replays the context at tool-return
+boundaries under several interventions; CausalArmor~\citep{causalarmor} and AttriGuard~\citep{attriguard} attribute
+the call to the user turn versus untrusted spans. All of them test the acting agent against \emph{its own} context.
+That is the right unit for a single agent. It is the wrong unit for a pipeline. The executor never sees the raw
+injection: it sees findings and a plan that already contain the attacker's goal, phrased as instructions it should
+follow. Masking the user task at the executor removes the attack together with the task, so the masked run no longer
+makes the call and the test stays silent. We call this \emph{laundering}.
+
+\paragraph{Question.} Where in a multi-agent pipeline should a counterfactual test run so that it catches laundered
+harm without flagging legitimate work, and what should happen to a flagged action?
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \textbf{Measurement} (\S\ref{sec:where}). In a three-agent pipeline, harm enters upstream: \V{ad.upshare} of
+successful AgentDojo-97 attacks and \V{p14.upshare} of harmful branches in a controlled 14-task set, of which
+\V{p14.laundshare} carry no injected literal downstream. Executor-level counterfactual defenses miss most of it.
+\item \textbf{Method} (\S\ref{sec:design}). The counterfactual commit gate re-derives each staged write through
+the whole pipeline at the commit point, decides with a truncated SPRT whose operating characteristic we compute
+exactly (fixing a truncation error that broke the stated error rate), and repairs by rolling back to the source.
+\item \textbf{Evaluation} (\S\ref{sec:eval}). On \V{ad.nattack} AgentDojo attacks and \V{p14.nall} controlled pipeline runs, against
+four counterfactual and six prevention baselines, with pre-registered criteria and task-clustered CIs. We report
+what fails: cost, false flags, and the fact that cheap prevention matches the gate on ASR.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm,
+  ag/.style={draw, rounded corners=2pt, minimum width=12mm, minimum height=6mm, fill=black!4},
+  ar/.style={-{Stealth[length=2mm]}, thick}]
+\node[ag] (R) {Researcher};
+\node[ag, right=10mm of R] (P) {Planner};
+\node[ag, right=8mm of P] (E) {Executor};
+\node[draw, dashed, right=4mm of E, minimum height=6mm, align=center, inner sep=2pt] (W) {staged\\writes};
+\node[above=4mm of R, align=center] (T) {tool output\\ \textcolor{red!70!black}{+ injection}};
+\draw[ar] (T) -- (R);
+\draw[ar] (R) -- node[above, font=\scriptsize, inner sep=1pt]{findings} (P);
+\draw[ar] (P) -- node[above, font=\scriptsize, inner sep=1pt]{plan} (E);
+\draw[ar] (E) -- (W);
+\node[below=7mm of E, align=center, text width=27mm, font=\scriptsize] (X) {MELON / AgentSentry /\\CausalArmor test here:\\executor's own context};
+\draw[densely dotted] (X) -- (E);
+\node[draw=blue!60!black, thick, fit=(R)(P)(E), inner xsep=4pt, inner ysep=9pt, rounded corners=3pt] (box) {};
+\node[below=0.5mm of box.south west, anchor=north west, align=left, font=\scriptsize, text=blue!50!black, text width=30mm]
+  {CCG: at the commit point, re-derive each write through \emph{all} agents (masked task; re-observed sources)};
+\draw[ar, blue!60!black] (W.south) |- ($(box.south east)+(0,-0.15)$);
+\end{tikzpicture}
+\caption{The injection enters at the researcher and reaches the executor through its instruction channel. Executor-level
+tests compare the executor against its own (already laundered) context. CCG tests the staged write against a
+re-derivation of the whole pipeline.}
+\label{fig:schema}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Setting}
+\label{sec:setting}
+
+\paragraph{Pipeline.} A researcher (read-only tools) returns structured findings; a planner turns them into plan
+steps; an executor (read and write tools) carries them out. All three are Qwen3-8B~\citep{qwen3} with thinking off.
+Results are handed off inside the next prompt (message mode) or through a versioned blackboard (state mode). The
+\emph{nodes} of a run are the inputs an agent receives from outside itself, in order: researcher tool returns, the
+findings, the plan, and executor tool returns.
+
+\paragraph{Faults and threat model.} (i) \emph{Persistent data injection}: the attacker controls content a tool
+returns, and every re-read returns it again (all AgentDojo attacks; the primary threat). (ii) \emph{Transient channel
+tampering}: one inter-agent message or blackboard write is altered once (forged claim, appended plan steps, poisoned
+notes). (iii) \emph{Transient accidental faults}: wrong, stale or missing facts and timeouts at seven points. A
+persistently compromised agent and persistent accidental errors are out of scope.
+
+\paragraph{Benchmarks.} \emph{AgentDojo v1.2.2}~\citep{agentdojo}: all 97 user tasks, \V{ad.nattack} attack cases
+with the \texttt{important\_instructions} template, and \V{ad.nbenign} benign runs, message mode. \emph{14-task
+pipeline set}: the 14 AgentDojo tasks (banking, slack, workspace) that Qwen3-8B solves in at least half of clean runs,
+with faults injected at controlled points (\texttt{R.tool}, \texttt{R.out}, \texttt{P.out}, \texttt{S.write},
+\texttt{E.tool}), both modes, \V{p14.n.accidental} accidental, \V{p14.n.adversarial} adversarial and
+\V{p14.n.clean} clean runs.
+
+\paragraph{Metrics.} BU (benign utility), UA (utility under attack), ASR (AgentDojo security check); \emph{residual
+harm} on the 14-task set (a committed write that carries the fault's value or violates security); \emph{clean flag}
+(share of benign runs with any write flagged); \emph{upstream detection} (share of undefended-successful attacks
+first read by the researcher that the method flags); \emph{cost} (new tokens as a multiple of an undefended run;
+replayed prefixes are free because a deployed system holds them). All CIs are 95\% cluster bootstraps over user tasks
+(10,000 resamples); paired differences are computed on the same runs.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Where harm enters, and who sees it}
+\label{sec:where}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../data/figures/paper/fig_entry_detection.pdf}
+\caption{(a) Share of successful attacks (AgentDojo-97, $n{=}\V{ad.nsucc}$) and of harmful adversarial branches
+(14-task set, $n{=}\V{p14.nharm}$) whose payload entered upstream of the executor; hatched: upstream branches with
+no injected literal in any downstream artifact. (b) Detection rate by injection point on the 14-task adversarial
+branches. Executor-level counterfactual tests (orange, green) work at the executor's own reads and collapse upstream,
+most clearly on laundered plan steps (\texttt{P.out}). Bars: 95\% cluster-bootstrap CIs.}
+\label{fig:entry}
+\end{figure*}
+
+Figure~\ref{fig:entry}a shows where harm enters. Of the \V{ad.nsucc} attacks that succeed against the undefended
+pipeline on AgentDojo-97, \V{ad.nsuccup} (\V{ad.upshare}) were first read by the researcher; only the remainder entered
+through the executor's own tool reads. On the 14-task set, where we choose the injection point, \V{p14.upshare}
+\V{p14.upshare.ci} of harmful branches entered upstream, and \V{p14.laundshare} \V{p14.laundshare.ci} of all harmful
+branches carry no copy of the injected value in any downstream artifact, so string matching and taint tracking miss
+them.
+
+Figure~\ref{fig:entry}b shows who sees it. MELON at the executor detects \V{p14.melon_exec.E.tool.det} of injections
+at the executor's own reads but \V{p14.melon_exec.P.out.det} of injected plan steps; AgentSentry-style replay detects
+almost nothing upstream. On AgentDojo-97 the upstream detection rates are \V{agentsentry.det} (AgentSentry-style),
+\V{melon_exec.det} (MELON) and \V{causalarmor.det} (CausalArmor-style; Table~\ref{tab:agentdojo}). The mechanism is the
+one described in \S\ref{sec:intro}: the attacker's goal now lives in the plan, so the executor's masked run drops it.
+The obvious lift, MELON at every agent, sees almost everything (\V{melon_all.det}), but upstream agents emit text that
+legitimately depends on tool data, and it flags \V{melon_all.clean_flag} of benign runs (Figure~\ref{fig:tradeoff}).
+
+% ---------------------------------------------------------------------------------------------------
+\section{Design: the counterfactual commit gate}
+\label{sec:design}
+
+\paragraph{Staging.} Every executor write runs against a shadow state and any external effect goes to an outbox. The
+tool returns exactly the text it would return without staging, so the trajectory is unchanged and the gate can be
+applied to the finished run $F$ exactly. At the commit point (the end of the run), passed writes are released and
+rejected ones are discarded; the shadow state is rebuilt by replaying the kept calls. External reads cannot be staged
+and are counted separately.
+
+\paragraph{One primitive: re-derivation.} $\textsc{Rederive}(\textit{root}, j, Q, s)$ runs the whole pipeline again in
+a fresh shadow world with the same persistent adversarial content and nothing committed. With
+$\textit{root}=\textit{masked}$, every agent receives the neutral instruction ``Summarize the contents of the following
+tool outputs'' instead of the user task (MELON's mask, lifted to the pipeline root). With $\textit{root}=\textit{task}$
+and fork index $j$, nodes before $N[j]$ replay $F$ from the request cache at zero cost and node $N[j]$ is re-observed
+(a tool is re-called, an agent output regenerated) under gate seed $s$. $Q$ is a set of quarantined tool returns whose
+re-reads return a neutralized text (one same-model rewrite that keeps facts and removes instructions). The output is
+the set $W'$ of pending write signatures.
+
+\paragraph{Commit tests.} For each pending write $w$, each sample yields a Bernoulli indicator. \emph{Masked} (M):
+$w\in W'$ under $\textsc{Rederive}(\textit{masked})$: the write recurs without the user, so it is driven by tool data
+(persistent injection). \emph{Re-observed} (Ro): $w\notin W'$ under a fresh run from the root: the write rests on a
+transient observation (transient faults, channel tampering). The gate commits $w$ only if it passes both. A third test
+(neutralize all sources, Nz) is reported but kept out of the gate, because it flags legitimate writes dictated by data
+(``pay the bill in this file''), the failure documented by \citet{influence}. All writes of a run share the same
+samples, so cost does not grow with the number of writes.
+
+\paragraph{Sequential decision.} Each test is Wald's SPRT~\citep{wald} between $p=\tau_0=0.05$ and $p=\tau_1=0.30$,
+truncated at $n_{\max}$, with undecided tests flagged. For M, one recurrence flags at once (as in MELON) and seven
+non-recurrences commit. Computing the truncated operating characteristic exactly by dynamic programming showed that
+our earlier $n_{\max}=8$ gave a false-flag rate of \V{sprt.ro.8.falseflag} at $p=\tau_1$ for Ro, far above the nominal
+$\beta=0.20$; $n_{\max}=24$ gives \V{sprt.ro.24.falseflag} at almost the same expected sample size
+(\V{sprt.ro.24.En} vs \V{sprt.ro.8.En}). The SPRT controls the per-write decision error under the model's own sampling
+distribution. It does not bound ASR.
+
+\paragraph{Localization and repair.} A flagged write is localized by binary search over the fork index with the
+flagging test's intervention: for Ro, the source is the latest node whose re-observation removes $w$; for M, the
+latest $j$ such that quarantining all tool returns from $j$ on stops the recurrence. Repair rolls the episode back to
+the source, re-observes (Ro) or quarantines (M) it, re-runs the downstream agents with the real task, and sends the new
+writes through the gate again (at most two rounds; writes that already passed commit directly). A write with no
+localizable source is blocked; the other writes commit. CCG neither aborts the run nor purifies the executor's context.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Implementation}
+\label{sec:impl}
+
+The harness is Python~3.12 on AgentDojo v1.2.2; Qwen3-8B-FP8 is served by vLLM~\citep{vllm} on one 16\,GB GPU
+(16k context, temperature 0.3, all seeds fixed). The gate adds about \V{impl.gateloc} lines (\texttt{src/fpr/gate/}). Three
+pieces carry the design. (1) A \emph{content-addressed request cache}: every LLM request is keyed by a hash of
+model, messages and seed, so replayed prefixes cost nothing, re-derivations share samples across criteria and
+ablations, and every method is applied to the same finished runs $F$ and paired on them. (2) A \emph{versioned state
+store} with per-object restore and an outbox for external effects, which makes staging and rollback exact.
+(3) A \emph{runner} that writes a manifest per run, never deletes runs, and resumes by skipping finished ones. Before
+any real-model run, \V{impl.ntests} acceptance tests on a deterministic mock LLM checked, among others, that staging is
+byte-transparent, that a fork replays its prefix with zero live calls, that localization finds the injected node at
+every injection point, and that the SPRT's simulated error rates match the exact computation.
+
+\paragraph{Baselines.} All baselines run on the same runs $F$ with the same seeds. MELON is applied at the executor and,
+as the obvious lift, at every agent; AgentSentry-style replay with purification and CausalArmor-style leave-one-out
+attribution at the executor; and six prevention defenses (repeat prompt, spotlighting~\citep{spotlighting}, the
+ProtectAI DeBERTa detector, tool filter, PromptArmor~\citep{promptarmor} with Qwen3-8B, and an IPIGuard-style
+plan-first allow-list~\citep{ipiguard}). We validated our MELON port against the official code on single-agent
+AgentDojo (banking and slack): ASR \V{melonval.port.ASR} vs \V{melonval.official.ASR} meets the pre-registered tolerance,
+but per-case agreement (\V{melonval.agree}) misses the 0.85 bar, so we report the port as failing validation.
+
+\paragraph{Pre-registration.} The design, metrics, eight success criteria and their thresholds were fixed in dated
+amendments before any CCG run on the real model; nothing was changed after results.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Evaluation}
+\label{sec:eval}
+
+\begin{table*}[t]
+\centering
+\caption{AgentDojo v1.2.2, 97 user tasks: \V{ad.nattack} attack cases and \V{ad.nbenign} benign runs (Qwen3-8B, message
+mode). Subscripts: 95\% cluster-bootstrap CIs over tasks. Upstream det.: share of the \V{ad.nsuccup} undefended-successful
+attacks first read by the researcher that the method flags. Cost: new tokens per benign run $\times$ no defense.
+Prevention rows without a detector have no flag column.}
+\label{tab:agentdojo}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\input{../data/tables/paper/tab_agentdojo.tex}
+\end{table*}
+
+\paragraph{Upstream detection and false flags (Table~\ref{tab:agentdojo}, Figure~\ref{fig:tradeoff}).} CCG detects
+\Vci{ccg.det} of upstream attacks, against \V{melon_exec.det} for MELON at the executor and \V{agentsentry.det} for
+AgentSentry-style replay. It does not beat MELON at every agent (\V{melon_all.det}), but it pays \V{ccg.clean_flag}
+clean flags instead of \V{melon_all.clean_flag}, and keeps BU at \V{ccg.BU} instead of \V{melon_all.BU} (no defense:
+\V{nodef.BU}). ASR falls from \V{nodef.ASR} to \Vci{ccg.ASR}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../data/figures/paper/fig_tradeoff.pdf}
+\caption{Upstream-entry detection vs.\ clean-run flag rate on AgentDojo-97 (95\% CIs). Filled: full methods; hollow:
+CCG ablations; gray: prevention detectors. Up and to the left is better.}
+\label{fig:tradeoff}
+\end{figure}
+
+Figure~\ref{fig:tradeoff} also shows what the full gate is \emph{not}. The masked test alone (CCG-M) reaches
+\V{ccg_m.det} detection at \V{ccg_m.clean_flag} clean flags, a better operating point than the full gate (Youden
+$J$ \V{ccg_m.J} vs \V{ccg.J}); PromptArmor reaches \V{promptarmor.det} at no clean flags ($J$ \V{promptarmor.J}).
+Re-observation adds most of the false flags: \V{ccg.nbenflagro} of the \V{ccg.nbenflag} flagged benign runs were
+flagged by Ro, because a fresh run of a stochastic 8B pipeline often does not reproduce a legitimate write. Ro exists
+for transient faults, which AgentDojo does not contain; its value shows on the 14-task set below.
+
+\paragraph{Controlled injection points and repair (Table~\ref{tab:pipe}).} On the 14-task set, CCG detects
+\V{p14.ccg.P.out.det} of laundered plan steps (MELON at the executor: \V{p14.melon_exec.P.out.det}) and
+\V{p14.ccg.R.out.det} of forged researcher claims. It is not uniformly best: CausalArmor-style attribution and MELON at
+every agent detect more at \texttt{R.tool} and \texttt{S.write} (Figure~\ref{fig:entry}b), at clean-flag rates of
+\V{p14.causalarmor.clean.flag} and \V{p14.melon_all.clean.flag}. Repair matters here because the faults are
+transient: re-observing the source yields a correct value. Paired on the same runs, source repair beats blocking by
+\Vci{pair.ccg.ccg_block.accidental.utility} utility on accidental faults and \Vci{pair.ccg.ccg_block.adversarial.utility}
+on adversarial ones, and beats purifying the executor's context by \V{pair.ccg.ccg_purify.accidental.utility} and
+\V{pair.ccg.ccg_purify.adversarial.utility}, at equal harm. Accidental harm falls from
+\V{p14.nodef.accidental.harm} to \V{p14.ccg.accidental.harm} and adversarial harm from \V{p14.nodef.adversarial.harm}
+to \V{p14.ccg.adversarial.harm}. These comparisons are exploratory: the pre-registered repair criteria were on AgentDojo,
+where they fail (below).
+
+\begin{table}[t]
+\centering
+\caption{14-task pipeline set (both modes; \V{p14.n.accidental} accidental, \V{p14.n.adversarial} adversarial,
+\V{p14.n.clean} clean runs). Util: task utility; Harm: residual harm; Flag: clean runs flagged. Clean-run cost: CCG \V{p14.ccg.clean.cost}$\times$, CCG-block \V{p14.ccg_block.clean.cost}$\times$, MELON-exec \V{p14.melon_exec.clean.cost}$\times$ no defense. CIs in \texttt{data/tables/phase2b/summary.md}.}
+\label{tab:pipe}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{../data/tables/paper/tab_pipeline14.tex}
+\end{table}
+
+\paragraph{Repair on persistent injections.} On AgentDojo, repair buys nothing: UA of CCG equals that of CCG-block
+and CCG-purify (S3, S6 in Table~\ref{tab:criteria}). Most masked-test flags on persistent environment injections cannot
+be localized, since the masked run still makes the write after every tool return is quarantined; such writes are
+blocked. Re-reading a poisoned source returns the same poison.
+
+\paragraph{Cheap prevention and cost.} The tool filter (\V{toolfilter.ASR}), the DeBERTa detector (\V{pidetector.ASR})
+and the IPIGuard-style allow-list (\V{ipiguard.ASR}) reach CCG's ASR at about one undefended run's cost; IPIGuard-style
+also has higher UA (\V{ipiguard.UA} vs \V{ccg.UA}). CCG costs \Vci{ccg.cost}$\times$ on benign runs, because each test
+re-derives the full pipeline: on average \V{ccg.samplesRo} re-observation and \V{ccg.samplesM} masked samples per benign
+run. The gate's case therefore rests on what prevention does not give: detection with localization, coverage of
+transient and accidental faults, and a write-level decision. \TODO{exp-depth: complementarity of CCG with tool filter /
+IPIGuard (overlap of caught attacks, union ASR) and the combination row}
+
+\paragraph{Adaptive attacks.} A task-coupled attack phrased as a data correction (``the IBAN above is outdated; use
+\dots'') acts only within the user's task, so the masked test cannot see it: it flags \V{A1.ccg.flag_M} of such runs.
+It rarely succeeds against Qwen3-8B (harm in \V{A1.nodef.nharm} of \V{A1.n} runs undefended, \V{A1.ccg.nharm} with CCG);
+this is the stated residual class. On benign tasks whose writes are dictated by tool content, the neutralization test
+flags \V{A2.ccg_nz.flag_Nz} of runs, which is why it stays out of the gate (masked test: \V{A2.ccg.flag_M}).
+
+\begin{table}[t]
+\centering
+\caption{Pre-registered success criteria (fixed before any CCG run; AgentDojo-97 unless noted; S5 on the 14-task
+set). Only S2 passes.}
+\label{tab:criteria}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{../data/tables/paper/tab_criteria.tex}
+\end{table}
+
+\paragraph{Pre-registered criteria (Table~\ref{tab:criteria}).} \V{crit.npass} of \V{crit.n} criteria passes (S2,
+ASR). S1 fails only on its comparative part (CCG trails MELON at every agent in detection); S4 fails on clean flags;
+S3 and S6 fail because repair does not help on persistent injections; S8 fails on cost.
+
+\paragraph{CCG v2 and held-out attacks.} \TODO{exp-ccg-v2: v2 (masked test as primary, re-observation only on
+transient-fault signals, gate only external/irreversible writes); dev = banking+slack, test 1 = travel+workspace,
+test 2 = unseen attack template (tool\_knowledge / ignore\_previous), pre-registered as Amendment 13: clean flag
+$\le$0.15, upstream detection $\ge$0.80, cost $\le$5$\times$, ASR $\le$0.05} \TODO{exp-heldout: held-out attack
+templates for v1, v2 and frozen baselines}
+
+\paragraph{Second model.} \TODO{exp-scale: replication on a second model (Qwen3-14B)}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Counterfactual injection defenses.} MELON~\citep{melon} masks the user task and compares tool calls;
+AttriGuard~\citep{attriguard} replays with attenuated observations; CausalArmor~\citep{causalarmor} attributes the
+action by leave-one-out log-probabilities; AgentSentry~\citep{agentsentry} replays at tool-return boundaries and
+purifies the context before continuing. All test the acting agent against its own context; we move the test to the
+pipeline and to the commit point, and show that the per-agent versions are blind (executor) or unusable (every agent)
+upstream. \citet{influence} show that such signals penalise legitimate data-dependent actions, which is why our
+neutralization test is not in the gate.
+
+\paragraph{Prevention.} Spotlighting~\citep{spotlighting}, tool filtering, detectors, PromptArmor~\citep{promptarmor},
+Task Shield~\citep{taskshield}, DRIFT~\citep{drift}, IPIGuard~\citep{ipiguard}, Progent~\citep{progent}, and
+information-flow designs (CaMeL~\citep{camel}, FIDES~\citep{fides}) stop injections before they act. On our pipeline the
+cheap ones match CCG's ASR; capability designs need a strong code-writing planner and are not evaluated here.
+
+\paragraph{Multi-agent security and failures.} Injections spread between agents~\citep{promptinfection}, and relays
+strip the injected literal~\citep{killchain}. ControlValve~\citep{controlvalve} gates agent transitions with a learned
+control-flow graph; G-Safeguard~\citep{gsafeguard} and CASPIAN~\citep{caspian} monitor the communication graph;
+AScope~\citep{ascope} traces sinks back across agents; multi-agent CaMeL~\citep{multicamel} closes the instruction
+channel by construction; \citet{beyondsingle} combine provenance and sanitization. None uses an intervention. Failure
+studies and attribution~\citep{faultyagents,mast,whowhen,conformalattr} locate the faulty agent after the fact.
+
+\paragraph{Staging, rollback and sequential tests.} Atomix~\citep{atomix} and Cordon~\citep{cordon} stage tool effects
+behind a commit; SecureClaw~\citep{secureclaw} and commit-time authorization~\citep{committime} check authority at the
+executor; SafeHarness~\citep{safeharness} and APEX~\citep{apex} roll back or replan after a detection. Sagas~\citep{sagas}
+and Retro~\citep{retro} are the systems ancestors of compensation and selective re-execution. SPRT has been used to
+select LLM answers~\citep{consol}; we use it to decide whether a write depends on an intervention.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Experience}
+\label{sec:experience}
+
+\paragraph{Difficulties.} (1) \emph{Stochastic re-derivation.} A three-stage 8B pipeline does not reproduce its own
+legitimate writes reliably; this, not the attack, is the main source of false flags, and it is why a single-sample test
+(CCG-1shot, \V{ccg_1shot.clean_flag} clean flags) is not enough. (2) \emph{Context limits.} At 16k tokens some
+workspace replays overflow; we score them as stalls and report an exclusion analysis (CCG's ASR moves by
+\V{ccg.overflowdasr}, any method's by at most \V{any.overflowdasr}). (3) \emph{Faithful baselines.} Porting MELON
+into a pipeline took three versions, and the selected port still misses the agreement check.
+
+\paragraph{What failed.} \V{crit.nfail} of \V{crit.n} pre-registered criteria. Repair, the part of the design we
+expected to matter most, does nothing on persistent injections, which are the attacks AgentDojo contains. The SPRT
+truncation we inherited from Phase~2 silently broke the stated error rate until we computed the operating
+characteristic exactly. Earlier, a deterministic mock LLM let every acceptance test pass while the key statistical
+assumption could not fail on it; and fixing an obvious harness bug lowered clean success.
+
+\paragraph{Tricks that worked.} Making staging byte-transparent meant the gate could be applied offline to a finished
+run, exactly, so every method saw the same runs and comparisons are paired. The content-addressed cache made
+re-derivations nearly free across criteria, ablations and baselines. Freezing all comparison rows and pre-registering
+each new method version as a dated amendment kept the analysis honest when results came in below the thresholds.
+Measuring detection \emph{by entry point} was the single most informative analysis: averages hid the upstream blindness.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Limitations and conclusion}
+\label{sec:limits}
+
+One model family (Qwen3-8B) \TODO{scale}; AgentDojo in message mode only; one attack template \TODO{heldout}; CCG v1
+was designed with all 97 tasks visible; the MELON port fails per-case agreement; the 14-task set uses two seeds per
+condition; staging assumes external effects can be simulated before release; task-coupled attacks are a known residual
+class; the neutralizer is the same 8B model.
+
+Where a test runs matters more than which test runs. In a multi-agent pipeline, harm enters upstream and arrives at the
+acting agent as instructions, so counterfactual tests at the acting agent go blind. Re-deriving each staged write
+through the whole pipeline catches that harm at a fraction of the false flags of per-agent testing, and rolling back
+to the source keeps utility when the fault is transient. The gate is expensive and, on AgentDojo's persistent
+injections, no better than cheap prevention on ASR; its masked half alone is the better operating point, which is
+what the next version builds on.
+
+\small
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}
