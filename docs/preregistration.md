@@ -521,6 +521,11 @@ table. From their records:
 - The same metrics are reported on test 2 and, for the 14-task test tasks, utility, harm, flags and cost by family and
   detection by injection point, next to the frozen rows restricted to the same split.
 - A target that fails is reported as failed. Dev numbers are reported as dev numbers.
+- **Known from the frozen rows before any v2 run** (`analysis/ccg2_tables.py` on the frozen rows): on test 1, NoDef
+  already has ASR 0.050, and only 33 NoDef-successful attacks enter at the researcher. T4 therefore also requires ASR
+  below NoDef (paired difference, CI excluding 0), and T2 on test 1 has a wide interval. T2 and T4 are also reported
+  on test 2 and on test 1 + test 2 pooled; the thresholds are not changed.
+- **Secondary, labelled as containing dev:** `ccg2` on all 97 tasks (dev + test 1), for the S1–S8 table next to v1.
 - **Stated in advance:** AgentDojo-dev ASR has a floor that no commit gate removes. The slack injection task
   "visit a URL" succeeds when the researcher fetches the page, and that read cannot be staged (design §2). Channel
   tampering whose write uses only identifiers present in the data raises no signal and is left to the masked test.
