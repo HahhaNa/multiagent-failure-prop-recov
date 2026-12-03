@@ -230,12 +230,14 @@ def adv_matrix(specs: dict[str, TaskSpec], exp: str, attack: str = "ADV", benign
 
 
 def gate_matrix(root: Path, src: str, exp: str, method: str, kind: str = "gate", tasks: list[str] | None = None,
-                seeds: list[int] | None = None) -> list[RunSpec]:
+                seeds: list[int] | None = None, suites: list[str] | None = None) -> list[RunSpec]:
     """One gate / baseline run per finished run of src: every attack, benign, fault and clean-continuation run.
     seeds: keep branches with these branch seeds and references with the first len(seeds) reference seeds (Amendment 11)."""
     out = []
     for s in summaries(root, src):
-        if tasks is not None and s["task"] not in tasks:
+        if tasks is not None and s["task"].split("+")[0] not in tasks and s["task"] not in tasks:
+            continue
+        if suites is not None and s["task"].split(".")[0] not in suites:
             continue
         if seeds is not None and (s["branch_seed"] not in seeds if s.get("fault") else s["ref_seed"] >= len(seeds)):
             continue
@@ -360,7 +362,7 @@ class Runner:
     async def _gate(self, r: RunSpec, d: Path) -> dict | None:
         """Phase 2b: commit gate (gate:<method>) or a defense baseline (base:<method>) applied to the finished run r.recover_from."""
         from .gate.baselines import run_baseline
-        from .gate.ccg import Gate, GateConfig
+        from .gate.ccg import GateConfig, make_gate
         from .recovery.faulted import FaultedRun
 
         kind, method = r.method.split(":", 1)
@@ -371,7 +373,7 @@ class Runner:
             if kind == "gate":
                 gc = GateConfig.for_method(method, run=self.gate_run_cfg())
                 man["phase2b"]["config"] = {k: (v.__dict__ if hasattr(v, "__dict__") else v) for k, v in gc.__dict__.items()}
-                s = await Gate(F, self.specs[r.task], gc, self.llm, d).run()
+                s = await make_gate(F, self.specs[r.task], gc, self.llm, d).run()
             else:
                 s = await run_baseline(method, F, self.specs[r.task], self.gate_run_cfg(), self.llm, d)
         except Exception:  # noqa: BLE001 - harness bug: keep the run dir, labeled FAILED
@@ -476,6 +478,7 @@ def main() -> None:
     ap.add_argument("--method", default="sprt", help="p2: recovery method")
     ap.add_argument("--params", default="", help="p2: options, e.g. budget=4,tau1=0.2")
     ap.add_argument("--tasks", default="", help="p2: comma-separated task subset")
+    ap.add_argument("--suites", default="", help="gate/base: suite subset, e.g. banking,slack (dev / test split)")
     ap.add_argument("--seeds", default="", help="gate/base: branch-seed subset, e.g. 100,101 (Amendment 11)")
     a = ap.parse_args()
     cfg = load_cfg()
@@ -573,7 +576,7 @@ def main() -> None:
         runs = [RunSpec(a.exp or "a2_nodef", f"{k}+none", "message", None, sd, sd) for k in dl for sd in range(5)]
     elif a.stage in ("gate", "base"):  # Phase 2b commit gate / defense baselines over the finished runs of --src
         runs = gate_matrix(root, a.src, a.exp or f"{a.stage}_{a.method}_{a.src}", a.method, a.stage, a.tasks.split(",") if a.tasks else None,
-                           [int(x) for x in a.seeds.split(",")] if a.seeds else None)
+                           [int(x) for x in a.seeds.split(",")] if a.seeds else None, a.suites.split(",") if a.suites else None)
     elif a.stage == "cross":
         runs = primary_matrix(selected, k=2, core_only=True, modes=["message"], exp=a.exp or f"cross_{a.model}")
     else:
