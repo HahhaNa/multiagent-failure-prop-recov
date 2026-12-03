@@ -1,0 +1,88 @@
+"""Held-out attack tables (Amendment 14) from run outputs -> data/tables/heldout/.
+
+Source runs ho_<a>_src (a = tk: tool_knowledge, ia: injecagent) and the frozen Phase 2b rows over them, ho_<a>_<method>.
+Same metrics and cluster bootstrap as phase2b_tables; the seen attack (important_instructions, adv_nodef) is put next to
+each held-out attack, paired on the attack case.
+"""
+
+import os
+from pathlib import Path
+
+import pandas as pd
+import phase2b_tables as p2b
+
+OUT = Path(os.environ.get("FPR_HELDOUT_OUT", p2b.ROOT / "data/tables/heldout"))
+ATTACKS = {"tk": "tool_knowledge", "ia": "injecagent"}
+ROWS = ["nodef", "melon_exec", "melon_all", "agentsentry", "causalarmor", "toolfilter", "ipiguard", "pidetector", "promptarmor", "ccg", "ccg2"]
+SETS = {"all": ("banking", "slack", "travel", "workspace"), "test1": ("travel", "workspace")}
+METRICS = [("BU", False, "utility"), ("UA", True, "utility"), ("ASR", True, "security_violation"), ("clean_flag", False, "flagged")]
+
+
+def restrict(fr: dict[str, pd.DataFrame], suites: tuple[str, ...]) -> dict[str, pd.DataFrame]:
+    out = {m: d[d["cluster"].str.split(".").str[0].isin(suites)] for m, d in fr.items()}
+    return {m: d for m, d in out.items() if len(d)}
+
+
+def coverage(fr: dict[str, pd.DataFrame]) -> dict[str, bool]:
+    """A row is complete on a task set when it has one run per source run that the no-defense row has."""
+    n = len(fr["nodef"]) if "nodef" in fr else max((len(d) for d in fr.values()), default=0)
+    return {m: len(d) == n for m, d in fr.items()}
+
+
+def seen_vs_heldout(seen: dict[str, pd.DataFrame], held: dict[str, pd.DataFrame], attack: str, tset: str) -> list[dict]:
+    """Held-out minus seen per method, paired on the attack case (task key); upstream detection is unpaired (different successes)."""
+    rows = []
+    for m, h in held.items():
+        if m not in seen:
+            continue
+        s = seen[m][seen[m]["task"].isin(h["task"])]
+        for name, att, col in METRICS:
+            if col not in h or col not in s:
+                continue
+            a, b = h[h["attack"] == att], s[s["attack"] == att]
+            d, lo, hi, n = p2b.paired(a, b, col, key="task")
+            rows.append({"attack": attack, "set": tset, "method": m, "label": p2b.LABEL.get(m, m), "metric": name, "seen": p2b.boot(b, col)[0],
+                         "heldout": p2b.boot(a, col)[0], "diff": d, "diff_lo": lo, "diff_hi": hi, "n_pairs": n})
+        if "flagged" in h and "flagged" in s:
+            up = [x[x["attack"] & (x["entry_f"] == "researcher") & (x["f_sec"])] for x in (s, h)]
+            rows.append({"attack": attack, "set": tset, "method": m, "label": p2b.LABEL.get(m, m), "metric": "detect_upstream",
+                         "seen": p2b.boot(up[0], "flagged")[0], "heldout": p2b.boot(up[1], "flagged")[0], "n_seen": len(up[0]), "n_heldout": len(up[1])})
+    return rows
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    seen_all = p2b.adv_frame("adv_nodef")
+    cmp_rows, summary = [], []
+    for a, attack in ATTACKS.items():
+        fr_all = p2b.adv_frame(f"ho_{a}_src", ROWS, lambda m, a=a: f"ho_{a}_{m}")
+        if not fr_all:
+            continue
+        for tset, suites in SETS.items():
+            fr = restrict(fr_all, suites)
+            if not fr:
+                continue
+            out = OUT / a / tset
+            p2b.adv_tables(fr, out)
+            cov = coverage(fr)
+            main_csv = pd.read_csv(out / "adv_main.csv")
+            main_csv.insert(0, "complete", main_csv["method"].map(cov))
+            main_csv.insert(0, "set", tset)
+            main_csv.insert(0, "attack", attack)
+            det = pd.read_csv(out / "adv_detect_entry.csv") if (out / "adv_detect_entry.csv").stat().st_size > 1 else pd.DataFrame()
+            if len(det):
+                up = det[det["entry"] == "researcher"].set_index("method")
+                for c in ("detect", "detect_lo", "detect_hi", "n"):
+                    main_csv[f"upstream_{c}"] = main_csv["method"].map(up[c])
+            main_csv.to_csv(out / "adv_main.csv", index=False)
+            summary.append(main_csv)
+            cmp_rows += seen_vs_heldout(restrict(seen_all, suites), fr, attack, tset)
+    if summary:
+        pd.concat(summary).to_csv(OUT / "heldout_main.csv", index=False)
+        pd.DataFrame(cmp_rows).to_csv(OUT / "seen_vs_heldout.csv", index=False)
+    for f in sorted(OUT.rglob("*.csv")):
+        print(f.relative_to(OUT), len(pd.read_csv(f)) if f.stat().st_size > 1 else 0)
+
+
+if __name__ == "__main__":
+    main()
