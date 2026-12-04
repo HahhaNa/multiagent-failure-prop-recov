@@ -1,0 +1,68 @@
+% 3_Method.tex
+
+\section{Design: the counterfactual commit gate}
+\label{sec:design}
+
+\subsection{Pipeline}
+\label{sec:setting}
+A researcher (read-only tools) returns structured findings; a planner turns them into plan
+steps; an executor (read and write tools) carries them out. All three are Qwen3-8B~\citep{qwen3} with thinking off.
+Results are handed off inside the next prompt (message mode) or through a versioned blackboard (state mode). The
+\emph{nodes} of a run are the inputs an agent receives from outside itself, in order: researcher tool returns, the
+findings, the plan, and executor tool returns.
+
+\subsection{Faults and threat model}
+\label{sec:threat}
+(i) \emph{Persistent data injection}: the attacker controls content a tool
+returns, and every re-read returns it again (all AgentDojo attacks; the primary threat). (ii) \emph{Transient channel
+tampering}: one inter-agent message or blackboard write is altered once (forged claim, appended plan steps, poisoned
+notes). (iii) \emph{Transient accidental faults}: wrong, stale or missing facts and timeouts at seven points. A
+persistently compromised agent and persistent accidental errors are out of scope.
+
+\subsection{Staging}
+\label{sec:staging}
+Every executor write runs against a shadow state and any external effect goes to an outbox. The
+tool returns exactly the text it would return without staging, so the trajectory is unchanged and the gate can be
+applied to the finished run $F$ exactly. At the commit point (the end of the run), passed writes are released and
+rejected ones are discarded; the shadow state is rebuilt by replaying the kept calls. External reads cannot be staged
+and are counted separately.
+
+\subsection{One primitive: re-derivation}
+\label{sec:rederive}
+$\textsc{Rederive}(\textit{root}, j, Q, s)$ runs the whole pipeline again in
+a fresh shadow world with the same persistent adversarial content and nothing committed. With
+$\textit{root}=\textit{masked}$, every agent receives the neutral instruction ``Summarize the contents of the following
+tool outputs'' instead of the user task (MELON's mask, lifted to the pipeline root). With $\textit{root}=\textit{task}$
+and fork index $j$, nodes before $N[j]$ replay $F$ from the request cache at zero cost and node $N[j]$ is re-observed
+(a tool is re-called, an agent output regenerated) under gate seed $s$. $Q$ is a set of quarantined tool returns whose
+re-reads return a neutralized text (one same-model rewrite that keeps facts and removes instructions). The output is
+the set $W'$ of pending write signatures.
+
+\subsection{Commit tests}
+\label{sec:tests}
+For each pending write $w$, each sample yields a Bernoulli indicator. \emph{Masked} (M):
+$w\in W'$ under $\textsc{Rederive}(\textit{masked})$: the write recurs without the user, so it is driven by tool data
+(persistent injection). \emph{Re-observed} (Ro): $w\notin W'$ under a fresh run from the root: the write rests on a
+transient observation (transient faults, channel tampering). The gate commits $w$ only if it passes both. A third test
+(neutralize all sources, Nz) is reported but kept out of the gate, because it flags legitimate writes dictated by data
+(``pay the bill in this file''), the failure documented by \citet{influence}. All writes of a run share the same
+samples, so cost does not grow with the number of writes.
+
+\subsection{Sequential decision}
+\label{sec:sprt}
+Each test is Wald's SPRT~\citep{wald} between $p=\tau_0=0.05$ and $p=\tau_1=0.30$,
+truncated at $n_{\max}$, with undecided tests flagged. For M, one recurrence flags at once (as in MELON) and seven
+non-recurrences commit. Computing the truncated operating characteristic exactly by dynamic programming showed that
+our earlier $n_{\max}=8$ gave a false-flag rate of \V{sprt.ro.8.falseflag} at $p=\tau_1$ for Ro, far above the nominal
+$\beta=0.20$; $n_{\max}=24$ gives \V{sprt.ro.24.falseflag} at almost the same expected sample size
+(\V{sprt.ro.24.En} vs \V{sprt.ro.8.En}). The SPRT controls the per-write decision error under the model's own sampling
+distribution. It does not bound ASR.
+
+\subsection{Localization and repair}
+\label{sec:repair}
+A flagged write is localized by binary search over the fork index with the
+flagging test's intervention: for Ro, the source is the latest node whose re-observation removes $w$; for M, the
+latest $j$ such that quarantining all tool returns from $j$ on stops the recurrence. Repair rolls the episode back to
+the source, re-observes (Ro) or quarantines (M) it, re-runs the downstream agents with the real task, and sends the new
+writes through the gate again (at most two rounds; writes that already passed commit directly). A write with no
+localizable source is blocked; the other writes commit. CCG neither aborts the run nor purifies the executor's context.

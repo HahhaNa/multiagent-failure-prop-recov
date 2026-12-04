@@ -1,4 +1,4 @@
-"""Every number quoted in the paper text, as LaTeX macros -> data/tables/paper/numbers.tex (+ derived.csv).
+"""Every number quoted in the paper text, as LaTeX macros -> data/tables/paper/numbers.tex and paper/numbers.tex (+ derived.csv).
 
 Use in LaTeX as \\V{key}. Sources: data/tables/phase2b/*.csv, data/phase2b/*.csv.gz, data/runs_main_h2.csv.gz.
 """
@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 import pandas as pd
-from paper_common import DATA, OUT_T, boot, ci, f2, p2b, runs
+from paper_common import DATA, OUT_T, PAPER, boot, ci, f2, p2b, runs
 
 V: dict[str, str] = {}
 ROWS: list[dict] = []
@@ -190,6 +190,7 @@ def main() -> None:
     for k in sorted(V):
         lines.append(f"\\expandafter\\def\\csname v@{k}\\endcsname{{{V[k]}}}")
     (OUT_T / "numbers.tex").write_text("\n".join(lines) + "\n")
+    (PAPER / "numbers.tex").write_text("\n".join(lines) + "\n")
     pd.DataFrame(ROWS).to_csv(OUT_T / "derived.csv", index=False)
     print(f"{len(V)} macros -> {OUT_T / 'numbers.tex'}")
 

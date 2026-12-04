@@ -1,0 +1,20 @@
+% 0_Abstract.tex
+
+\begin{abstract}
+\noindent
+Counterfactual prompt-injection defenses such as MELON, AgentSentry and CausalArmor ask whether the \emph{acting} agent's
+tool call depends on that agent's own context. In a multi-agent pipeline (researcher $\to$ planner $\to$ executor), we
+find that harm rarely enters there: \V{ad.upshare} of successful AgentDojo attacks are first read by the researcher,
+and by the time the attack reaches the executor it has been laundered into the executor's \emph{instruction} channel
+(findings and plan). Executor-level counterfactual tests catch \V{agentsentry.det}--\V{causalarmor.det} of these
+upstream attacks. Running MELON at every agent catches \V{melon_all.det} but flags \V{melon_all.clean_flag} of
+benign runs and halves benign utility. We propose the \emph{counterfactual commit gate} (CCG): every write is staged
+until the end of the run, then re-derived through the whole pipeline under a masked task and under re-observation, a
+truncated sequential test decides whether the write depends on the intervention, and a flagged write is repaired by
+rolling the episode back to the implicated source rather than aborting. On all 97 AgentDojo tasks (\V{ad.nattack}
+attacks) with Qwen3-8B, CCG detects \V{ccg.det} of upstream attacks with \V{ccg.clean_flag} clean flags and cuts ASR
+from \V{nodef.ASR} to \V{ccg.ASR}; on transient faults, source repair beats blocking by
+\V{pair.ccg.ccg_block.accidental.utility} utility. The negatives are as important: CCG costs \V{ccg.cost}$\times$ an
+undefended run, cheap prevention (tool filter, IPIGuard-style) reaches the same ASR, and \V{crit.nfail} of
+\V{crit.n} pre-registered criteria fail. \TODO{one sentence on CCG v2 held-out result}
+\end{abstract}

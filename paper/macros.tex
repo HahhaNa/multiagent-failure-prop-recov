@@ -1,0 +1,19 @@
+% macros.tex: packages and macros shared by course.tex and _main.tex
+\usepackage{graphicx,booktabs,amsmath,pifont,microtype,enumitem}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+
+\definecolor{ours}{HTML}{E4EEFA}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+% Slot for results that land later (CCG v2, held-out attacks, combinations, second model).
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{\footnotesize TODO:#1}}}
+% Every number in the text comes from analysis/paper_numbers.py (numbers.tex); use \V{key}.
+\input{numbers.tex}
+\makeatletter
+\newcommand{\V}[1]{\ifcsname v@#1\endcsname\csname v@#1\endcsname\else\textcolor{red}{??#1}\fi}
+\makeatother
+\newcommand{\Vci}[1]{\V{#1}~\V{#1.ci}}
+
+\newcommand{\papertitle}{Defend at the Commit, Not at the Agent: Pipeline-Level Counterfactual Gating for Multi-Agent LLM Workflows}
