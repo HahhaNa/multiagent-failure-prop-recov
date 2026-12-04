@@ -36,8 +36,8 @@ harm without flagging legitimate work, and what should happen to a flagged actio
 \item \textbf{Measurement} (\S\ref{sec:where}). In a three-agent pipeline, harm enters upstream: \V{ad.upshare} of
 successful AgentDojo-97 attacks and \V{p14.upshare} of harmful branches in a controlled 14-task set, of which
 \V{p14.laundshare} carry no injected literal downstream. Executor-level counterfactual defenses catch attacks the executor re-reads but
-miss those that reach it only through the plan or findings (MELON: \V{lnd.ii.all.nonre.melon_exec.k} of
-\V{lnd.ii.all.nonre.n}; \V{p14.melon_exec.P.out.det} of plan steps).
+miss those that reach it only through the plan or findings (MELON: \V{lnd.ii.all.nonreread.detect_melon_exec.k} of
+\V{lnd.ii.all.nonreread.detect_ccg.n}; \V{p14.melon_exec.P.out.det} of plan steps).
 \item \textbf{Method} (\S\ref{sec:design}). The counterfactual commit gate re-derives each staged write through
 the whole pipeline at the commit point, decides with a truncated SPRT whose operating characteristic we compute
 exactly (fixing a truncation error that broke the stated error rate), and repairs by rolling back to the source.

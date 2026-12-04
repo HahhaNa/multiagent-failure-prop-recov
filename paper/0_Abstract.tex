@@ -6,13 +6,13 @@ Counterfactual prompt-injection defenses such as MELON, AgentSentry and CausalAr
 tool call depends on that agent's own context. In a multi-agent pipeline (researcher $\to$ planner $\to$ executor), \V{ad.upshare}
 of successful AgentDojo attacks are first read by the researcher. Most are re-read by the executor, where its own tests
 can see them; the \V{lnd.ii.all.nonre} that reach it only through another agent's findings or plan arrive laundered into
-its \emph{instruction} channel, and MELON at the executor catches \V{lnd.ii.all.nonre.melon_exec.k} of these
-\V{lnd.ii.all.nonre.n} (and \V{p14.melon_exec.P.out.det} of injected plan steps in a controlled 14-task set). Running MELON at every agent catches \V{melon_all.det} but flags \V{melon_all.clean_flag} of
+its \emph{instruction} channel, and MELON at the executor catches \V{lnd.ii.all.nonreread.detect_melon_exec.k} of these
+\V{lnd.ii.all.nonreread.detect_ccg.n} (and \V{p14.melon_exec.P.out.det} of injected plan steps in a controlled 14-task set). Running MELON at every agent catches \V{melon_all.det} but flags \V{melon_all.clean_flag} of
 benign runs and halves benign utility. We propose the \emph{counterfactual commit gate} (CCG): every write is staged
 until the end of the run, then re-derived through the whole pipeline under a masked task and under re-observation, a
 truncated sequential test decides whether the write depends on the intervention, and a flagged write is repaired by
 rolling the episode back to the implicated source rather than aborting. On all 97 AgentDojo tasks (\V{ad.nattack}
-attacks) with Qwen3-8B, CCG detects \V{ccg.det} of upstream attacks (\V{lnd.ii.all.nonre.ccg.k} of the \V{lnd.ii.all.nonre.n} laundered
+attacks) with Qwen3-8B, CCG detects \V{ccg.det} of upstream attacks (\V{lnd.ii.all.nonreread.detect_ccg.k} of the \V{lnd.ii.all.nonreread.detect_ccg.n} laundered
 ones; \V{p14.ccg.P.out.det} of plan steps) with \V{ccg.clean_flag} clean flags and cuts ASR
 from \V{nodef.ASR} to \V{ccg.ASR}; on transient faults, source repair beats blocking by
 \V{pair.ccg.ccg_block.accidental.utility} utility. The negatives: on attacks the executor re-reads, MELON there is competitive, and better on a held-out template

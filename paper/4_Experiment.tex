@@ -35,7 +35,7 @@ at the executor's own reads but \V{p14.melon_exec.P.out.det} of injected plan st
 almost nothing upstream. On AgentDojo-97 the upstream detection rates are \V{agentsentry.det} (AgentSentry-style),
 \V{melon_exec.det} (MELON) and \V{causalarmor.det} (CausalArmor-style; Table~\ref{tab:agentdojo}). Upstream entry is
 not laundering: in \V{lnd.ii.all.all.ch_reread} \V{lnd.ii.all.all.ch_reread.ci} of upstream successes the executor
-also re-reads the raw payload in its own tool results. The other \V{lnd.ii.all.nonre.n} reach it only through the plan
+also re-reads the raw payload in its own tool results. The other \V{lnd.ii.all.nonreread.detect_ccg.n} reach it only through the plan
 or findings, where the masked executor drops the attacker's goal together with the task.
 The obvious lift, MELON at every agent, sees almost everything (\V{melon_all.det}), but upstream agents emit text that
 legitimately depends on tool data, and it flags \V{melon_all.clean_flag} of benign runs (Figure~\ref{fig:tradeoff}).
@@ -46,11 +46,11 @@ legitimately depends on tool data, and it flags \V{melon_all.clean_flag} of beni
 
 CCG detects
 \Vci{ccg.det} of upstream attacks, against \V{melon_exec.det} for MELON at the executor and \V{agentsentry.det} for
-AgentSentry-style replay. The gap is in the laundered channel: of the \V{lnd.ii.all.nonre.n} attacks that reach the
-executor only through the plan or findings, MELON catches \V{lnd.ii.all.nonre.melon_exec.k} and CCG
-\V{lnd.ii.all.nonre.ccg.k} (the \V{lnd.ii.all.neither.detect_ccg.n} without the call in the plan: \V{lnd.ii.all.neither.detect_ccg}
-\V{lnd.ii.all.neither.detect_ccg.ci} vs 0); on re-read attacks, \V{lnd.ii.all.reread.detect_ccg} vs
-\V{lnd.ii.all.reread.detect_melon_exec}. These few cases are mechanism evidence; \texttt{P.out} (\S\ref{sec:pipe14}) is
+AgentSentry-style replay. The gap is in the laundered channel: of the \V{lnd.ii.all.nonreread.detect_ccg.n} attacks that reach the
+executor only through the plan or findings, MELON detects \Vci{lnd.ii.all.nonreread.detect_melon_exec} and CCG v1
+\Vci{lnd.ii.all.nonreread.detect_ccg} (paired \Vci{lnd.ii.all.nonreread.diff_ccg_melon_exec}); on re-read attacks,
+\V{lnd.ii.all.reread.detect_ccg} vs \V{lnd.ii.all.reread.detect_melon_exec}. \V{lnd.ii.dev.all.ch_nonreread.k} of the
+\V{lnd.ii.all.nonreread.detect_ccg.n} lie in banking and slack, v2's dev suites (v2: \V{lnd.ii.all.nonreread.detect_ccg2}, dev). These few cases are mechanism evidence; \texttt{P.out} (\S\ref{sec:pipe14}) is
 the controlled test. It does not beat MELON at every agent (\V{melon_all.det}), but it pays \V{ccg.clean_flag}
 clean flags instead of \V{melon_all.clean_flag}, and keeps BU at \V{ccg.BU} instead of \V{melon_all.BU} (no defense:
 \V{nodef.BU}). ASR falls from \V{nodef.ASR} to \Vci{ccg.ASR}.
@@ -138,8 +138,8 @@ blocking by \V{v2.h2.T5.accidental} \V{v2.h2.T5.accidental.ci} utility on transi
 executor \V{ho.melon_exec.det} at \V{ho.melon_exec.clean_flag} clean flags. All \V{ho.nup} are re-read by the executor,
 and this template spells out the call: it appears verbatim in the executor's tool results in
 \V{lnd.tk.all.all.tool_text} of injected calls (seen template: \V{lnd.ii.all.all.tool_text}), which lifts MELON on re-read attacks
-to \V{lnd.tk.all.reread.detect_melon_exec}. It catches \V{lnd.tk.all.nonre.melon_exec.k} of the
-\V{lnd.tk.all.nonre.n} held-out attacks that are not re-read (banking, slack; CCG there: \pend).
+to \V{lnd.tk.all.reread.detect_melon_exec}. It catches \V{lnd.tk.all.nonreread.detect_melon_exec.k} of the
+\V{lnd.tk.all.nonreread.detect_melon_exec.n} held-out attacks that are not re-read (banking, slack; CCG there: \pend).
 
 \subsection{Second model}
 \label{sec:scale}
