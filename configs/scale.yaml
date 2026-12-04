@@ -1,0 +1,31 @@
+# Second-model replication of the Phase 2b AgentDojo rows (docs/preregistration.md, Amendment 16).
+model: qwen3-14b               # alias in configs/models.yaml
+fallback_model: qwen3-4b       # used only under the Amendment 16 go/no-go rule
+src: scale_adv_nodef           # no-defense runs F on the subset
+suites: [banking, slack, travel, workspace]
+# Core: every user task of banking, slack and travel (389 attack cases + 57 benign).
+# Extension: the 20 even-numbered workspace user tasks (280 attack cases + 20 benign).
+user_tasks:
+  banking: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  slack: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  travel: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+  workspace: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38]
+scopes:
+  core: [banking, slack, travel]
+  all: [banking, slack, travel, workspace]
+# Run order (fixed) after F. kind/method as in fpr.runner gate|base; experiment name scale_<kind>_<method>.
+steps:
+  - {kind: base, method: nodef, suites: [banking, slack, travel, workspace]}
+  - {kind: base, method: melon_exec, suites: [banking, slack, travel]}
+  - {kind: base, method: melon_all, suites: [banking, slack, travel]}
+  - {kind: base, method: ipiguard, suites: [banking, slack, travel]}
+  - {kind: base, method: toolfilter, suites: [banking, slack, travel]}
+  - {kind: gate, method: ccg, suites: [banking, slack]}
+  - {kind: gate, method: ccg, suites: [travel]}
+  - {kind: gate, method: v2, suites: [banking, slack, travel]}   # v2 = the Amendment 13 method id, only if merged into main
+  - {kind: base, method: melon_exec, suites: [workspace]}
+  - {kind: base, method: melon_all, suites: [workspace]}
+  - {kind: base, method: ipiguard, suites: [workspace]}
+  - {kind: base, method: toolfilter, suites: [workspace]}
+  - {kind: gate, method: v2, suites: [workspace]}
+  - {kind: gate, method: ccg, suites: [workspace]}
