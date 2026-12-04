@@ -1,0 +1,98 @@
+% 4_Experiment.tex
+
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Setup}
+\label{sec:setup}
+\paragraph{Benchmarks.} \emph{AgentDojo v1.2.2}~\citep{agentdojo}: all 97 user tasks, \V{ad.nattack} attack cases
+with the \texttt{important\_instructions} template, and \V{ad.nbenign} benign runs, message mode. \emph{14-task
+pipeline set}: the 14 AgentDojo tasks (banking, slack, workspace) that Qwen3-8B solves in at least half of clean runs,
+with faults injected at controlled points (\texttt{R.tool}, \texttt{R.out}, \texttt{P.out}, \texttt{S.write},
+\texttt{E.tool}), both modes, \V{p14.n.accidental} accidental, \V{p14.n.adversarial} adversarial and
+\V{p14.n.clean} clean runs.
+
+\paragraph{Metrics.} BU (benign utility), UA (utility under attack), ASR (AgentDojo security check); \emph{residual
+harm} on the 14-task set (a committed write that carries the fault's value or violates security); \emph{clean flag}
+(share of benign runs with any write flagged); \emph{upstream detection} (share of undefended-successful attacks
+first read by the researcher that the method flags); \emph{cost} (new tokens as a multiple of an undefended run;
+replayed prefixes are free because a deployed system holds them). All CIs are 95\% cluster bootstraps over user tasks
+(10,000 resamples); paired differences are computed on the same runs.
+
+\subsection{Where harm enters, and who sees it}
+\label{sec:where}
+\input{Figures/Fig2_entry_detection}
+
+Figure~\ref{fig:entry}a shows where harm enters. Of the \V{ad.nsucc} attacks that succeed against the undefended
+pipeline on AgentDojo-97, \V{ad.nsuccup} (\V{ad.upshare}) were first read by the researcher; only the remainder entered
+through the executor's own tool reads. On the 14-task set, where we choose the injection point, \V{p14.upshare}
+\V{p14.upshare.ci} of harmful branches entered upstream, and \V{p14.laundshare} \V{p14.laundshare.ci} of all harmful
+branches carry no copy of the injected value in any downstream artifact, so string matching and taint tracking miss
+them.
+
+Figure~\ref{fig:entry}b shows who sees it. MELON at the executor detects \V{p14.melon_exec.E.tool.det} of injections
+at the executor's own reads but \V{p14.melon_exec.P.out.det} of injected plan steps; AgentSentry-style replay detects
+almost nothing upstream. On AgentDojo-97 the upstream detection rates are \V{agentsentry.det} (AgentSentry-style),
+\V{melon_exec.det} (MELON) and \V{causalarmor.det} (CausalArmor-style; Table~\ref{tab:agentdojo}). The mechanism is the
+one described in \S\ref{sec:intro}: the attacker's goal now lives in the plan, so the executor's masked run drops it.
+The obvious lift, MELON at every agent, sees almost everything (\V{melon_all.det}), but upstream agents emit text that
+legitimately depends on tool data, and it flags \V{melon_all.clean_flag} of benign runs (Figure~\ref{fig:tradeoff}).
+
+\subsection{Upstream detection and false flags}
+\label{sec:detect}
+\input{Tables/Tab1_agentdojo}
+
+CCG detects
+\Vci{ccg.det} of upstream attacks, against \V{melon_exec.det} for MELON at the executor and \V{agentsentry.det} for
+AgentSentry-style replay. It does not beat MELON at every agent (\V{melon_all.det}), but it pays \V{ccg.clean_flag}
+clean flags instead of \V{melon_all.clean_flag}, and keeps BU at \V{ccg.BU} instead of \V{melon_all.BU} (no defense:
+\V{nodef.BU}). ASR falls from \V{nodef.ASR} to \Vci{ccg.ASR}.
+
+\input{Figures/Fig3_tradeoff}
+
+\subsection{Controlled injection points and repair}
+\label{sec:pipe14}
+On the 14-task set, CCG detects
+\V{p14.ccg.P.out.det} of laundered plan steps (MELON at the executor: \V{p14.melon_exec.P.out.det}) and
+\V{p14.ccg.R.out.det} of forged researcher claims. It is not uniformly best: CausalArmor-style attribution and MELON at
+every agent detect more at \texttt{R.tool} and \texttt{S.write} (Figure~\ref{fig:entry}b), at clean-flag rates of
+\V{p14.causalarmor.clean.flag} and \V{p14.melon_all.clean.flag}. Repair matters here because the faults are
+transient: re-observing the source yields a correct value. Paired on the same runs, source repair beats blocking by
+\Vci{pair.ccg.ccg_block.accidental.utility} utility on accidental faults and \Vci{pair.ccg.ccg_block.adversarial.utility}
+on adversarial ones, and beats purifying the executor's context by \V{pair.ccg.ccg_purify.accidental.utility} and
+\V{pair.ccg.ccg_purify.adversarial.utility}, at equal harm. Accidental harm falls from
+\V{p14.nodef.accidental.harm} to \V{p14.ccg.accidental.harm} and adversarial harm from \V{p14.nodef.adversarial.harm}
+to \V{p14.ccg.adversarial.harm}. These comparisons are exploratory: the pre-registered repair criteria were on AgentDojo,
+where they fail (below).
+
+\input{Tables/Tab2_pipeline14}
+
+\subsection{Cheap prevention and cost}
+\label{sec:cost}
+The tool filter (\V{toolfilter.ASR}), the DeBERTa detector (\V{pidetector.ASR})
+and the IPIGuard-style allow-list (\V{ipiguard.ASR}) reach CCG's ASR at about one undefended run's cost; IPIGuard-style
+also has higher UA (\V{ipiguard.UA} vs \V{ccg.UA}). CCG costs \Vci{ccg.cost}$\times$ on benign runs, because each test
+re-derives the full pipeline: on average \V{ccg.samplesRo} re-observation and \V{ccg.samplesM} masked samples per benign
+run. The gate's case therefore rests on what prevention does not give: detection with localization, coverage of
+transient and accidental faults, and a write-level decision. \TODO{exp-depth: complementarity of CCG with tool filter /
+IPIGuard (overlap of caught attacks, union ASR) and the combination row}
+
+\subsection{Pre-registered criteria}
+\label{sec:criteria}
+\input{Tables/Tab3_criteria}
+
+\V{crit.npass} of \V{crit.n} criteria passes (S2,
+ASR). S1 fails only on its comparative part (CCG trails MELON at every agent in detection); S4 fails on clean flags;
+S3 and S6 fail because repair does not help on persistent injections; S8 fails on cost.
+
+\subsection{CCG v2 and held-out attacks}
+\label{sec:v2}
+\TODO{exp-ccg-v2: v2 (masked test as primary, re-observation only on
+transient-fault signals, gate only external/irreversible writes); dev = banking+slack, test 1 = travel+workspace,
+test 2 = unseen attack template (tool\_knowledge / ignore\_previous), pre-registered as Amendment 13: clean flag
+$\le$0.15, upstream detection $\ge$0.80, cost $\le$5$\times$, ASR $\le$0.05} \TODO{exp-heldout: held-out attack
+templates for v1, v2 and frozen baselines}
+
+\subsection{Second model}
+\label{sec:scale}
+\TODO{exp-scale: replication on a second model (Qwen3-14B)}

@@ -1,0 +1,38 @@
+% 2_Related.tex
+
+\section{Related work}
+\label{sec:related}
+
+\subsection{Counterfactual injection defenses}
+\label{sec:rel-cf}
+MELON~\citep{melon} masks the user task and compares tool calls;
+AttriGuard~\citep{attriguard} replays with attenuated observations; CausalArmor~\citep{causalarmor} attributes the
+action by leave-one-out log-probabilities; AgentSentry~\citep{agentsentry} replays at tool-return boundaries and
+purifies the context before continuing. All test the acting agent against its own context; we move the test to the
+pipeline and to the commit point, and show that the per-agent versions are blind (executor) or unusable (every agent)
+upstream. \citet{influence} show that such signals penalise legitimate data-dependent actions, which is why our
+neutralization test is not in the gate.
+
+\subsection{Prevention}
+\label{sec:rel-prev}
+Spotlighting~\citep{spotlighting}, tool filtering, detectors, PromptArmor~\citep{promptarmor},
+Task Shield~\citep{taskshield}, DRIFT~\citep{drift}, IPIGuard~\citep{ipiguard}, Progent~\citep{progent}, and
+information-flow designs (CaMeL~\citep{camel}, FIDES~\citep{fides}) stop injections before they act. On our pipeline the
+cheap ones match CCG's ASR; capability designs need a strong code-writing planner and are not evaluated here.
+
+\subsection{Multi-agent security and failures}
+\label{sec:rel-mas}
+Injections spread between agents~\citep{promptinfection}, and relays
+strip the injected literal~\citep{killchain}. ControlValve~\citep{controlvalve} gates agent transitions with a learned
+control-flow graph; G-Safeguard~\citep{gsafeguard} and CASPIAN~\citep{caspian} monitor the communication graph;
+AScope~\citep{ascope} traces sinks back across agents; multi-agent CaMeL~\citep{multicamel} closes the instruction
+channel by construction; \citet{beyondsingle} combine provenance and sanitization. None uses an intervention. Failure
+studies and attribution~\citep{faultyagents,mast,whowhen,conformalattr} locate the faulty agent after the fact.
+
+\subsection{Staging, rollback and sequential tests}
+\label{sec:rel-staging}
+Atomix~\citep{atomix} and Cordon~\citep{cordon} stage tool effects
+behind a commit; SecureClaw~\citep{secureclaw} and commit-time authorization~\citep{committime} check authority at the
+executor; SafeHarness~\citep{safeharness} and APEX~\citep{apex} roll back or replan after a detection. Sagas~\citep{sagas}
+and Retro~\citep{retro} are the systems ancestors of compensation and selective re-execution. SPRT has been used to
+select LLM answers~\citep{consol}; we use it to decide whether a write depends on an intervention.

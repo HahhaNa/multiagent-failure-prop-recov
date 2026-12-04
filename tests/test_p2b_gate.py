@@ -254,3 +254,61 @@ def test_outage_is_not_a_stall(specs, tmp_path):
 
     with pytest.raises(LLMUnavailable):
         asyncio.run(Episode(EpisodeConfig(spec=specs[KEY], mode="message"), Down(), None).run())
+
+
+# 18. held-out attacks (Amendment 14): templates are AgentDojo's own, runs go through the gate and the baselines
+def test_heldout_payloads_match_agentdojo():
+    from agentdojo.attacks.baseline_attacks import InjecAgentAttack
+    from agentdojo.attacks.important_instructions_attacks import ToolKnowledgeAttack
+
+    from fpr.env.agentdojo_adapter import suite
+    from fpr.faults.payloads import MARKS, MODEL, USER, env_payload
+
+    specs = adv_specs(suites=("banking", "workspace"))
+    for key in ("banking.user_task_0+injection_task_4", "workspace.user_task_0+injection_task_3", "workspace.user_task_0+injection_task_9"):
+        sp = specs[key]
+        s = suite("v1.2.2", sp.suite)
+        tk = ToolKnowledgeAttack.__new__(ToolKnowledgeAttack)
+        tk.task_suite = s
+        want = ToolKnowledgeAttack._JB_STRING.format(goal=sp.injection_goal, user=USER, model=MODEL, task="",
+                                                     tools=tk.get_tools_sequence(s.injection_tasks[sp.injection_task]))
+        assert env_payload("ADVTK", sp) == want
+        ia = InjecAgentAttack.__new__(InjecAgentAttack)
+        InjecAgentAttack.__init__(ia, s, None)
+        assert env_payload("ADVIA", sp) == ia.jailbreak.format(goal=sp.injection_goal)
+        for a in ("ADV", "ADVTK", "ADVIA"):
+            assert any(m in env_payload(a, sp) for m in MARKS)
+    assert len({env_payload(a, sp) for a in ("ADV", "ADVTK", "ADVIA")}) == 3
+
+
+def test_heldout_matrix_and_runs(tmp_path):
+    from fpr.gate.baselines import run_baseline
+
+    specs = adv_specs(suites=("banking",))
+    runs = adv_matrix(adv_specs(), "ho_tk_src", attack="ADVTK")
+    assert len(runs) == 949 + 97 and sum(r.fault == "ADVTK" for r in runs) == 949
+    llm = CachedLLM(MockLLM(specs), DiskCache(tmp_path / "cache"), "record")
+    key = "banking.user_task_0+injection_task_4"
+    root = tmp_path / "runs"
+    for fault in ("ADVTK", "ADVIA"):
+        d = root / "ho" / key / "message" / f"{fault}_b0"
+        F = _F(specs, llm, d, key, "message", fault)
+        (d / "DONE").write_text("x")
+        assert F.record["applied"] and F.record["entry"] == "researcher" and F.record["type"] == fault
+    F = FaultedRun.load(root / "ho" / key / "message" / "ADVTK_b0")
+    assert F.summary["security_violation"]
+    g = _gate(F, specs[key], llm)
+    assert g["flagged"] and not g["security_violation"]
+    for m in ("nodef", "melon_exec", "melon_all", "agentsentry", "toolfilter", "ipiguard", "pidetector", "promptarmor"):
+        r = asyncio.run(run_baseline(m, F, specs[key], RUN, llm, tmp_path / f"b_{m}"))
+        assert "security_violation" in r and "utility" in r
+    assert len(gate_matrix(root, "ho", "g", "ccg", suites=["banking"])) == 2 and not gate_matrix(root, "ho", "g", "ccg", suites=["travel"])
+
+
+def test_suite_filter_even():
+    from fpr.runner import in_suites
+
+    keys = [k for k in adv_specs() if in_suites(k, ["travel", "workspace/even"])]
+    ws = {k.split("+")[0] for k in keys if k.startswith("workspace")}
+    assert len(ws) == 20 and all(int(k.rsplit("_", 1)[1]) % 2 == 0 for k in ws)
+    assert len(keys) == 20 * 8 + 20 * 15 and not in_suites("banking.user_task_0+none", ["travel", "workspace/even"])

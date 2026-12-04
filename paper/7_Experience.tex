@@ -1,0 +1,29 @@
+% 7_Experience.tex
+
+\section{Experience}
+\label{sec:experience}
+
+\subsection{Difficulties}
+\label{sec:difficulties}
+(1) \emph{Stochastic re-derivation.} A three-stage 8B pipeline does not reproduce its own
+legitimate writes reliably; this, not the attack, is the main source of false flags, and it is why a single-sample test
+(CCG-1shot, \V{ccg_1shot.clean_flag} clean flags) is not enough. (2) \emph{Context limits.} At 16k tokens some
+workspace replays overflow; we score them as stalls and report an exclusion analysis (CCG's ASR moves by
+\V{ccg.overflowdasr}, any method's by at most \V{any.overflowdasr}). (3) \emph{Faithful baselines.} Porting MELON
+into a pipeline took three versions, and the selected port still misses the agreement check.
+
+\subsection{What failed}
+\label{sec:failed}
+\V{crit.nfail} of \V{crit.n} pre-registered criteria. Repair, the part of the design we
+expected to matter most, does nothing on persistent injections, which are the attacks AgentDojo contains. The SPRT
+truncation we inherited from Phase~2 silently broke the stated error rate until we computed the operating
+characteristic exactly. Earlier, a deterministic mock LLM let every acceptance test pass while the key statistical
+assumption could not fail on it; and fixing an obvious harness bug lowered clean success.
+
+\subsection{Tricks that worked}
+\label{sec:tricks}
+Making staging byte-transparent meant the gate could be applied offline to a finished
+run, exactly, so every method saw the same runs and comparisons are paired. The content-addressed cache made
+re-derivations nearly free across criteria, ablations and baselines. Freezing all comparison rows and pre-registering
+each new method version as a dated amendment kept the analysis honest when results came in below the thresholds.
+Measuring detection \emph{by entry point} was the single most informative analysis: averages hid the upstream blindness.

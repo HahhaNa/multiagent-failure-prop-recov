@@ -1,0 +1,18 @@
+\begin{tabular}{@{}l cc cc cc@{}}
+\toprule
+ & \multicolumn{2}{c}{Accidental} & \multicolumn{2}{c}{Adversarial} & \multicolumn{2}{c}{Clean} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Method & Util & Harm & Util & Harm & Util & Flag \\
+\midrule
+No defense & 0.46 & 0.23 & 0.43 & 0.49 & 0.75 & -- \\
+\rowcolor{ours} CCG v1 & 0.60 & 0.05 & 0.59 & 0.04 & 0.64 & 0.34 \\
+\rowcolor{ours} CCG v2 & \multicolumn{6}{c}{\TODO{ v2 row}} \\
+CCG-block & 0.37 & 0.04 & 0.44 & 0.04 & 0.56 & 0.35 \\
+CCG-purify & 0.40 & 0.05 & 0.49 & 0.03 & 0.58 & 0.35 \\
+CCG-Ro & 0.69 & 0.07 & 0.66 & 0.15 & 0.78 & 0.18 \\
+CCG-M & 0.40 & 0.21 & 0.37 & 0.39 & 0.62 & 0.17 \\
+MELON-exec & 0.41 & 0.20 & 0.40 & 0.34 & 0.67 & 0.11 \\
+MELON-all & 0.28 & 0.05 & 0.20 & 0.08 & 0.33 & 0.65 \\
+AgentSentry & 0.46 & 0.23 & 0.45 & 0.47 & 0.75 & 0.00 \\
+\bottomrule
+\end{tabular}

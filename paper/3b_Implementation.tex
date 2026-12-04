@@ -1,0 +1,32 @@
+% 3b_Implementation.tex
+
+\section{Implementation}
+\label{sec:impl}
+
+\subsection{Harness}
+\label{sec:harness}
+The harness is Python~3.12 on AgentDojo v1.2.2; Qwen3-8B-FP8 is served by vLLM~\citep{vllm} on one 16\,GB GPU
+(16k context, temperature 0.3, all seeds fixed). The gate adds about \V{impl.gateloc} lines (\texttt{src/fpr/gate/}). Three
+pieces carry the design. (1) A \emph{content-addressed request cache}: every LLM request is keyed by a hash of
+model, messages and seed, so replayed prefixes cost nothing, re-derivations share samples across criteria and
+ablations, and every method is applied to the same finished runs $F$ and paired on them. (2) A \emph{versioned state
+store} with per-object restore and an outbox for external effects, which makes staging and rollback exact.
+(3) A \emph{runner} that writes a manifest per run, never deletes runs, and resumes by skipping finished ones. Before
+any real-model run, \V{impl.ntests} acceptance tests on a deterministic mock LLM checked, among others, that staging is
+byte-transparent, that a fork replays its prefix with zero live calls, that localization finds the injected node at
+every injection point, and that the SPRT's simulated error rates match the exact computation.
+
+\subsection{Baselines}
+\label{sec:baselines}
+All baselines run on the same runs $F$ with the same seeds. MELON is applied at the executor and,
+as the obvious lift, at every agent; AgentSentry-style replay with purification and CausalArmor-style leave-one-out
+attribution at the executor; and six prevention defenses (repeat prompt, spotlighting~\citep{spotlighting}, the
+ProtectAI DeBERTa detector, tool filter, PromptArmor~\citep{promptarmor} with Qwen3-8B, and an IPIGuard-style
+plan-first allow-list~\citep{ipiguard}). We validated our MELON port against the official code on single-agent
+AgentDojo (banking and slack): ASR \V{melonval.port.ASR} vs \V{melonval.official.ASR} meets the pre-registered tolerance,
+but per-case agreement (\V{melonval.agree}) misses the 0.85 bar, so we report the port as failing validation.
+
+\subsection{Pre-registration}
+\label{sec:prereg}
+The design, metrics, eight success criteria and their thresholds were fixed in dated
+amendments before any CCG run on the real model; nothing was changed after results.

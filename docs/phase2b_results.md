@@ -123,7 +123,7 @@ AgentDojo.
   - CCG costs about 11× a NoDef run and flags 30–34% of clean runs.
   - On AgentDojo, simple prevention defenses reach the same ASR for far less.
   - Repair gives no utility gain on persistent environment injections.
-  - Six of the eight pre-registered criteria fail, and the S1 detection claim fails against MELON at every agent.
+  - Seven of the eight pre-registered criteria fail, and the S1 detection claim fails against MELON at every agent.
 - **Costs follow the components.** Most clean flags come from re-observation (stochastic re-derivations of the
   8B pipeline) and from the instruction-following mask (data that implies an action, e.g. a bill). Most of the cost
   comes from repeated full re-derivations.
