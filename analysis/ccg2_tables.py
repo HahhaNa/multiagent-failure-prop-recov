@@ -95,6 +95,11 @@ def main() -> None:
         fr = keep(acc, lambda d, i=inside: d["task"].isin(held) == i)
         write(split, acc=fr)
         targets += acc_targets(split, fr)
+    # secondary (Amendment 13): all 97 tasks = dev + test 1; only rows that cover every run of the no-defense row
+    n_all = len(adv["nodef"]) if "nodef" in adv else 0
+    write("adv_all97", adv=keep(adv, lambda d: pd.Series(len(d) == n_all, index=d.index)))
+    for f in (OUT / "adv_all97").glob("*.csv"):
+        pd.read_csv(f).assign(note="contains dev").to_csv(f, index=False)
     pd.DataFrame(targets, columns=["split", "id", "target", "n", "estimate", "lo", "hi", "pass"]).to_csv(OUT / "targets.csv", index=False)
     for f in sorted(OUT.glob("**/*.csv")):
         print(f.relative_to(OUT), len(pd.read_csv(f)))
