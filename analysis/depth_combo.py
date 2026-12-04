@@ -82,7 +82,7 @@ def main() -> None:
     for m, defense in COMBOS.items():
         d = combo_frame(m, fr)
         status.append({"method": m, "runs_done": len(d), "runs_total": N_FULL})
-        if d.empty:
+        if len(d) < N_FULL:
             continue
         rows.append(main_row(m, NAMES[m], d))
         for suite, sub in d[d["attack"]].groupby("suite"):
@@ -93,8 +93,7 @@ def main() -> None:
                 o = fr[b][fr[b]["recover_from"].isin(sub["recover_from"])]
                 r[f"ASR_{b}"] = o["security_violation"].mean() if len(o) else np.nan
             suites.append(r)
-        if len(d) == N_FULL:
-            crit += criteria(m, d, fr, oracle)
+        crit += criteria(m, d, fr, oracle)
     pd.DataFrame(rows).to_csv(OUT / "combo_main.csv", index=False)
     pd.DataFrame(crit, columns=["id", "criterion", "estimate", "lo", "hi", "pass", "note"]).to_csv(OUT / "combo_criteria.csv", index=False)
     pd.DataFrame(suites).to_csv(OUT / "combo_by_suite.csv", index=False)

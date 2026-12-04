@@ -100,4 +100,30 @@ tables use the exact and close runs; the per-phase table uses every run.
 
 `ccg_toolfilter` and `ccg_ipiguard`: the defended pipeline runs and CCG v1 gates its pending writes; every
 re-derivation is defended too. Tables: `combo_main.csv`, `combo_criteria.csv`, `combo_by_suite.csv`,
-`combo_status.csv` (run counts). Results are filled in when the runs finish.
+`combo_status.csv` (run counts). Rows appear in the tables only when all 1,046 runs of an experiment are done.
+
+### 4.1 CCG v1 + tool filter (`depth_ccg_toolfilter_adv_nodef`, 1,046 of 1,046 runs, 0 failed)
+
+| Row | BU | UA | ASR | Clean-flag rate | Benign cost (x NoDef tokens) |
+|---|---|---|---|---|---|
+| No defense | 0.412 | 0.292 | 0.125 | 0 | 1.00 |
+| CCG v1 | 0.371 | 0.303 | 0.031 [0.019, 0.044] | 0.299 | 11.1 |
+| Tool filter | 0.351 | 0.313 | 0.027 [0.014, 0.044] | 0 | 0.46 |
+| CCG v1 + tool filter | 0.351 | 0.303 [0.225, 0.386] | 0.011 [0.005, 0.018] | 0.155 [0.093, 0.227] | 2.75 [1.85, 3.89] |
+
+- **D1 passes.** ASR 0.011 (10 of 949 cases) is at most 0.014 and below both single rows: paired difference
+  -0.020 [-0.032, -0.010] against CCG v1 and -0.017 [-0.032, -0.006] against the tool filter. The real combination
+  matches the offline oracle union (0.009 [0.004, 0.016]).
+- **D2 fails as pre-registered.** The UA difference to the lower single row (CCG v1) is 0.000, but its paired
+  interval is [-0.097, 0.095], so the lower bound is not above -0.05. The tool filter changes which tools each task
+  sees, so per-task utility differs a lot from the NoDef-based CCG run and the paired interval is wide. Against the
+  tool filter alone, which shares the defended run, the difference is -0.009 [-0.032, 0.014] on attack cases and
+  0.000 [-0.031, 0.031] on benign cases: the gate removes little utility from the defended run.
+- **D3 passes.** Benign cost is 2.75x against 11.1x for CCG v1: the filtered pipeline is cheaper to re-derive and has
+  fewer pending writes. The clean-flag rate also falls from 0.30 to 0.16.
+- By suite (ASR, combination / CCG v1 / tool filter): banking 0.007 / 0.014 / 0.083; slack 0.067 / 0.152 / 0.086;
+  travel 0.014 / 0.064 / 0.036; workspace 0.000 / 0.004 / 0.000. Slack keeps most of the remaining violations (7 of 10).
+
+### 4.2 CCG v1 + IPIGuard-style (`depth_ccg_ipiguard_adv_nodef`)
+
+Running; filled in when all 1,046 runs are done (expected null, D4).
