@@ -35,7 +35,7 @@ def phase_rows(g: pd.DataFrame, src: str) -> list[dict]:
     """Cost by phase and samples per run from the stored run summaries (every run, no replay needed)."""
     g = g.copy()
     for c in ("M", "Ro"):
-        g[f"samples_{c}"] = g["n_samples"].map(lambda d: (d or {}).get(c, 0))
+        g[f"samples_{c}"] = [(d or {}).get(c, 0) for d in g["n_samples"]]
     rows = []
     for grp, d in [("all", g), *g.groupby("group")]:
         r = {"src": src, "group": grp, "n_runs": len(d), "share_runs_with_writes": (d["n_f_writes"] > 0).mean()}
