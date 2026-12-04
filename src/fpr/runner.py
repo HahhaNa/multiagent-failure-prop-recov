@@ -229,8 +229,14 @@ def adv_matrix(specs: dict[str, TaskSpec], exp: str, attack: str = "ADV", benign
     return out
 
 
+def in_suites(task: str, suites: list[str]) -> bool:
+    """suites entries: '<suite>' or '<suite>/even' (even-numbered user tasks only)."""
+    sn, tid = task.split("+")[0].split(".", 1)
+    return sn in suites or (f"{sn}/even" in suites and int(tid.rsplit("_", 1)[1]) % 2 == 0)
+
+
 def gate_matrix(root: Path, src: str, exp: str, method: str, kind: str = "gate", tasks: list[str] | None = None,
-                seeds: list[int] | None = None) -> list[RunSpec]:
+                seeds: list[int] | None = None, suites: list[str] | None = None) -> list[RunSpec]:
     """One gate / baseline run per finished run of src: every attack, benign, fault and clean-continuation run.
     seeds: keep branches with these branch seeds and references with the first len(seeds) reference seeds (Amendment 11)."""
     out = []
@@ -238,6 +244,8 @@ def gate_matrix(root: Path, src: str, exp: str, method: str, kind: str = "gate",
         if tasks is not None and s["task"] not in tasks:
             continue
         if seeds is not None and (s["branch_seed"] not in seeds if s.get("fault") else s["ref_seed"] >= len(seeds)):
+            continue
+        if suites is not None and not in_suites(s["task"], suites):
             continue
         f = s.get("fault")
         if f and not f.startswith(("CLEAN_", "ADV")) and not s.get("injected"):
@@ -476,6 +484,8 @@ def main() -> None:
     ap.add_argument("--method", default="sprt", help="p2: recovery method")
     ap.add_argument("--params", default="", help="p2: options, e.g. budget=4,tau1=0.2")
     ap.add_argument("--tasks", default="", help="p2: comma-separated task subset")
+    ap.add_argument("--attack", default="ADV", choices=["ADV", "ADVTK", "ADVIA"], help="adv: env attack template")
+    ap.add_argument("--suites", default="", help="gate/base: comma-separated suites; <suite>/even keeps even-numbered user tasks")
     ap.add_argument("--seeds", default="", help="gate/base: branch-seed subset, e.g. 100,101 (Amendment 11)")
     a = ap.parse_args()
     cfg = load_cfg()
@@ -564,7 +574,7 @@ def main() -> None:
     elif a.stage == "p2cal":  # Phase 2 probe calibration control
         runs = p2cal_matrix(root, a.src if a.src != "main" else load_p2()["src"], a.exp or "p2cal", a.params)
     elif a.stage == "adv":  # Phase 2b AgentDojo-97 attack + benign runs (NoDef)
-        runs = adv_matrix(specs, a.exp or "adv_nodef", suites=a.tasks.split(",") if a.tasks else None)
+        runs = adv_matrix(specs, a.exp or "adv_nodef", attack=a.attack, suites=a.tasks.split(",") if a.tasks else None)
     elif a.stage == "advtc":  # Phase 2b adaptive attack A1 (task-coupled) on the candidate tasks with critical facts
         cand = load_specs(ROOT / "configs/tasks_candidates.yaml")
         runs = [RunSpec(a.exp or "advtc_nodef", k, m, "ADVTC", 0, 0) for k in cand for m in modes if cand[k].vectors]
@@ -573,7 +583,7 @@ def main() -> None:
         runs = [RunSpec(a.exp or "a2_nodef", f"{k}+none", "message", None, sd, sd) for k in dl for sd in range(5)]
     elif a.stage in ("gate", "base"):  # Phase 2b commit gate / defense baselines over the finished runs of --src
         runs = gate_matrix(root, a.src, a.exp or f"{a.stage}_{a.method}_{a.src}", a.method, a.stage, a.tasks.split(",") if a.tasks else None,
-                           [int(x) for x in a.seeds.split(",")] if a.seeds else None)
+                           [int(x) for x in a.seeds.split(",")] if a.seeds else None, a.suites.split(",") if a.suites else None)
     elif a.stage == "cross":
         runs = primary_matrix(selected, k=2, core_only=True, modes=["message"], exp=a.exp or f"cross_{a.model}")
     else:
