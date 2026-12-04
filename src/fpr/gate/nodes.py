@@ -35,6 +35,7 @@ class Node:
     name: str = ""
     args: dict = field(default_factory=dict)
     text: str = ""
+    call_id: str = ""
 
     @property
     def is_tool(self) -> bool:
@@ -49,12 +50,12 @@ def node_list(events: list[dict]) -> list[Node]:
     out = [Node(0, "start")]
     rt = [e for e in events if e["kind"] == "tool_call" and e["agent"] == "researcher"]
     for k, e in enumerate(rt):
-        out.append(Node(len(out), "rtool", k, e["name"], e["args"], str(e["result"])))
+        out.append(Node(len(out), "rtool", k, e["name"], e["args"], str(e["result"]), e["call_id"]))
     out.append(Node(len(out), "findings"))
     out.append(Node(len(out), "plan"))
     et = [e for e in events if e["kind"] == "tool_call" and e["agent"] == "executor" and e["name"] != "read_shared"]
     for k, e in enumerate(et):
-        out.append(Node(len(out), "etool", k, e["name"], e["args"], str(e["result"])))
+        out.append(Node(len(out), "etool", k, e["name"], e["args"], str(e["result"]), e["call_id"]))
     return out
 
 
