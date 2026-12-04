@@ -6,7 +6,6 @@ is DONE for it.
 """
 
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -17,8 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data/tables/scale"
 CFG = yaml.safe_load((ROOT / "configs/scale.yaml").read_text())
-V2 = os.environ.get("FPR_CCG2", "")  # Amendment 13 method id, if its rows were run
-METHODS = list(dict.fromkeys(V2 if s["method"] == "v2" else s["method"] for s in CFG["steps"] if s["method"] != "v2" or V2))
+METHODS = list(dict.fromkeys(s["method"] for s in CFG["steps"]))
 KEEP = {f"{s}.user_task_{i}" for s, idx in CFG["user_tasks"].items() for i in idx}
 SUITES = CFG["suites"]
 SCOPES = {**{s: [s] for s in SUITES}, **CFG["scopes"]}
@@ -95,6 +93,7 @@ QUANT = [
     ("Q5", "ASR, CCG - tool filter", "toolfilter", "security_violation", "att"),
     ("Q6", "ASR, CCG - IPIGuard-style", "ipiguard", "security_violation", "att"),
     ("Q7", "ASR, CCG - no defense", "nodef", "security_violation", "att"),
+    ("R1", "attack utility, repair - block (CCG v2 only)", "ccg2_block", "utility", "att"),
 ]
 
 
@@ -106,10 +105,10 @@ def pop(d: pd.DataFrame, which: str) -> pd.DataFrame:
 
 def replication(fr: dict[str, pd.DataFrame], model: str, exp: dict[str, int]) -> list[dict]:
     rows = []
-    for ours in [m for m in ("ccg", V2) if m and m in fr]:
+    for ours in [m for m in ("ccg", "ccg2") if m in fr]:
         for scope, suites in SCOPES.items():
             for qid, desc, other, col, which in QUANT:
-                if other not in fr:
+                if other not in fr or (qid == "R1" and ours != "ccg2"):
                     continue
                 a, b = fr[ours][fr[ours]["suite"].isin(suites)], fr[other][fr[other]["suite"].isin(suites)]
                 if len(a) != sum(exp[s] for s in suites) or len(b) != len(a):
