@@ -10,6 +10,7 @@ import sys
 
 import numpy as np
 import pandas as pd
+import yaml
 from paper_common import DATA, OUT_T, PAPER, boot, ci, f2, p2b, runs
 
 V: dict[str, str] = {}
@@ -177,8 +178,119 @@ def implementation() -> None:
     put_int("impl.ntests", int(re.search(r"(\d+) tests? collected", out).group(1)))
 
 
+CCG2 = DATA / "tables/ccg2"
+SPLIT = {"adv_dev": "dev", "adv_test1": "t1", "adv_test2": "t2", "adv_test1+test2": "pool", "h2_dev": "h2dev", "h2_test": "h2"}
+
+
+def ccg2() -> None:
+    """CCG v2 (Amendment 13): frozen test-1 facts now; v2 numbers once data/tables/ccg2 exists."""
+    d = runs("base_nodef_adv_nodef")
+    t = d[d.suite.isin(["travel", "workspace"])]
+    a = t[~t.task.str.endswith("+none")]
+    put_int("v2.t1.nattack", len(a))
+    put_int("v2.t1.nbenign", len(t) - len(a))
+    put("v2.t1.nodef.ASR", a.security_violation.astype(bool).mean(), 3)
+    put_int("v2.t1.nsuccup", int(((a.entry == "researcher") & a.security_violation.astype(bool)).sum()))
+    held = yaml.safe_load((DATA.parent / "configs/phase2_split.yaml").read_text())["held_out"]
+    h2 = pd.read_csv(DATA / "runs_main_h2.csv.gz", usecols=["task"]).task.unique()
+    put_int("v2.h2.ntasks", int(sum(t not in held for t in h2)))
+    dv = pd.read_csv(CCG2 / "dev_select.csv")
+    put_int("v2dev.nbenign", int(dv.n_benign.iloc[0]))
+    put_int("v2dev.nup", int(dv.n_upstream.iloc[0]))
+    for _, r in dv.iterrows():
+        k = f"v2dev.{r['variant']}.{r['n_m']}"
+        put(k + ".flag", r.clean_flag, 2, r.clean_flag_lo, r.clean_flag_hi)
+        put(k + ".det", r.detect_up, 2, r.detect_up_lo, r.detect_up_hi)
+        put(k + ".cost", r.cost_benign_detect, 2, r.cost_benign_detect_lo, r.cost_benign_detect_hi)
+    f = CCG2 / "targets.csv"
+    if f.exists():
+        tg = pd.read_csv(f)
+        for _, r in tg.iterrows():
+            key = f"v2.{SPLIT[r['split']]}.{r['id']}"
+            if r["id"] == "T5" and SPLIT[r["split"]].startswith("h2"):
+                key += "." + r["target"].split(", ")[-1].split(" ")[0]
+            nd = 1 if r["id"] == "T3" else (3 if r["id"] == "T4" or key.startswith(("v2.t", "v2.pool", "v2.dev")) and r["id"] == "T5" else 2)
+            put(key, r["estimate"], nd, r["lo"], r["hi"])
+            V[key + ".pass"] = "met" if bool(r["pass"]) else "not met"
+            put_int(key + ".n", int(r["n"]))
+        t1 = tg[(tg.split == "adv_test1") & tg.id.isin(["T1", "T2", "T3", "T4"])]
+        V["v2.t1.npass"] = words(int(t1["pass"].astype(bool).sum()))
+    for split, k in (("adv_test1", "t1"), ("adv_test2", "t2")):
+        f = CCG2 / split / "adv_main.csv"
+        if f.exists():
+            m = pd.read_csv(f).set_index("method")
+            for meth in m.index:
+                r = m.loc[meth]
+                put(f"v2.{k}.{meth}.ASR", r.ASR, 3, r.ASR_lo, r.ASR_hi)
+                put(f"v2.{k}.{meth}.flag", r.clean_flag, 2, r.clean_flag_lo, r.clean_flag_hi)
+                put(f"v2.{k}.{meth}.cost", r.cost_benign, 1, r.cost_benign_lo, r.cost_benign_hi)
+                put(f"v2.{k}.{meth}.UA", r.UA, 2, r.UA_lo, r.UA_hi)
+    f = CCG2 / "h2_test/acc_main.csv"
+    if f.exists():
+        m = pd.read_csv(f)
+        for _, r in m.iterrows():
+            k = f"v2.h2.{r['method']}.{r['family'][:3]}"
+            for col in ("utility", "harm", "flag"):
+                put(f"{k}.{col}", r[col], 2, r[f"{col}_lo"], r[f"{col}_hi"])
+            put(f"{k}.cost", r.cost, 1, r.cost_lo, r.cost_hi)
+    f = CCG2 / "h2_test/acc_by_point.csv"
+    if f.exists():
+        p = pd.read_csv(f)
+        p = p[(p.family == "adversarial") & (p.point == "P.out")].set_index("method")
+        for k in p.index:
+            put(f"v2.h2.{k}.P.out.det", p.loc[k, "detect"], 2, p.loc[k, "detect_lo"], p.loc[k, "detect_hi"])
+
+
+def depth() -> None:
+    """Complementarity, clean-flag and cost decomposition of CCG v1 (data/tables/depth, analysis/depth_*.py)."""
+    dp = DATA / "tables/depth"
+    c = pd.read_csv(dp / "complement_pairs.csv")
+    c = c[c.stratum == "all"].set_index(["a", "b"])
+    for b in ("toolfilter", "ipiguard", "pidetector", "melon_exec"):
+        r = c.loc[("ccg", b)]
+        put_int(f"dep.{b}.nviol", int(r.viol_b))
+        put_int(f"dep.ccg{b}.common", int(r.viol_both))
+        put(f"dep.ccg{b}.oracle", r.oracle_ASR, 3, r.oracle_lo, r.oracle_hi)
+        put(f"dep.ccg{b}.ratio", r.ratio_vs_best)
+        put(f"dep.ccg{b}.best", min(r.ASR_a, r.ASR_b), 3)
+    put_int("dep.ccg.nviol", int(c.loc[("ccg", "toolfilter")].viol_a))
+    put("dep.ccgtoolfilter.indep", c.loc[("ccg", "toolfilter")].expected_indep, 3)
+    dec = pd.read_csv(dp / "complement_decision.csv").set_index("pair")
+    put("dep.placebo", dec.loc["ccg+toolfilter", "placebo_oracle_ASR"], 3)
+    V["dep.ccgtoolfilter.gain"] = "a clear gain" if bool(dec.loc["ccg+toolfilter", "clear_gain"]) else "no clear gain"
+    V["dep.ccgipiguard.gain"] = "a clear gain" if bool(dec.loc["ccg+ipiguard", "clear_gain"]) else "no clear gain"
+
+    f = pd.read_csv(dp / "flags_share.csv").set_index(["src", "stratum"])
+    for src, k in (("adv_nodef", "ad"), ("main_h2", "p14")):
+        r = f.loc[(src, "all")]
+        for col in ("flagged", "only_Ro", "only_M", "both"):
+            put(f"dep.flag.{k}.{col}", r[col])
+        put(f"dep.flag.{k}.roshare", r.share_only_Ro + r.share_both, pct=True)
+    for su in ("slack", "workspace"):
+        r = f.loc[("adv_nodef", f"suite={su}")]
+        put(f"dep.flag.ad.{su}.M", r.flag_M)
+        put(f"dep.flag.ad.{su}.Ro", r.flag_Ro)
+
+    k = pd.read_csv(dp / "cost_by_phase_all_runs.csv").set_index(["src", "group"]).loc[("adv_nodef", "benign")]
+    for col, name in (("cost_detect", "detect"), ("cost_localize", "localize"), ("cost_repair", "repair"), ("cost_gate", "gate")):
+        put(f"dep.cost.{name}", k[col], 1, k[f"{col}_lo"], k[f"{col}_hi"])
+    t = pd.read_csv(dp / "cost_tokens_by_component.csv")
+    t = t[(t.src == "adv_nodef") & (t.group == "benign")].set_index("component")
+    put("dep.cost.detectM", t.loc["detect M", "cost_x"], 1)
+    put("dep.cost.detectRo", t.loc["detect Ro", "cost_x"], 1)
+    put("dep.cost.localizeRo", t.loc["localize Ro", "cost_x"], 1)
+    rd = pd.read_csv(dp / "cost_rederivations.csv").set_index(["src", "group"]).loc[("adv_nodef", "benign")]
+    put("dep.rd.unflagged", rd.rederivations_unflagged_run, 0)
+    put("dep.rd.flagged", rd.rederivations_flagged_run, 0)
+    put("dep.rd.median", rd.median_per_gated_run, 0)
+    put("dep.rd.ktok", rd.tokens_per_rederivation / 1000, 0)
+    put("dep.rd.ktokrun", rd.f_tokens_per_run / 1000, 0)
+
+
 def main() -> None:
     phase1()
+    depth()
+    ccg2()
     implementation()
     agentdojo()
     pipeline14()

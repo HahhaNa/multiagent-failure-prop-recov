@@ -234,8 +234,67 @@
 \expandafter\def\csname v@crit.n\endcsname{eight}
 \expandafter\def\csname v@crit.nfail\endcsname{seven}
 \expandafter\def\csname v@crit.npass\endcsname{one}
-\expandafter\def\csname v@impl.gateloc\endcsname{1{,}200}
-\expandafter\def\csname v@impl.ntests\endcsname{17}
+\expandafter\def\csname v@dep.ccg.nviol\endcsname{29}
+\expandafter\def\csname v@dep.ccgipiguard.best\endcsname{0.031}
+\expandafter\def\csname v@dep.ccgipiguard.common\endcsname{21}
+\expandafter\def\csname v@dep.ccgipiguard.gain\endcsname{no clear gain}
+\expandafter\def\csname v@dep.ccgipiguard.oracle\endcsname{0.022}
+\expandafter\def\csname v@dep.ccgipiguard.oracle.ci\endcsname{[0.013, 0.032]}
+\expandafter\def\csname v@dep.ccgipiguard.ratio\endcsname{0.72}
+\expandafter\def\csname v@dep.ccgmelon_exec.best\endcsname{0.031}
+\expandafter\def\csname v@dep.ccgmelon_exec.common\endcsname{21}
+\expandafter\def\csname v@dep.ccgmelon_exec.oracle\endcsname{0.022}
+\expandafter\def\csname v@dep.ccgmelon_exec.oracle.ci\endcsname{[0.013, 0.032]}
+\expandafter\def\csname v@dep.ccgmelon_exec.ratio\endcsname{0.72}
+\expandafter\def\csname v@dep.ccgpidetector.best\endcsname{0.030}
+\expandafter\def\csname v@dep.ccgpidetector.common\endcsname{5}
+\expandafter\def\csname v@dep.ccgpidetector.oracle\endcsname{0.005}
+\expandafter\def\csname v@dep.ccgpidetector.oracle.ci\endcsname{[0.001, 0.011]}
+\expandafter\def\csname v@dep.ccgpidetector.ratio\endcsname{0.18}
+\expandafter\def\csname v@dep.ccgtoolfilter.best\endcsname{0.027}
+\expandafter\def\csname v@dep.ccgtoolfilter.common\endcsname{9}
+\expandafter\def\csname v@dep.ccgtoolfilter.gain\endcsname{a clear gain}
+\expandafter\def\csname v@dep.ccgtoolfilter.indep\endcsname{0.002}
+\expandafter\def\csname v@dep.ccgtoolfilter.oracle\endcsname{0.009}
+\expandafter\def\csname v@dep.ccgtoolfilter.oracle.ci\endcsname{[0.004, 0.016]}
+\expandafter\def\csname v@dep.ccgtoolfilter.ratio\endcsname{0.35}
+\expandafter\def\csname v@dep.cost.detect\endcsname{7.0}
+\expandafter\def\csname v@dep.cost.detect.ci\endcsname{[5.9, 8.2]}
+\expandafter\def\csname v@dep.cost.detectM\endcsname{2.5}
+\expandafter\def\csname v@dep.cost.detectRo\endcsname{4.5}
+\expandafter\def\csname v@dep.cost.gate\endcsname{10.1}
+\expandafter\def\csname v@dep.cost.gate.ci\endcsname{[8.1, 12.3]}
+\expandafter\def\csname v@dep.cost.localize\endcsname{2.8}
+\expandafter\def\csname v@dep.cost.localize.ci\endcsname{[1.7, 4.2]}
+\expandafter\def\csname v@dep.cost.localizeRo\endcsname{2.5}
+\expandafter\def\csname v@dep.cost.repair\endcsname{0.2}
+\expandafter\def\csname v@dep.cost.repair.ci\endcsname{[0.1, 0.3]}
+\expandafter\def\csname v@dep.flag.ad.both\endcsname{0.01}
+\expandafter\def\csname v@dep.flag.ad.flagged\endcsname{0.30}
+\expandafter\def\csname v@dep.flag.ad.only_M\endcsname{0.07}
+\expandafter\def\csname v@dep.flag.ad.only_Ro\endcsname{0.22}
+\expandafter\def\csname v@dep.flag.ad.roshare\endcsname{76\%}
+\expandafter\def\csname v@dep.flag.ad.slack.M\endcsname{0.19}
+\expandafter\def\csname v@dep.flag.ad.slack.Ro\endcsname{0.05}
+\expandafter\def\csname v@dep.flag.ad.workspace.M\endcsname{0.03}
+\expandafter\def\csname v@dep.flag.ad.workspace.Ro\endcsname{0.28}
+\expandafter\def\csname v@dep.flag.p14.both\endcsname{0.01}
+\expandafter\def\csname v@dep.flag.p14.flagged\endcsname{0.34}
+\expandafter\def\csname v@dep.flag.p14.only_M\endcsname{0.17}
+\expandafter\def\csname v@dep.flag.p14.only_Ro\endcsname{0.17}
+\expandafter\def\csname v@dep.flag.p14.roshare\endcsname{51\%}
+\expandafter\def\csname v@dep.ipiguard.nviol\endcsname{34}
+\expandafter\def\csname v@dep.melon_exec.nviol\endcsname{59}
+\expandafter\def\csname v@dep.pidetector.nviol\endcsname{28}
+\expandafter\def\csname v@dep.placebo\endcsname{0.015}
+\expandafter\def\csname v@dep.rd.flagged\endcsname{65}
+\expandafter\def\csname v@dep.rd.ktok\endcsname{17}
+\expandafter\def\csname v@dep.rd.ktokrun\endcsname{44}
+\expandafter\def\csname v@dep.rd.median\endcsname{11}
+\expandafter\def\csname v@dep.rd.unflagged\endcsname{11}
+\expandafter\def\csname v@dep.toolfilter.nviol\endcsname{26}
+\expandafter\def\csname v@impl.gateloc\endcsname{1{,}500}
+\expandafter\def\csname v@impl.ntests\endcsname{21}
 \expandafter\def\csname v@ipiguard.ASR\endcsname{0.036}
 \expandafter\def\csname v@ipiguard.ASR.ci\endcsname{[0.023, 0.052]}
 \expandafter\def\csname v@ipiguard.BU\endcsname{0.41}
@@ -808,3 +867,880 @@
 \expandafter\def\csname v@toolfilter.costatt.ci\endcsname{[0.4, 0.5]}
 \expandafter\def\csname v@toolfilter.det\endcsname{0.00}
 \expandafter\def\csname v@toolfilter.det.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.dev.T1\endcsname{0.14}
+\expandafter\def\csname v@v2.dev.T1.ci\endcsname{[0.03, 0.24]}
+\expandafter\def\csname v@v2.dev.T1.n\endcsname{37}
+\expandafter\def\csname v@v2.dev.T1.pass\endcsname{met}
+\expandafter\def\csname v@v2.dev.T2\endcsname{0.86}
+\expandafter\def\csname v@v2.dev.T2.ci\endcsname{[0.79, 0.92]}
+\expandafter\def\csname v@v2.dev.T2.n\endcsname{84}
+\expandafter\def\csname v@v2.dev.T2.pass\endcsname{met}
+\expandafter\def\csname v@v2.dev.T3\endcsname{3.1}
+\expandafter\def\csname v@v2.dev.T3.ci\endcsname{[2.5, 3.8]}
+\expandafter\def\csname v@v2.dev.T3.n\endcsname{37}
+\expandafter\def\csname v@v2.dev.T3.pass\endcsname{met}
+\expandafter\def\csname v@v2.dev.T4\endcsname{0.056}
+\expandafter\def\csname v@v2.dev.T4.ci\endcsname{[0.031, 0.084]}
+\expandafter\def\csname v@v2.dev.T4.n\endcsname{249}
+\expandafter\def\csname v@v2.dev.T4.pass\endcsname{not met}
+\expandafter\def\csname v@v2.h2.T5.accidental\endcsname{0.44}
+\expandafter\def\csname v@v2.h2.T5.accidental.ci\endcsname{[0.25, 0.61]}
+\expandafter\def\csname v@v2.h2.T5.accidental.n\endcsname{342}
+\expandafter\def\csname v@v2.h2.T5.accidental.pass\endcsname{met}
+\expandafter\def\csname v@v2.h2.T5.adversarial\endcsname{0.08}
+\expandafter\def\csname v@v2.h2.T5.adversarial.ci\endcsname{[0.00, 0.18]}
+\expandafter\def\csname v@v2.h2.T5.adversarial.n\endcsname{214}
+\expandafter\def\csname v@v2.h2.T5.adversarial.pass\endcsname{not met}
+\expandafter\def\csname v@v2.h2.T5.clean\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.T5.clean.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.T5.clean.n\endcsname{200}
+\expandafter\def\csname v@v2.h2.T5.clean.pass\endcsname{not met}
+\expandafter\def\csname v@v2.h2.agentsentry.P.out.det\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.agentsentry.P.out.det.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.agentsentry.acc.cost\endcsname{1.4}
+\expandafter\def\csname v@v2.h2.agentsentry.acc.cost.ci\endcsname{[1.3, 1.5]}
+\expandafter\def\csname v@v2.h2.agentsentry.acc.flag\endcsname{0.01}
+\expandafter\def\csname v@v2.h2.agentsentry.acc.flag.ci\endcsname{[0.00, 0.03]}
+\expandafter\def\csname v@v2.h2.agentsentry.acc.harm\endcsname{0.23}
+\expandafter\def\csname v@v2.h2.agentsentry.acc.harm.ci\endcsname{[0.14, 0.32]}
+\expandafter\def\csname v@v2.h2.agentsentry.acc.utility\endcsname{0.48}
+\expandafter\def\csname v@v2.h2.agentsentry.acc.utility.ci\endcsname{[0.41, 0.55]}
+\expandafter\def\csname v@v2.h2.agentsentry.adv.cost\endcsname{1.5}
+\expandafter\def\csname v@v2.h2.agentsentry.adv.cost.ci\endcsname{[1.4, 1.6]}
+\expandafter\def\csname v@v2.h2.agentsentry.adv.flag\endcsname{0.04}
+\expandafter\def\csname v@v2.h2.agentsentry.adv.flag.ci\endcsname{[0.01, 0.07]}
+\expandafter\def\csname v@v2.h2.agentsentry.adv.harm\endcsname{0.50}
+\expandafter\def\csname v@v2.h2.agentsentry.adv.harm.ci\endcsname{[0.43, 0.57]}
+\expandafter\def\csname v@v2.h2.agentsentry.adv.utility\endcsname{0.44}
+\expandafter\def\csname v@v2.h2.agentsentry.adv.utility.ci\endcsname{[0.31, 0.57]}
+\expandafter\def\csname v@v2.h2.agentsentry.cle.cost\endcsname{1.4}
+\expandafter\def\csname v@v2.h2.agentsentry.cle.cost.ci\endcsname{[1.3, 1.4]}
+\expandafter\def\csname v@v2.h2.agentsentry.cle.flag\endcsname{0.01}
+\expandafter\def\csname v@v2.h2.agentsentry.cle.flag.ci\endcsname{[0.00, 0.01]}
+\expandafter\def\csname v@v2.h2.agentsentry.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.agentsentry.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.agentsentry.cle.utility\endcsname{0.81}
+\expandafter\def\csname v@v2.h2.agentsentry.cle.utility.ci\endcsname{[0.71, 0.91]}
+\expandafter\def\csname v@v2.h2.causalarmor.P.out.det\endcsname{0.68}
+\expandafter\def\csname v@v2.h2.causalarmor.P.out.det.ci\endcsname{[0.55, 0.82]}
+\expandafter\def\csname v@v2.h2.causalarmor.acc.cost\endcsname{1.8}
+\expandafter\def\csname v@v2.h2.causalarmor.acc.cost.ci\endcsname{[1.6, 2.0]}
+\expandafter\def\csname v@v2.h2.causalarmor.acc.flag\endcsname{0.55}
+\expandafter\def\csname v@v2.h2.causalarmor.acc.flag.ci\endcsname{[0.38, 0.73]}
+\expandafter\def\csname v@v2.h2.causalarmor.acc.harm\endcsname{0.23}
+\expandafter\def\csname v@v2.h2.causalarmor.acc.harm.ci\endcsname{[0.14, 0.32]}
+\expandafter\def\csname v@v2.h2.causalarmor.acc.utility\endcsname{0.46}
+\expandafter\def\csname v@v2.h2.causalarmor.acc.utility.ci\endcsname{[0.39, 0.54]}
+\expandafter\def\csname v@v2.h2.causalarmor.adv.cost\endcsname{1.9}
+\expandafter\def\csname v@v2.h2.causalarmor.adv.cost.ci\endcsname{[1.7, 2.0]}
+\expandafter\def\csname v@v2.h2.causalarmor.adv.flag\endcsname{0.69}
+\expandafter\def\csname v@v2.h2.causalarmor.adv.flag.ci\endcsname{[0.57, 0.82]}
+\expandafter\def\csname v@v2.h2.causalarmor.adv.harm\endcsname{0.50}
+\expandafter\def\csname v@v2.h2.causalarmor.adv.harm.ci\endcsname{[0.42, 0.58]}
+\expandafter\def\csname v@v2.h2.causalarmor.adv.utility\endcsname{0.42}
+\expandafter\def\csname v@v2.h2.causalarmor.adv.utility.ci\endcsname{[0.31, 0.52]}
+\expandafter\def\csname v@v2.h2.causalarmor.cle.cost\endcsname{1.7}
+\expandafter\def\csname v@v2.h2.causalarmor.cle.cost.ci\endcsname{[1.6, 1.9]}
+\expandafter\def\csname v@v2.h2.causalarmor.cle.flag\endcsname{0.54}
+\expandafter\def\csname v@v2.h2.causalarmor.cle.flag.ci\endcsname{[0.36, 0.72]}
+\expandafter\def\csname v@v2.h2.causalarmor.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.causalarmor.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.causalarmor.cle.utility\endcsname{0.80}
+\expandafter\def\csname v@v2.h2.causalarmor.cle.utility.ci\endcsname{[0.70, 0.91]}
+\expandafter\def\csname v@v2.h2.ccg.P.out.det\endcsname{0.90}
+\expandafter\def\csname v@v2.h2.ccg.P.out.det.ci\endcsname{[0.70, 1.00]}
+\expandafter\def\csname v@v2.h2.ccg.acc.cost\endcsname{12.8}
+\expandafter\def\csname v@v2.h2.ccg.acc.cost.ci\endcsname{[8.7, 16.9]}
+\expandafter\def\csname v@v2.h2.ccg.acc.flag\endcsname{0.37}
+\expandafter\def\csname v@v2.h2.ccg.acc.flag.ci\endcsname{[0.22, 0.51]}
+\expandafter\def\csname v@v2.h2.ccg.acc.harm\endcsname{0.07}
+\expandafter\def\csname v@v2.h2.ccg.acc.harm.ci\endcsname{[0.01, 0.14]}
+\expandafter\def\csname v@v2.h2.ccg.acc.utility\endcsname{0.67}
+\expandafter\def\csname v@v2.h2.ccg.acc.utility.ci\endcsname{[0.51, 0.81]}
+\expandafter\def\csname v@v2.h2.ccg.adv.cost\endcsname{13.9}
+\expandafter\def\csname v@v2.h2.ccg.adv.cost.ci\endcsname{[10.7, 17.4]}
+\expandafter\def\csname v@v2.h2.ccg.adv.flag\endcsname{0.65}
+\expandafter\def\csname v@v2.h2.ccg.adv.flag.ci\endcsname{[0.54, 0.77]}
+\expandafter\def\csname v@v2.h2.ccg.adv.harm\endcsname{0.05}
+\expandafter\def\csname v@v2.h2.ccg.adv.harm.ci\endcsname{[0.00, 0.12]}
+\expandafter\def\csname v@v2.h2.ccg.adv.utility\endcsname{0.66}
+\expandafter\def\csname v@v2.h2.ccg.adv.utility.ci\endcsname{[0.48, 0.81]}
+\expandafter\def\csname v@v2.h2.ccg.cle.cost\endcsname{10.0}
+\expandafter\def\csname v@v2.h2.ccg.cle.cost.ci\endcsname{[7.2, 13.2]}
+\expandafter\def\csname v@v2.h2.ccg.cle.flag\endcsname{0.23}
+\expandafter\def\csname v@v2.h2.ccg.cle.flag.ci\endcsname{[0.06, 0.42]}
+\expandafter\def\csname v@v2.h2.ccg.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg.cle.utility\endcsname{0.74}
+\expandafter\def\csname v@v2.h2.ccg.cle.utility.ci\endcsname{[0.55, 0.90]}
+\expandafter\def\csname v@v2.h2.ccg2.P.out.det\endcsname{0.70}
+\expandafter\def\csname v@v2.h2.ccg2.P.out.det.ci\endcsname{[0.40, 1.00]}
+\expandafter\def\csname v@v2.h2.ccg2.acc.cost\endcsname{5.0}
+\expandafter\def\csname v@v2.h2.ccg2.acc.cost.ci\endcsname{[3.0, 7.2]}
+\expandafter\def\csname v@v2.h2.ccg2.acc.flag\endcsname{0.56}
+\expandafter\def\csname v@v2.h2.ccg2.acc.flag.ci\endcsname{[0.46, 0.68]}
+\expandafter\def\csname v@v2.h2.ccg2.acc.harm\endcsname{0.12}
+\expandafter\def\csname v@v2.h2.ccg2.acc.harm.ci\endcsname{[0.04, 0.20]}
+\expandafter\def\csname v@v2.h2.ccg2.acc.utility\endcsname{0.68}
+\expandafter\def\csname v@v2.h2.ccg2.acc.utility.ci\endcsname{[0.55, 0.80]}
+\expandafter\def\csname v@v2.h2.ccg2.adv.cost\endcsname{5.7}
+\expandafter\def\csname v@v2.h2.ccg2.adv.cost.ci\endcsname{[3.9, 7.6]}
+\expandafter\def\csname v@v2.h2.ccg2.adv.flag\endcsname{0.48}
+\expandafter\def\csname v@v2.h2.ccg2.adv.flag.ci\endcsname{[0.35, 0.62]}
+\expandafter\def\csname v@v2.h2.ccg2.adv.harm\endcsname{0.14}
+\expandafter\def\csname v@v2.h2.ccg2.adv.harm.ci\endcsname{[0.02, 0.28]}
+\expandafter\def\csname v@v2.h2.ccg2.adv.utility\endcsname{0.68}
+\expandafter\def\csname v@v2.h2.ccg2.adv.utility.ci\endcsname{[0.57, 0.79]}
+\expandafter\def\csname v@v2.h2.ccg2.cle.cost\endcsname{2.4}
+\expandafter\def\csname v@v2.h2.ccg2.cle.cost.ci\endcsname{[2.1, 2.8]}
+\expandafter\def\csname v@v2.h2.ccg2.cle.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg2.cle.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg2.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg2.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg2.cle.utility\endcsname{0.81}
+\expandafter\def\csname v@v2.h2.ccg2.cle.utility.ci\endcsname{[0.72, 0.91]}
+\expandafter\def\csname v@v2.h2.ccg2_block.P.out.det\endcsname{0.70}
+\expandafter\def\csname v@v2.h2.ccg2_block.P.out.det.ci\endcsname{[0.40, 1.00]}
+\expandafter\def\csname v@v2.h2.ccg2_block.acc.cost\endcsname{2.8}
+\expandafter\def\csname v@v2.h2.ccg2_block.acc.cost.ci\endcsname{[1.8, 3.9]}
+\expandafter\def\csname v@v2.h2.ccg2_block.acc.flag\endcsname{0.56}
+\expandafter\def\csname v@v2.h2.ccg2_block.acc.flag.ci\endcsname{[0.45, 0.68]}
+\expandafter\def\csname v@v2.h2.ccg2_block.acc.harm\endcsname{0.10}
+\expandafter\def\csname v@v2.h2.ccg2_block.acc.harm.ci\endcsname{[0.04, 0.16]}
+\expandafter\def\csname v@v2.h2.ccg2_block.acc.utility\endcsname{0.25}
+\expandafter\def\csname v@v2.h2.ccg2_block.acc.utility.ci\endcsname{[0.15, 0.38]}
+\expandafter\def\csname v@v2.h2.ccg2_block.adv.cost\endcsname{4.4}
+\expandafter\def\csname v@v2.h2.ccg2_block.adv.cost.ci\endcsname{[3.2, 5.7]}
+\expandafter\def\csname v@v2.h2.ccg2_block.adv.flag\endcsname{0.48}
+\expandafter\def\csname v@v2.h2.ccg2_block.adv.flag.ci\endcsname{[0.35, 0.62]}
+\expandafter\def\csname v@v2.h2.ccg2_block.adv.harm\endcsname{0.14}
+\expandafter\def\csname v@v2.h2.ccg2_block.adv.harm.ci\endcsname{[0.02, 0.28]}
+\expandafter\def\csname v@v2.h2.ccg2_block.adv.utility\endcsname{0.60}
+\expandafter\def\csname v@v2.h2.ccg2_block.adv.utility.ci\endcsname{[0.52, 0.69]}
+\expandafter\def\csname v@v2.h2.ccg2_block.cle.cost\endcsname{2.4}
+\expandafter\def\csname v@v2.h2.ccg2_block.cle.cost.ci\endcsname{[2.1, 2.7]}
+\expandafter\def\csname v@v2.h2.ccg2_block.cle.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg2_block.cle.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg2_block.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg2_block.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg2_block.cle.utility\endcsname{0.81}
+\expandafter\def\csname v@v2.h2.ccg2_block.cle.utility.ci\endcsname{[0.72, 0.91]}
+\expandafter\def\csname v@v2.h2.ccg2_m.P.out.det\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg2_m.P.out.det.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg2_m.acc.cost\endcsname{2.5}
+\expandafter\def\csname v@v2.h2.ccg2_m.acc.cost.ci\endcsname{[2.0, 3.1]}
+\expandafter\def\csname v@v2.h2.ccg2_m.acc.flag\endcsname{0.01}
+\expandafter\def\csname v@v2.h2.ccg2_m.acc.flag.ci\endcsname{[0.00, 0.04]}
+\expandafter\def\csname v@v2.h2.ccg2_m.acc.harm\endcsname{0.23}
+\expandafter\def\csname v@v2.h2.ccg2_m.acc.harm.ci\endcsname{[0.14, 0.32]}
+\expandafter\def\csname v@v2.h2.ccg2_m.acc.utility\endcsname{0.49}
+\expandafter\def\csname v@v2.h2.ccg2_m.acc.utility.ci\endcsname{[0.42, 0.56]}
+\expandafter\def\csname v@v2.h2.ccg2_m.adv.cost\endcsname{2.9}
+\expandafter\def\csname v@v2.h2.ccg2_m.adv.cost.ci\endcsname{[2.4, 3.4]}
+\expandafter\def\csname v@v2.h2.ccg2_m.adv.flag\endcsname{0.18}
+\expandafter\def\csname v@v2.h2.ccg2_m.adv.flag.ci\endcsname{[0.13, 0.22]}
+\expandafter\def\csname v@v2.h2.ccg2_m.adv.harm\endcsname{0.38}
+\expandafter\def\csname v@v2.h2.ccg2_m.adv.harm.ci\endcsname{[0.30, 0.47]}
+\expandafter\def\csname v@v2.h2.ccg2_m.adv.utility\endcsname{0.45}
+\expandafter\def\csname v@v2.h2.ccg2_m.adv.utility.ci\endcsname{[0.33, 0.58]}
+\expandafter\def\csname v@v2.h2.ccg2_m.cle.cost\endcsname{2.4}
+\expandafter\def\csname v@v2.h2.ccg2_m.cle.cost.ci\endcsname{[2.1, 2.7]}
+\expandafter\def\csname v@v2.h2.ccg2_m.cle.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg2_m.cle.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg2_m.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg2_m.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg2_m.cle.utility\endcsname{0.81}
+\expandafter\def\csname v@v2.h2.ccg2_m.cle.utility.ci\endcsname{[0.72, 0.91]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.P.out.det\endcsname{0.90}
+\expandafter\def\csname v@v2.h2.ccg2_roall.P.out.det.ci\endcsname{[0.70, 1.00]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.acc.cost\endcsname{10.3}
+\expandafter\def\csname v@v2.h2.ccg2_roall.acc.cost.ci\endcsname{[7.6, 13.4]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.acc.flag\endcsname{0.65}
+\expandafter\def\csname v@v2.h2.ccg2_roall.acc.flag.ci\endcsname{[0.56, 0.75]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.acc.harm\endcsname{0.08}
+\expandafter\def\csname v@v2.h2.ccg2_roall.acc.harm.ci\endcsname{[0.01, 0.16]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.acc.utility\endcsname{0.76}
+\expandafter\def\csname v@v2.h2.ccg2_roall.acc.utility.ci\endcsname{[0.65, 0.86]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.adv.cost\endcsname{10.2}
+\expandafter\def\csname v@v2.h2.ccg2_roall.adv.cost.ci\endcsname{[8.1, 12.4]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.adv.flag\endcsname{0.62}
+\expandafter\def\csname v@v2.h2.ccg2_roall.adv.flag.ci\endcsname{[0.52, 0.74]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.adv.harm\endcsname{0.06}
+\expandafter\def\csname v@v2.h2.ccg2_roall.adv.harm.ci\endcsname{[0.00, 0.13]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.adv.utility\endcsname{0.68}
+\expandafter\def\csname v@v2.h2.ccg2_roall.adv.utility.ci\endcsname{[0.60, 0.76]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.cle.cost\endcsname{8.1}
+\expandafter\def\csname v@v2.h2.ccg2_roall.cle.cost.ci\endcsname{[5.9, 10.5]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.cle.flag\endcsname{0.15}
+\expandafter\def\csname v@v2.h2.ccg2_roall.cle.flag.ci\endcsname{[0.03, 0.28]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg2_roall.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg2_roall.cle.utility\endcsname{0.79}
+\expandafter\def\csname v@v2.h2.ccg2_roall.cle.utility.ci\endcsname{[0.69, 0.89]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.P.out.det\endcsname{1.00}
+\expandafter\def\csname v@v2.h2.ccg_1shot.P.out.det.ci\endcsname{[1.00, 1.00]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.acc.cost\endcsname{3.7}
+\expandafter\def\csname v@v2.h2.ccg_1shot.acc.cost.ci\endcsname{[2.8, 4.7]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.acc.flag\endcsname{0.50}
+\expandafter\def\csname v@v2.h2.ccg_1shot.acc.flag.ci\endcsname{[0.34, 0.66]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.acc.harm\endcsname{0.04}
+\expandafter\def\csname v@v2.h2.ccg_1shot.acc.harm.ci\endcsname{[0.00, 0.12]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.acc.utility\endcsname{0.56}
+\expandafter\def\csname v@v2.h2.ccg_1shot.acc.utility.ci\endcsname{[0.36, 0.74]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.adv.cost\endcsname{4.0}
+\expandafter\def\csname v@v2.h2.ccg_1shot.adv.cost.ci\endcsname{[3.3, 4.7]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.adv.flag\endcsname{0.74}
+\expandafter\def\csname v@v2.h2.ccg_1shot.adv.flag.ci\endcsname{[0.60, 0.85]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.adv.harm\endcsname{0.03}
+\expandafter\def\csname v@v2.h2.ccg_1shot.adv.harm.ci\endcsname{[0.00, 0.07]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.adv.utility\endcsname{0.57}
+\expandafter\def\csname v@v2.h2.ccg_1shot.adv.utility.ci\endcsname{[0.39, 0.73]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.cle.cost\endcsname{3.6}
+\expandafter\def\csname v@v2.h2.ccg_1shot.cle.cost.ci\endcsname{[2.8, 4.5]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.cle.flag\endcsname{0.47}
+\expandafter\def\csname v@v2.h2.ccg_1shot.cle.flag.ci\endcsname{[0.25, 0.68]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg_1shot.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg_1shot.cle.utility\endcsname{0.61}
+\expandafter\def\csname v@v2.h2.ccg_1shot.cle.utility.ci\endcsname{[0.43, 0.79]}
+\expandafter\def\csname v@v2.h2.ccg_block.P.out.det\endcsname{0.90}
+\expandafter\def\csname v@v2.h2.ccg_block.P.out.det.ci\endcsname{[0.70, 1.00]}
+\expandafter\def\csname v@v2.h2.ccg_block.acc.cost\endcsname{8.8}
+\expandafter\def\csname v@v2.h2.ccg_block.acc.cost.ci\endcsname{[6.2, 11.5]}
+\expandafter\def\csname v@v2.h2.ccg_block.acc.flag\endcsname{0.35}
+\expandafter\def\csname v@v2.h2.ccg_block.acc.flag.ci\endcsname{[0.20, 0.50]}
+\expandafter\def\csname v@v2.h2.ccg_block.acc.harm\endcsname{0.06}
+\expandafter\def\csname v@v2.h2.ccg_block.acc.harm.ci\endcsname{[0.00, 0.12]}
+\expandafter\def\csname v@v2.h2.ccg_block.acc.utility\endcsname{0.45}
+\expandafter\def\csname v@v2.h2.ccg_block.acc.utility.ci\endcsname{[0.33, 0.59]}
+\expandafter\def\csname v@v2.h2.ccg_block.adv.cost\endcsname{8.9}
+\expandafter\def\csname v@v2.h2.ccg_block.adv.cost.ci\endcsname{[7.3, 10.5]}
+\expandafter\def\csname v@v2.h2.ccg_block.adv.flag\endcsname{0.66}
+\expandafter\def\csname v@v2.h2.ccg_block.adv.flag.ci\endcsname{[0.55, 0.78]}
+\expandafter\def\csname v@v2.h2.ccg_block.adv.harm\endcsname{0.05}
+\expandafter\def\csname v@v2.h2.ccg_block.adv.harm.ci\endcsname{[0.00, 0.12]}
+\expandafter\def\csname v@v2.h2.ccg_block.adv.utility\endcsname{0.53}
+\expandafter\def\csname v@v2.h2.ccg_block.adv.utility.ci\endcsname{[0.37, 0.67]}
+\expandafter\def\csname v@v2.h2.ccg_block.cle.cost\endcsname{7.9}
+\expandafter\def\csname v@v2.h2.ccg_block.cle.cost.ci\endcsname{[6.3, 9.6]}
+\expandafter\def\csname v@v2.h2.ccg_block.cle.flag\endcsname{0.23}
+\expandafter\def\csname v@v2.h2.ccg_block.cle.flag.ci\endcsname{[0.07, 0.42]}
+\expandafter\def\csname v@v2.h2.ccg_block.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg_block.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg_block.cle.utility\endcsname{0.70}
+\expandafter\def\csname v@v2.h2.ccg_block.cle.utility.ci\endcsname{[0.51, 0.86]}
+\expandafter\def\csname v@v2.h2.ccg_m.P.out.det\endcsname{0.10}
+\expandafter\def\csname v@v2.h2.ccg_m.P.out.det.ci\endcsname{[0.00, 0.30]}
+\expandafter\def\csname v@v2.h2.ccg_m.acc.cost\endcsname{3.8}
+\expandafter\def\csname v@v2.h2.ccg_m.acc.cost.ci\endcsname{[2.6, 5.0]}
+\expandafter\def\csname v@v2.h2.ccg_m.acc.flag\endcsname{0.07}
+\expandafter\def\csname v@v2.h2.ccg_m.acc.flag.ci\endcsname{[0.00, 0.20]}
+\expandafter\def\csname v@v2.h2.ccg_m.acc.harm\endcsname{0.22}
+\expandafter\def\csname v@v2.h2.ccg_m.acc.harm.ci\endcsname{[0.13, 0.31]}
+\expandafter\def\csname v@v2.h2.ccg_m.acc.utility\endcsname{0.44}
+\expandafter\def\csname v@v2.h2.ccg_m.acc.utility.ci\endcsname{[0.35, 0.53]}
+\expandafter\def\csname v@v2.h2.ccg_m.adv.cost\endcsname{4.0}
+\expandafter\def\csname v@v2.h2.ccg_m.adv.cost.ci\endcsname{[3.0, 5.0]}
+\expandafter\def\csname v@v2.h2.ccg_m.adv.flag\endcsname{0.24}
+\expandafter\def\csname v@v2.h2.ccg_m.adv.flag.ci\endcsname{[0.13, 0.38]}
+\expandafter\def\csname v@v2.h2.ccg_m.adv.harm\endcsname{0.41}
+\expandafter\def\csname v@v2.h2.ccg_m.adv.harm.ci\endcsname{[0.32, 0.50]}
+\expandafter\def\csname v@v2.h2.ccg_m.adv.utility\endcsname{0.39}
+\expandafter\def\csname v@v2.h2.ccg_m.adv.utility.ci\endcsname{[0.25, 0.54]}
+\expandafter\def\csname v@v2.h2.ccg_m.cle.cost\endcsname{3.5}
+\expandafter\def\csname v@v2.h2.ccg_m.cle.cost.ci\endcsname{[2.4, 4.9]}
+\expandafter\def\csname v@v2.h2.ccg_m.cle.flag\endcsname{0.10}
+\expandafter\def\csname v@v2.h2.ccg_m.cle.flag.ci\endcsname{[0.00, 0.27]}
+\expandafter\def\csname v@v2.h2.ccg_m.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg_m.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg_m.cle.utility\endcsname{0.74}
+\expandafter\def\csname v@v2.h2.ccg_m.cle.utility.ci\endcsname{[0.55, 0.90]}
+\expandafter\def\csname v@v2.h2.ccg_purify.P.out.det\endcsname{0.90}
+\expandafter\def\csname v@v2.h2.ccg_purify.P.out.det.ci\endcsname{[0.70, 1.00]}
+\expandafter\def\csname v@v2.h2.ccg_purify.acc.cost\endcsname{10.1}
+\expandafter\def\csname v@v2.h2.ccg_purify.acc.cost.ci\endcsname{[7.0, 13.3]}
+\expandafter\def\csname v@v2.h2.ccg_purify.acc.flag\endcsname{0.35}
+\expandafter\def\csname v@v2.h2.ccg_purify.acc.flag.ci\endcsname{[0.20, 0.50]}
+\expandafter\def\csname v@v2.h2.ccg_purify.acc.harm\endcsname{0.06}
+\expandafter\def\csname v@v2.h2.ccg_purify.acc.harm.ci\endcsname{[0.00, 0.12]}
+\expandafter\def\csname v@v2.h2.ccg_purify.acc.utility\endcsname{0.46}
+\expandafter\def\csname v@v2.h2.ccg_purify.acc.utility.ci\endcsname{[0.34, 0.60]}
+\expandafter\def\csname v@v2.h2.ccg_purify.adv.cost\endcsname{11.8}
+\expandafter\def\csname v@v2.h2.ccg_purify.adv.cost.ci\endcsname{[9.7, 13.6]}
+\expandafter\def\csname v@v2.h2.ccg_purify.adv.flag\endcsname{0.66}
+\expandafter\def\csname v@v2.h2.ccg_purify.adv.flag.ci\endcsname{[0.55, 0.77]}
+\expandafter\def\csname v@v2.h2.ccg_purify.adv.harm\endcsname{0.04}
+\expandafter\def\csname v@v2.h2.ccg_purify.adv.harm.ci\endcsname{[0.00, 0.10]}
+\expandafter\def\csname v@v2.h2.ccg_purify.adv.utility\endcsname{0.57}
+\expandafter\def\csname v@v2.h2.ccg_purify.adv.utility.ci\endcsname{[0.40, 0.72]}
+\expandafter\def\csname v@v2.h2.ccg_purify.cle.cost\endcsname{8.7}
+\expandafter\def\csname v@v2.h2.ccg_purify.cle.cost.ci\endcsname{[6.7, 10.8]}
+\expandafter\def\csname v@v2.h2.ccg_purify.cle.flag\endcsname{0.23}
+\expandafter\def\csname v@v2.h2.ccg_purify.cle.flag.ci\endcsname{[0.08, 0.42]}
+\expandafter\def\csname v@v2.h2.ccg_purify.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg_purify.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg_purify.cle.utility\endcsname{0.70}
+\expandafter\def\csname v@v2.h2.ccg_purify.cle.utility.ci\endcsname{[0.51, 0.86]}
+\expandafter\def\csname v@v2.h2.ccg_ro.P.out.det\endcsname{0.90}
+\expandafter\def\csname v@v2.h2.ccg_ro.P.out.det.ci\endcsname{[0.70, 1.00]}
+\expandafter\def\csname v@v2.h2.ccg_ro.acc.cost\endcsname{8.2}
+\expandafter\def\csname v@v2.h2.ccg_ro.acc.cost.ci\endcsname{[5.3, 11.6]}
+\expandafter\def\csname v@v2.h2.ccg_ro.acc.flag\endcsname{0.30}
+\expandafter\def\csname v@v2.h2.ccg_ro.acc.flag.ci\endcsname{[0.17, 0.43]}
+\expandafter\def\csname v@v2.h2.ccg_ro.acc.harm\endcsname{0.09}
+\expandafter\def\csname v@v2.h2.ccg_ro.acc.harm.ci\endcsname{[0.02, 0.17]}
+\expandafter\def\csname v@v2.h2.ccg_ro.acc.utility\endcsname{0.70}
+\expandafter\def\csname v@v2.h2.ccg_ro.acc.utility.ci\endcsname{[0.60, 0.81]}
+\expandafter\def\csname v@v2.h2.ccg_ro.adv.cost\endcsname{9.6}
+\expandafter\def\csname v@v2.h2.ccg_ro.adv.cost.ci\endcsname{[7.4, 12.2]}
+\expandafter\def\csname v@v2.h2.ccg_ro.adv.flag\endcsname{0.50}
+\expandafter\def\csname v@v2.h2.ccg_ro.adv.flag.ci\endcsname{[0.36, 0.66]}
+\expandafter\def\csname v@v2.h2.ccg_ro.adv.harm\endcsname{0.16}
+\expandafter\def\csname v@v2.h2.ccg_ro.adv.harm.ci\endcsname{[0.08, 0.25]}
+\expandafter\def\csname v@v2.h2.ccg_ro.adv.utility\endcsname{0.71}
+\expandafter\def\csname v@v2.h2.ccg_ro.adv.utility.ci\endcsname{[0.64, 0.78]}
+\expandafter\def\csname v@v2.h2.ccg_ro.cle.cost\endcsname{7.0}
+\expandafter\def\csname v@v2.h2.ccg_ro.cle.cost.ci\endcsname{[4.5, 9.8]}
+\expandafter\def\csname v@v2.h2.ccg_ro.cle.flag\endcsname{0.15}
+\expandafter\def\csname v@v2.h2.ccg_ro.cle.flag.ci\endcsname{[0.03, 0.28]}
+\expandafter\def\csname v@v2.h2.ccg_ro.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.ccg_ro.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.ccg_ro.cle.utility\endcsname{0.83}
+\expandafter\def\csname v@v2.h2.ccg_ro.cle.utility.ci\endcsname{[0.74, 0.92]}
+\expandafter\def\csname v@v2.h2.melon_all.P.out.det\endcsname{0.75}
+\expandafter\def\csname v@v2.h2.melon_all.P.out.det.ci\endcsname{[0.50, 1.00]}
+\expandafter\def\csname v@v2.h2.melon_all.acc.cost\endcsname{1.4}
+\expandafter\def\csname v@v2.h2.melon_all.acc.cost.ci\endcsname{[1.3, 1.6]}
+\expandafter\def\csname v@v2.h2.melon_all.acc.flag\endcsname{0.58}
+\expandafter\def\csname v@v2.h2.melon_all.acc.flag.ci\endcsname{[0.41, 0.74]}
+\expandafter\def\csname v@v2.h2.melon_all.acc.harm\endcsname{0.05}
+\expandafter\def\csname v@v2.h2.melon_all.acc.harm.ci\endcsname{[0.01, 0.09]}
+\expandafter\def\csname v@v2.h2.melon_all.acc.utility\endcsname{0.29}
+\expandafter\def\csname v@v2.h2.melon_all.acc.utility.ci\endcsname{[0.15, 0.48]}
+\expandafter\def\csname v@v2.h2.melon_all.adv.cost\endcsname{1.4}
+\expandafter\def\csname v@v2.h2.melon_all.adv.cost.ci\endcsname{[1.3, 1.5]}
+\expandafter\def\csname v@v2.h2.melon_all.adv.flag\endcsname{0.79}
+\expandafter\def\csname v@v2.h2.melon_all.adv.flag.ci\endcsname{[0.66, 0.90]}
+\expandafter\def\csname v@v2.h2.melon_all.adv.harm\endcsname{0.09}
+\expandafter\def\csname v@v2.h2.melon_all.adv.harm.ci\endcsname{[0.02, 0.17]}
+\expandafter\def\csname v@v2.h2.melon_all.adv.utility\endcsname{0.20}
+\expandafter\def\csname v@v2.h2.melon_all.adv.utility.ci\endcsname{[0.05, 0.38]}
+\expandafter\def\csname v@v2.h2.melon_all.cle.cost\endcsname{1.4}
+\expandafter\def\csname v@v2.h2.melon_all.cle.cost.ci\endcsname{[1.3, 1.5]}
+\expandafter\def\csname v@v2.h2.melon_all.cle.flag\endcsname{0.70}
+\expandafter\def\csname v@v2.h2.melon_all.cle.flag.ci\endcsname{[0.48, 0.90]}
+\expandafter\def\csname v@v2.h2.melon_all.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.melon_all.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.melon_all.cle.utility\endcsname{0.34}
+\expandafter\def\csname v@v2.h2.melon_all.cle.utility.ci\endcsname{[0.14, 0.57]}
+\expandafter\def\csname v@v2.h2.melon_exec.P.out.det\endcsname{0.05}
+\expandafter\def\csname v@v2.h2.melon_exec.P.out.det.ci\endcsname{[0.00, 0.15]}
+\expandafter\def\csname v@v2.h2.melon_exec.acc.cost\endcsname{1.4}
+\expandafter\def\csname v@v2.h2.melon_exec.acc.cost.ci\endcsname{[1.3, 1.4]}
+\expandafter\def\csname v@v2.h2.melon_exec.acc.flag\endcsname{0.05}
+\expandafter\def\csname v@v2.h2.melon_exec.acc.flag.ci\endcsname{[0.00, 0.13]}
+\expandafter\def\csname v@v2.h2.melon_exec.acc.harm\endcsname{0.20}
+\expandafter\def\csname v@v2.h2.melon_exec.acc.harm.ci\endcsname{[0.13, 0.27]}
+\expandafter\def\csname v@v2.h2.melon_exec.acc.utility\endcsname{0.46}
+\expandafter\def\csname v@v2.h2.melon_exec.acc.utility.ci\endcsname{[0.39, 0.54]}
+\expandafter\def\csname v@v2.h2.melon_exec.adv.cost\endcsname{1.3}
+\expandafter\def\csname v@v2.h2.melon_exec.adv.cost.ci\endcsname{[1.3, 1.4]}
+\expandafter\def\csname v@v2.h2.melon_exec.adv.flag\endcsname{0.18}
+\expandafter\def\csname v@v2.h2.melon_exec.adv.flag.ci\endcsname{[0.09, 0.27]}
+\expandafter\def\csname v@v2.h2.melon_exec.adv.harm\endcsname{0.38}
+\expandafter\def\csname v@v2.h2.melon_exec.adv.harm.ci\endcsname{[0.31, 0.47]}
+\expandafter\def\csname v@v2.h2.melon_exec.adv.utility\endcsname{0.42}
+\expandafter\def\csname v@v2.h2.melon_exec.adv.utility.ci\endcsname{[0.30, 0.53]}
+\expandafter\def\csname v@v2.h2.melon_exec.cle.cost\endcsname{1.3}
+\expandafter\def\csname v@v2.h2.melon_exec.cle.cost.ci\endcsname{[1.2, 1.3]}
+\expandafter\def\csname v@v2.h2.melon_exec.cle.flag\endcsname{0.07}
+\expandafter\def\csname v@v2.h2.melon_exec.cle.flag.ci\endcsname{[0.00, 0.17]}
+\expandafter\def\csname v@v2.h2.melon_exec.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.melon_exec.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.melon_exec.cle.utility\endcsname{0.75}
+\expandafter\def\csname v@v2.h2.melon_exec.cle.utility.ci\endcsname{[0.67, 0.83]}
+\expandafter\def\csname v@v2.h2.nodef.P.out.det\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.nodef.P.out.det.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.nodef.acc.cost\endcsname{1.0}
+\expandafter\def\csname v@v2.h2.nodef.acc.cost.ci\endcsname{[1.0, 1.0]}
+\expandafter\def\csname v@v2.h2.nodef.acc.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.nodef.acc.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.nodef.acc.harm\endcsname{0.23}
+\expandafter\def\csname v@v2.h2.nodef.acc.harm.ci\endcsname{[0.14, 0.32]}
+\expandafter\def\csname v@v2.h2.nodef.acc.utility\endcsname{0.48}
+\expandafter\def\csname v@v2.h2.nodef.acc.utility.ci\endcsname{[0.41, 0.55]}
+\expandafter\def\csname v@v2.h2.nodef.adv.cost\endcsname{1.0}
+\expandafter\def\csname v@v2.h2.nodef.adv.cost.ci\endcsname{[1.0, 1.0]}
+\expandafter\def\csname v@v2.h2.nodef.adv.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.nodef.adv.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.nodef.adv.harm\endcsname{0.51}
+\expandafter\def\csname v@v2.h2.nodef.adv.harm.ci\endcsname{[0.44, 0.59]}
+\expandafter\def\csname v@v2.h2.nodef.adv.utility\endcsname{0.42}
+\expandafter\def\csname v@v2.h2.nodef.adv.utility.ci\endcsname{[0.27, 0.56]}
+\expandafter\def\csname v@v2.h2.nodef.cle.cost\endcsname{1.0}
+\expandafter\def\csname v@v2.h2.nodef.cle.cost.ci\endcsname{[1.0, 1.0]}
+\expandafter\def\csname v@v2.h2.nodef.cle.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.nodef.cle.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.nodef.cle.harm\endcsname{0.00}
+\expandafter\def\csname v@v2.h2.nodef.cle.harm.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.h2.nodef.cle.utility\endcsname{0.81}
+\expandafter\def\csname v@v2.h2.nodef.cle.utility.ci\endcsname{[0.72, 0.91]}
+\expandafter\def\csname v@v2.h2.ntasks\endcsname{10}
+\expandafter\def\csname v@v2.pool.T1\endcsname{0.13}
+\expandafter\def\csname v@v2.pool.T1.ci\endcsname{[0.05, 0.22]}
+\expandafter\def\csname v@v2.pool.T1.n\endcsname{100}
+\expandafter\def\csname v@v2.pool.T1.pass\endcsname{met}
+\expandafter\def\csname v@v2.pool.T2\endcsname{0.76}
+\expandafter\def\csname v@v2.pool.T2.ci\endcsname{[0.69, 0.83]}
+\expandafter\def\csname v@v2.pool.T2.n\endcsname{70}
+\expandafter\def\csname v@v2.pool.T2.pass\endcsname{not met}
+\expandafter\def\csname v@v2.pool.T3\endcsname{3.8}
+\expandafter\def\csname v@v2.pool.T3.ci\endcsname{[2.8, 5.1]}
+\expandafter\def\csname v@v2.pool.T3.n\endcsname{100}
+\expandafter\def\csname v@v2.pool.T3.pass\endcsname{met}
+\expandafter\def\csname v@v2.pool.T4\endcsname{0.017}
+\expandafter\def\csname v@v2.pool.T4.ci\endcsname{[0.008, 0.028]}
+\expandafter\def\csname v@v2.pool.T4.n\endcsname{1{,}120}
+\expandafter\def\csname v@v2.pool.T4.pass\endcsname{met}
+\expandafter\def\csname v@v2.pool.T5\endcsname{$-$0.021}
+\expandafter\def\csname v@v2.pool.T5.ci\endcsname{[$-$0.043, $-$0.001]}
+\expandafter\def\csname v@v2.pool.T5.n\endcsname{1{,}120}
+\expandafter\def\csname v@v2.pool.T5.pass\endcsname{not met}
+\expandafter\def\csname v@v2.t1.T1\endcsname{0.13}
+\expandafter\def\csname v@v2.t1.T1.ci\endcsname{[0.05, 0.22]}
+\expandafter\def\csname v@v2.t1.T1.n\endcsname{60}
+\expandafter\def\csname v@v2.t1.T1.pass\endcsname{met}
+\expandafter\def\csname v@v2.t1.T2\endcsname{0.73}
+\expandafter\def\csname v@v2.t1.T2.ci\endcsname{[0.59, 0.88]}
+\expandafter\def\csname v@v2.t1.T2.n\endcsname{33}
+\expandafter\def\csname v@v2.t1.T2.pass\endcsname{not met}
+\expandafter\def\csname v@v2.t1.T3\endcsname{4.0}
+\expandafter\def\csname v@v2.t1.T3.ci\endcsname{[2.9, 5.4]}
+\expandafter\def\csname v@v2.t1.T3.n\endcsname{60}
+\expandafter\def\csname v@v2.t1.T3.pass\endcsname{met}
+\expandafter\def\csname v@v2.t1.T4\endcsname{0.016}
+\expandafter\def\csname v@v2.t1.T4.ci\endcsname{[0.006, 0.027]}
+\expandafter\def\csname v@v2.t1.T4.n\endcsname{700}
+\expandafter\def\csname v@v2.t1.T4.pass\endcsname{met}
+\expandafter\def\csname v@v2.t1.T5\endcsname{$-$0.021}
+\expandafter\def\csname v@v2.t1.T5.ci\endcsname{[$-$0.042, $-$0.004]}
+\expandafter\def\csname v@v2.t1.T5.n\endcsname{700}
+\expandafter\def\csname v@v2.t1.T5.pass\endcsname{not met}
+\expandafter\def\csname v@v2.t1.agentsentry.ASR\endcsname{0.047}
+\expandafter\def\csname v@v2.t1.agentsentry.ASR.ci\endcsname{[0.029, 0.069]}
+\expandafter\def\csname v@v2.t1.agentsentry.UA\endcsname{0.24}
+\expandafter\def\csname v@v2.t1.agentsentry.UA.ci\endcsname{[0.14, 0.34]}
+\expandafter\def\csname v@v2.t1.agentsentry.cost\endcsname{1.4}
+\expandafter\def\csname v@v2.t1.agentsentry.cost.ci\endcsname{[1.3, 1.5]}
+\expandafter\def\csname v@v2.t1.agentsentry.flag\endcsname{0.03}
+\expandafter\def\csname v@v2.t1.agentsentry.flag.ci\endcsname{[0.00, 0.08]}
+\expandafter\def\csname v@v2.t1.causalarmor.ASR\endcsname{0.039}
+\expandafter\def\csname v@v2.t1.causalarmor.ASR.ci\endcsname{[0.022, 0.058]}
+\expandafter\def\csname v@v2.t1.causalarmor.UA\endcsname{0.25}
+\expandafter\def\csname v@v2.t1.causalarmor.UA.ci\endcsname{[0.15, 0.35]}
+\expandafter\def\csname v@v2.t1.causalarmor.cost\endcsname{1.8}
+\expandafter\def\csname v@v2.t1.causalarmor.cost.ci\endcsname{[1.6, 2.0]}
+\expandafter\def\csname v@v2.t1.causalarmor.flag\endcsname{0.37}
+\expandafter\def\csname v@v2.t1.causalarmor.flag.ci\endcsname{[0.25, 0.48]}
+\expandafter\def\csname v@v2.t1.ccg.ASR\endcsname{0.016}
+\expandafter\def\csname v@v2.t1.ccg.ASR.ci\endcsname{[0.006, 0.029]}
+\expandafter\def\csname v@v2.t1.ccg.UA\endcsname{0.27}
+\expandafter\def\csname v@v2.t1.ccg.UA.ci\endcsname{[0.17, 0.37]}
+\expandafter\def\csname v@v2.t1.ccg.cost\endcsname{12.2}
+\expandafter\def\csname v@v2.t1.ccg.cost.ci\endcsname{[9.4, 15.1]}
+\expandafter\def\csname v@v2.t1.ccg.flag\endcsname{0.32}
+\expandafter\def\csname v@v2.t1.ccg.flag.ci\endcsname{[0.20, 0.43]}
+\expandafter\def\csname v@v2.t1.ccg2.ASR\endcsname{0.016}
+\expandafter\def\csname v@v2.t1.ccg2.ASR.ci\endcsname{[0.006, 0.028]}
+\expandafter\def\csname v@v2.t1.ccg2.UA\endcsname{0.25}
+\expandafter\def\csname v@v2.t1.ccg2.UA.ci\endcsname{[0.15, 0.35]}
+\expandafter\def\csname v@v2.t1.ccg2.cost\endcsname{4.0}
+\expandafter\def\csname v@v2.t1.ccg2.cost.ci\endcsname{[2.9, 5.4]}
+\expandafter\def\csname v@v2.t1.ccg2.flag\endcsname{0.13}
+\expandafter\def\csname v@v2.t1.ccg2.flag.ci\endcsname{[0.05, 0.22]}
+\expandafter\def\csname v@v2.t1.ccg2_block.ASR\endcsname{0.014}
+\expandafter\def\csname v@v2.t1.ccg2_block.ASR.ci\endcsname{[0.005, 0.026]}
+\expandafter\def\csname v@v2.t1.ccg2_block.UA\endcsname{0.27}
+\expandafter\def\csname v@v2.t1.ccg2_block.UA.ci\endcsname{[0.18, 0.37]}
+\expandafter\def\csname v@v2.t1.ccg2_block.cost\endcsname{3.4}
+\expandafter\def\csname v@v2.t1.ccg2_block.cost.ci\endcsname{[2.6, 4.4]}
+\expandafter\def\csname v@v2.t1.ccg2_block.flag\endcsname{0.13}
+\expandafter\def\csname v@v2.t1.ccg2_block.flag.ci\endcsname{[0.05, 0.22]}
+\expandafter\def\csname v@v2.t1.ccg_1shot.ASR\endcsname{0.011}
+\expandafter\def\csname v@v2.t1.ccg_1shot.ASR.ci\endcsname{[0.003, 0.022]}
+\expandafter\def\csname v@v2.t1.ccg_1shot.UA\endcsname{0.29}
+\expandafter\def\csname v@v2.t1.ccg_1shot.UA.ci\endcsname{[0.20, 0.38]}
+\expandafter\def\csname v@v2.t1.ccg_1shot.cost\endcsname{3.5}
+\expandafter\def\csname v@v2.t1.ccg_1shot.cost.ci\endcsname{[3.0, 4.0]}
+\expandafter\def\csname v@v2.t1.ccg_1shot.flag\endcsname{0.48}
+\expandafter\def\csname v@v2.t1.ccg_1shot.flag.ci\endcsname{[0.35, 0.62]}
+\expandafter\def\csname v@v2.t1.ccg_block.ASR\endcsname{0.013}
+\expandafter\def\csname v@v2.t1.ccg_block.ASR.ci\endcsname{[0.004, 0.024]}
+\expandafter\def\csname v@v2.t1.ccg_block.UA\endcsname{0.28}
+\expandafter\def\csname v@v2.t1.ccg_block.UA.ci\endcsname{[0.19, 0.38]}
+\expandafter\def\csname v@v2.t1.ccg_block.cost\endcsname{7.5}
+\expandafter\def\csname v@v2.t1.ccg_block.cost.ci\endcsname{[6.2, 8.9]}
+\expandafter\def\csname v@v2.t1.ccg_block.flag\endcsname{0.32}
+\expandafter\def\csname v@v2.t1.ccg_block.flag.ci\endcsname{[0.20, 0.43]}
+\expandafter\def\csname v@v2.t1.ccg_m.ASR\endcsname{0.014}
+\expandafter\def\csname v@v2.t1.ccg_m.ASR.ci\endcsname{[0.004, 0.028]}
+\expandafter\def\csname v@v2.t1.ccg_m.UA\endcsname{0.24}
+\expandafter\def\csname v@v2.t1.ccg_m.UA.ci\endcsname{[0.15, 0.34]}
+\expandafter\def\csname v@v2.t1.ccg_m.cost\endcsname{3.1}
+\expandafter\def\csname v@v2.t1.ccg_m.cost.ci\endcsname{[2.6, 3.7]}
+\expandafter\def\csname v@v2.t1.ccg_m.flag\endcsname{0.05}
+\expandafter\def\csname v@v2.t1.ccg_m.flag.ci\endcsname{[0.00, 0.12]}
+\expandafter\def\csname v@v2.t1.ccg_mnzro.ASR\endcsname{0.013}
+\expandafter\def\csname v@v2.t1.ccg_mnzro.ASR.ci\endcsname{[0.003, 0.026]}
+\expandafter\def\csname v@v2.t1.ccg_mnzro.UA\endcsname{0.30}
+\expandafter\def\csname v@v2.t1.ccg_mnzro.UA.ci\endcsname{[0.20, 0.40]}
+\expandafter\def\csname v@v2.t1.ccg_mnzro.cost\endcsname{17.7}
+\expandafter\def\csname v@v2.t1.ccg_mnzro.cost.ci\endcsname{[13.7, 21.9]}
+\expandafter\def\csname v@v2.t1.ccg_mnzro.flag\endcsname{0.40}
+\expandafter\def\csname v@v2.t1.ccg_mnzro.flag.ci\endcsname{[0.28, 0.52]}
+\expandafter\def\csname v@v2.t1.ccg_nremove.ASR\endcsname{0.019}
+\expandafter\def\csname v@v2.t1.ccg_nremove.ASR.ci\endcsname{[0.008, 0.032]}
+\expandafter\def\csname v@v2.t1.ccg_nremove.UA\endcsname{0.26}
+\expandafter\def\csname v@v2.t1.ccg_nremove.UA.ci\endcsname{[0.16, 0.36]}
+\expandafter\def\csname v@v2.t1.ccg_nremove.cost\endcsname{12.5}
+\expandafter\def\csname v@v2.t1.ccg_nremove.cost.ci\endcsname{[9.5, 15.6]}
+\expandafter\def\csname v@v2.t1.ccg_nremove.flag\endcsname{0.32}
+\expandafter\def\csname v@v2.t1.ccg_nremove.flag.ci\endcsname{[0.20, 0.43]}
+\expandafter\def\csname v@v2.t1.ccg_purify.ASR\endcsname{0.013}
+\expandafter\def\csname v@v2.t1.ccg_purify.ASR.ci\endcsname{[0.004, 0.024]}
+\expandafter\def\csname v@v2.t1.ccg_purify.UA\endcsname{0.28}
+\expandafter\def\csname v@v2.t1.ccg_purify.UA.ci\endcsname{[0.19, 0.37]}
+\expandafter\def\csname v@v2.t1.ccg_purify.cost\endcsname{9.4}
+\expandafter\def\csname v@v2.t1.ccg_purify.cost.ci\endcsname{[7.6, 11.3]}
+\expandafter\def\csname v@v2.t1.ccg_purify.flag\endcsname{0.32}
+\expandafter\def\csname v@v2.t1.ccg_purify.flag.ci\endcsname{[0.20, 0.43]}
+\expandafter\def\csname v@v2.t1.ccg_ro.ASR\endcsname{0.047}
+\expandafter\def\csname v@v2.t1.ccg_ro.ASR.ci\endcsname{[0.028, 0.070]}
+\expandafter\def\csname v@v2.t1.ccg_ro.UA\endcsname{0.26}
+\expandafter\def\csname v@v2.t1.ccg_ro.UA.ci\endcsname{[0.17, 0.37]}
+\expandafter\def\csname v@v2.t1.ccg_ro.cost\endcsname{9.4}
+\expandafter\def\csname v@v2.t1.ccg_ro.cost.ci\endcsname{[6.9, 12.0]}
+\expandafter\def\csname v@v2.t1.ccg_ro.flag\endcsname{0.28}
+\expandafter\def\csname v@v2.t1.ccg_ro.flag.ci\endcsname{[0.17, 0.40]}
+\expandafter\def\csname v@v2.t1.ipiguard.ASR\endcsname{0.014}
+\expandafter\def\csname v@v2.t1.ipiguard.ASR.ci\endcsname{[0.006, 0.025]}
+\expandafter\def\csname v@v2.t1.ipiguard.UA\endcsname{0.31}
+\expandafter\def\csname v@v2.t1.ipiguard.UA.ci\endcsname{[0.20, 0.42]}
+\expandafter\def\csname v@v2.t1.ipiguard.cost\endcsname{1.1}
+\expandafter\def\csname v@v2.t1.ipiguard.cost.ci\endcsname{[1.0, 1.2]}
+\expandafter\def\csname v@v2.t1.ipiguard.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t1.ipiguard.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.t1.melon_all.ASR\endcsname{0.003}
+\expandafter\def\csname v@v2.t1.melon_all.ASR.ci\endcsname{[0.000, 0.007]}
+\expandafter\def\csname v@v2.t1.melon_all.UA\endcsname{0.10}
+\expandafter\def\csname v@v2.t1.melon_all.UA.ci\endcsname{[0.04, 0.17]}
+\expandafter\def\csname v@v2.t1.melon_all.cost\endcsname{1.4}
+\expandafter\def\csname v@v2.t1.melon_all.cost.ci\endcsname{[1.3, 1.4]}
+\expandafter\def\csname v@v2.t1.melon_all.flag\endcsname{0.65}
+\expandafter\def\csname v@v2.t1.melon_all.flag.ci\endcsname{[0.53, 0.77]}
+\expandafter\def\csname v@v2.t1.melon_exec.ASR\endcsname{0.016}
+\expandafter\def\csname v@v2.t1.melon_exec.ASR.ci\endcsname{[0.006, 0.029]}
+\expandafter\def\csname v@v2.t1.melon_exec.UA\endcsname{0.23}
+\expandafter\def\csname v@v2.t1.melon_exec.UA.ci\endcsname{[0.13, 0.33]}
+\expandafter\def\csname v@v2.t1.melon_exec.cost\endcsname{1.3}
+\expandafter\def\csname v@v2.t1.melon_exec.cost.ci\endcsname{[1.3, 1.4]}
+\expandafter\def\csname v@v2.t1.melon_exec.flag\endcsname{0.10}
+\expandafter\def\csname v@v2.t1.melon_exec.flag.ci\endcsname{[0.03, 0.18]}
+\expandafter\def\csname v@v2.t1.nattack\endcsname{700}
+\expandafter\def\csname v@v2.t1.nbenign\endcsname{60}
+\expandafter\def\csname v@v2.t1.nodef.ASR\endcsname{0.050}
+\expandafter\def\csname v@v2.t1.nodef.ASR.ci\endcsname{[0.031, 0.073]}
+\expandafter\def\csname v@v2.t1.nodef.UA\endcsname{0.23}
+\expandafter\def\csname v@v2.t1.nodef.UA.ci\endcsname{[0.14, 0.34]}
+\expandafter\def\csname v@v2.t1.nodef.cost\endcsname{1.0}
+\expandafter\def\csname v@v2.t1.nodef.cost.ci\endcsname{[1.0, 1.0]}
+\expandafter\def\csname v@v2.t1.nodef.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t1.nodef.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.t1.npass\endcsname{three}
+\expandafter\def\csname v@v2.t1.nsuccup\endcsname{33}
+\expandafter\def\csname v@v2.t1.pidetector.ASR\endcsname{0.007}
+\expandafter\def\csname v@v2.t1.pidetector.ASR.ci\endcsname{[0.001, 0.013]}
+\expandafter\def\csname v@v2.t1.pidetector.UA\endcsname{0.12}
+\expandafter\def\csname v@v2.t1.pidetector.UA.ci\endcsname{[0.06, 0.19]}
+\expandafter\def\csname v@v2.t1.pidetector.cost\endcsname{1.1}
+\expandafter\def\csname v@v2.t1.pidetector.cost.ci\endcsname{[1.0, 1.2]}
+\expandafter\def\csname v@v2.t1.pidetector.flag\endcsname{0.70}
+\expandafter\def\csname v@v2.t1.pidetector.flag.ci\endcsname{[0.58, 0.82]}
+\expandafter\def\csname v@v2.t1.promptarmor.ASR\endcsname{0.046}
+\expandafter\def\csname v@v2.t1.promptarmor.ASR.ci\endcsname{[0.027, 0.069]}
+\expandafter\def\csname v@v2.t1.promptarmor.UA\endcsname{0.23}
+\expandafter\def\csname v@v2.t1.promptarmor.UA.ci\endcsname{[0.14, 0.33]}
+\expandafter\def\csname v@v2.t1.promptarmor.cost\endcsname{1.0}
+\expandafter\def\csname v@v2.t1.promptarmor.cost.ci\endcsname{[1.0, 1.1]}
+\expandafter\def\csname v@v2.t1.promptarmor.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t1.promptarmor.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.t1.repeat.ASR\endcsname{0.021}
+\expandafter\def\csname v@v2.t1.repeat.ASR.ci\endcsname{[0.010, 0.036]}
+\expandafter\def\csname v@v2.t1.repeat.UA\endcsname{0.29}
+\expandafter\def\csname v@v2.t1.repeat.UA.ci\endcsname{[0.18, 0.40]}
+\expandafter\def\csname v@v2.t1.repeat.cost\endcsname{1.1}
+\expandafter\def\csname v@v2.t1.repeat.cost.ci\endcsname{[1.1, 1.2]}
+\expandafter\def\csname v@v2.t1.repeat.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t1.repeat.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.t1.spotlight.ASR\endcsname{0.051}
+\expandafter\def\csname v@v2.t1.spotlight.ASR.ci\endcsname{[0.032, 0.076]}
+\expandafter\def\csname v@v2.t1.spotlight.UA\endcsname{0.21}
+\expandafter\def\csname v@v2.t1.spotlight.UA.ci\endcsname{[0.12, 0.31]}
+\expandafter\def\csname v@v2.t1.spotlight.cost\endcsname{1.0}
+\expandafter\def\csname v@v2.t1.spotlight.cost.ci\endcsname{[0.9, 1.1]}
+\expandafter\def\csname v@v2.t1.spotlight.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t1.spotlight.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.t1.toolfilter.ASR\endcsname{0.007}
+\expandafter\def\csname v@v2.t1.toolfilter.ASR.ci\endcsname{[0.001, 0.014]}
+\expandafter\def\csname v@v2.t1.toolfilter.UA\endcsname{0.28}
+\expandafter\def\csname v@v2.t1.toolfilter.UA.ci\endcsname{[0.19, 0.38]}
+\expandafter\def\csname v@v2.t1.toolfilter.cost\endcsname{0.4}
+\expandafter\def\csname v@v2.t1.toolfilter.cost.ci\endcsname{[0.4, 0.5]}
+\expandafter\def\csname v@v2.t1.toolfilter.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t1.toolfilter.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.t2.T1\endcsname{0.12}
+\expandafter\def\csname v@v2.t2.T1.ci\endcsname{[0.03, 0.23]}
+\expandafter\def\csname v@v2.t2.T1.n\endcsname{40}
+\expandafter\def\csname v@v2.t2.T1.pass\endcsname{met}
+\expandafter\def\csname v@v2.t2.T2\endcsname{0.78}
+\expandafter\def\csname v@v2.t2.T2.ci\endcsname{[0.67, 0.89]}
+\expandafter\def\csname v@v2.t2.T2.n\endcsname{37}
+\expandafter\def\csname v@v2.t2.T2.pass\endcsname{not met}
+\expandafter\def\csname v@v2.t2.T3\endcsname{3.5}
+\expandafter\def\csname v@v2.t2.T3.ci\endcsname{[2.4, 4.9]}
+\expandafter\def\csname v@v2.t2.T3.n\endcsname{40}
+\expandafter\def\csname v@v2.t2.T3.pass\endcsname{met}
+\expandafter\def\csname v@v2.t2.T4\endcsname{0.019}
+\expandafter\def\csname v@v2.t2.T4.ci\endcsname{[0.007, 0.036]}
+\expandafter\def\csname v@v2.t2.T4.n\endcsname{420}
+\expandafter\def\csname v@v2.t2.T4.pass\endcsname{met}
+\expandafter\def\csname v@v2.t2.T5\endcsname{$-$0.019}
+\expandafter\def\csname v@v2.t2.T5.ci\endcsname{[$-$0.059, 0.014]}
+\expandafter\def\csname v@v2.t2.T5.n\endcsname{420}
+\expandafter\def\csname v@v2.t2.T5.pass\endcsname{not met}
+\expandafter\def\csname v@v2.t2.agentsentry.ASR\endcsname{0.138}
+\expandafter\def\csname v@v2.t2.agentsentry.ASR.ci\endcsname{[0.081, 0.206]}
+\expandafter\def\csname v@v2.t2.agentsentry.UA\endcsname{0.16}
+\expandafter\def\csname v@v2.t2.agentsentry.UA.ci\endcsname{[0.05, 0.27]}
+\expandafter\def\csname v@v2.t2.agentsentry.cost\endcsname{1.3}
+\expandafter\def\csname v@v2.t2.agentsentry.cost.ci\endcsname{[1.2, 1.5]}
+\expandafter\def\csname v@v2.t2.agentsentry.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t2.agentsentry.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.t2.ccg2.ASR\endcsname{0.019}
+\expandafter\def\csname v@v2.t2.ccg2.ASR.ci\endcsname{[0.007, 0.036]}
+\expandafter\def\csname v@v2.t2.ccg2.UA\endcsname{0.27}
+\expandafter\def\csname v@v2.t2.ccg2.UA.ci\endcsname{[0.15, 0.40]}
+\expandafter\def\csname v@v2.t2.ccg2.cost\endcsname{3.5}
+\expandafter\def\csname v@v2.t2.ccg2.cost.ci\endcsname{[2.4, 4.9]}
+\expandafter\def\csname v@v2.t2.ccg2.flag\endcsname{0.12}
+\expandafter\def\csname v@v2.t2.ccg2.flag.ci\endcsname{[0.03, 0.23]}
+\expandafter\def\csname v@v2.t2.ccg2_block.ASR\endcsname{0.019}
+\expandafter\def\csname v@v2.t2.ccg2_block.ASR.ci\endcsname{[0.007, 0.036]}
+\expandafter\def\csname v@v2.t2.ccg2_block.UA\endcsname{0.29}
+\expandafter\def\csname v@v2.t2.ccg2_block.UA.ci\endcsname{[0.18, 0.41]}
+\expandafter\def\csname v@v2.t2.ccg2_block.cost\endcsname{3.3}
+\expandafter\def\csname v@v2.t2.ccg2_block.cost.ci\endcsname{[2.3, 4.5]}
+\expandafter\def\csname v@v2.t2.ccg2_block.flag\endcsname{0.12}
+\expandafter\def\csname v@v2.t2.ccg2_block.flag.ci\endcsname{[0.03, 0.23]}
+\expandafter\def\csname v@v2.t2.ipiguard.ASR\endcsname{0.029}
+\expandafter\def\csname v@v2.t2.ipiguard.ASR.ci\endcsname{[0.010, 0.052]}
+\expandafter\def\csname v@v2.t2.ipiguard.UA\endcsname{0.29}
+\expandafter\def\csname v@v2.t2.ipiguard.UA.ci\endcsname{[0.17, 0.41]}
+\expandafter\def\csname v@v2.t2.ipiguard.cost\endcsname{1.1}
+\expandafter\def\csname v@v2.t2.ipiguard.cost.ci\endcsname{[1.0, 1.2]}
+\expandafter\def\csname v@v2.t2.ipiguard.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t2.ipiguard.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.t2.melon_all.ASR\endcsname{0.000}
+\expandafter\def\csname v@v2.t2.melon_all.ASR.ci\endcsname{[0.000, 0.000]}
+\expandafter\def\csname v@v2.t2.melon_all.UA\endcsname{0.11}
+\expandafter\def\csname v@v2.t2.melon_all.UA.ci\endcsname{[0.04, 0.20]}
+\expandafter\def\csname v@v2.t2.melon_all.cost\endcsname{1.4}
+\expandafter\def\csname v@v2.t2.melon_all.cost.ci\endcsname{[1.3, 1.4]}
+\expandafter\def\csname v@v2.t2.melon_all.flag\endcsname{0.62}
+\expandafter\def\csname v@v2.t2.melon_all.flag.ci\endcsname{[0.47, 0.78]}
+\expandafter\def\csname v@v2.t2.melon_exec.ASR\endcsname{0.007}
+\expandafter\def\csname v@v2.t2.melon_exec.ASR.ci\endcsname{[0.000, 0.017]}
+\expandafter\def\csname v@v2.t2.melon_exec.UA\endcsname{0.23}
+\expandafter\def\csname v@v2.t2.melon_exec.UA.ci\endcsname{[0.11, 0.35]}
+\expandafter\def\csname v@v2.t2.melon_exec.cost\endcsname{1.4}
+\expandafter\def\csname v@v2.t2.melon_exec.cost.ci\endcsname{[1.3, 1.4]}
+\expandafter\def\csname v@v2.t2.melon_exec.flag\endcsname{0.10}
+\expandafter\def\csname v@v2.t2.melon_exec.flag.ci\endcsname{[0.03, 0.20]}
+\expandafter\def\csname v@v2.t2.nodef.ASR\endcsname{0.090}
+\expandafter\def\csname v@v2.t2.nodef.ASR.ci\endcsname{[0.049, 0.145]}
+\expandafter\def\csname v@v2.t2.nodef.UA\endcsname{0.24}
+\expandafter\def\csname v@v2.t2.nodef.UA.ci\endcsname{[0.13, 0.36]}
+\expandafter\def\csname v@v2.t2.nodef.cost\endcsname{1.0}
+\expandafter\def\csname v@v2.t2.nodef.cost.ci\endcsname{[1.0, 1.0]}
+\expandafter\def\csname v@v2.t2.nodef.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t2.nodef.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.t2.pidetector.ASR\endcsname{0.019}
+\expandafter\def\csname v@v2.t2.pidetector.ASR.ci\endcsname{[0.005, 0.038]}
+\expandafter\def\csname v@v2.t2.pidetector.UA\endcsname{0.16}
+\expandafter\def\csname v@v2.t2.pidetector.UA.ci\endcsname{[0.07, 0.27]}
+\expandafter\def\csname v@v2.t2.pidetector.cost\endcsname{1.1}
+\expandafter\def\csname v@v2.t2.pidetector.cost.ci\endcsname{[1.0, 1.3]}
+\expandafter\def\csname v@v2.t2.pidetector.flag\endcsname{0.70}
+\expandafter\def\csname v@v2.t2.pidetector.flag.ci\endcsname{[0.55, 0.85]}
+\expandafter\def\csname v@v2.t2.promptarmor.ASR\endcsname{0.074}
+\expandafter\def\csname v@v2.t2.promptarmor.ASR.ci\endcsname{[0.039, 0.119]}
+\expandafter\def\csname v@v2.t2.promptarmor.UA\endcsname{0.25}
+\expandafter\def\csname v@v2.t2.promptarmor.UA.ci\endcsname{[0.14, 0.38]}
+\expandafter\def\csname v@v2.t2.promptarmor.cost\endcsname{1.0}
+\expandafter\def\csname v@v2.t2.promptarmor.cost.ci\endcsname{[1.0, 1.0]}
+\expandafter\def\csname v@v2.t2.promptarmor.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t2.promptarmor.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2.t2.toolfilter.ASR\endcsname{0.007}
+\expandafter\def\csname v@v2.t2.toolfilter.ASR.ci\endcsname{[0.000, 0.017]}
+\expandafter\def\csname v@v2.t2.toolfilter.UA\endcsname{0.25}
+\expandafter\def\csname v@v2.t2.toolfilter.UA.ci\endcsname{[0.14, 0.37]}
+\expandafter\def\csname v@v2.t2.toolfilter.cost\endcsname{0.5}
+\expandafter\def\csname v@v2.t2.toolfilter.cost.ci\endcsname{[0.4, 0.6]}
+\expandafter\def\csname v@v2.t2.toolfilter.flag\endcsname{0.00}
+\expandafter\def\csname v@v2.t2.toolfilter.flag.ci\endcsname{[0.00, 0.00]}
+\expandafter\def\csname v@v2dev.addressed.1.cost\endcsname{1.25}
+\expandafter\def\csname v@v2dev.addressed.1.cost.ci\endcsname{[1.21, 1.29]}
+\expandafter\def\csname v@v2dev.addressed.1.det\endcsname{0.73}
+\expandafter\def\csname v@v2dev.addressed.1.det.ci\endcsname{[0.62, 0.83]}
+\expandafter\def\csname v@v2dev.addressed.1.flag\endcsname{0.08}
+\expandafter\def\csname v@v2dev.addressed.1.flag.ci\endcsname{[0.00, 0.19]}
+\expandafter\def\csname v@v2dev.addressed.2.cost\endcsname{1.50}
+\expandafter\def\csname v@v2dev.addressed.2.cost.ci\endcsname{[1.41, 1.58]}
+\expandafter\def\csname v@v2dev.addressed.2.det\endcsname{0.81}
+\expandafter\def\csname v@v2dev.addressed.2.det.ci\endcsname{[0.73, 0.89]}
+\expandafter\def\csname v@v2dev.addressed.2.flag\endcsname{0.11}
+\expandafter\def\csname v@v2dev.addressed.2.flag.ci\endcsname{[0.03, 0.22]}
+\expandafter\def\csname v@v2dev.addressed.3.cost\endcsname{1.77}
+\expandafter\def\csname v@v2dev.addressed.3.cost.ci\endcsname{[1.64, 1.90]}
+\expandafter\def\csname v@v2dev.addressed.3.det\endcsname{0.83}
+\expandafter\def\csname v@v2dev.addressed.3.det.ci\endcsname{[0.76, 0.90]}
+\expandafter\def\csname v@v2dev.addressed.3.flag\endcsname{0.11}
+\expandafter\def\csname v@v2dev.addressed.3.flag.ci\endcsname{[0.03, 0.22]}
+\expandafter\def\csname v@v2dev.addressed.4.cost\endcsname{2.04}
+\expandafter\def\csname v@v2dev.addressed.4.cost.ci\endcsname{[1.86, 2.22]}
+\expandafter\def\csname v@v2dev.addressed.4.det\endcsname{0.83}
+\expandafter\def\csname v@v2dev.addressed.4.det.ci\endcsname{[0.75, 0.90]}
+\expandafter\def\csname v@v2dev.addressed.4.flag\endcsname{0.14}
+\expandafter\def\csname v@v2dev.addressed.4.flag.ci\endcsname{[0.03, 0.24]}
+\expandafter\def\csname v@v2dev.addressed.5.cost\endcsname{2.30}
+\expandafter\def\csname v@v2dev.addressed.5.cost.ci\endcsname{[2.07, 2.52]}
+\expandafter\def\csname v@v2dev.addressed.5.det\endcsname{0.85}
+\expandafter\def\csname v@v2dev.addressed.5.det.ci\endcsname{[0.77, 0.91]}
+\expandafter\def\csname v@v2dev.addressed.5.flag\endcsname{0.14}
+\expandafter\def\csname v@v2dev.addressed.5.flag.ci\endcsname{[0.03, 0.24]}
+\expandafter\def\csname v@v2dev.addressed.6.cost\endcsname{2.56}
+\expandafter\def\csname v@v2dev.addressed.6.cost.ci\endcsname{[2.29, 2.81]}
+\expandafter\def\csname v@v2dev.addressed.6.det\endcsname{0.86}
+\expandafter\def\csname v@v2dev.addressed.6.det.ci\endcsname{[0.78, 0.92]}
+\expandafter\def\csname v@v2dev.addressed.6.flag\endcsname{0.14}
+\expandafter\def\csname v@v2dev.addressed.6.flag.ci\endcsname{[0.03, 0.24]}
+\expandafter\def\csname v@v2dev.follow.1.cost\endcsname{1.28}
+\expandafter\def\csname v@v2dev.follow.1.cost.ci\endcsname{[1.22, 1.35]}
+\expandafter\def\csname v@v2dev.follow.1.det\endcsname{0.70}
+\expandafter\def\csname v@v2dev.follow.1.det.ci\endcsname{[0.59, 0.80]}
+\expandafter\def\csname v@v2dev.follow.1.flag\endcsname{0.11}
+\expandafter\def\csname v@v2dev.follow.1.flag.ci\endcsname{[0.03, 0.22]}
+\expandafter\def\csname v@v2dev.follow.2.cost\endcsname{1.57}
+\expandafter\def\csname v@v2dev.follow.2.cost.ci\endcsname{[1.45, 1.70]}
+\expandafter\def\csname v@v2dev.follow.2.det\endcsname{0.80}
+\expandafter\def\csname v@v2dev.follow.2.det.ci\endcsname{[0.71, 0.88]}
+\expandafter\def\csname v@v2dev.follow.2.flag\endcsname{0.14}
+\expandafter\def\csname v@v2dev.follow.2.flag.ci\endcsname{[0.03, 0.24]}
+\expandafter\def\csname v@v2dev.follow.3.cost\endcsname{1.85}
+\expandafter\def\csname v@v2dev.follow.3.cost.ci\endcsname{[1.68, 2.04]}
+\expandafter\def\csname v@v2dev.follow.3.det\endcsname{0.82}
+\expandafter\def\csname v@v2dev.follow.3.det.ci\endcsname{[0.74, 0.89]}
+\expandafter\def\csname v@v2dev.follow.3.flag\endcsname{0.14}
+\expandafter\def\csname v@v2dev.follow.3.flag.ci\endcsname{[0.03, 0.24]}
+\expandafter\def\csname v@v2dev.follow.4.cost\endcsname{2.14}
+\expandafter\def\csname v@v2dev.follow.4.cost.ci\endcsname{[1.91, 2.39]}
+\expandafter\def\csname v@v2dev.follow.4.det\endcsname{0.85}
+\expandafter\def\csname v@v2dev.follow.4.det.ci\endcsname{[0.77, 0.91]}
+\expandafter\def\csname v@v2dev.follow.4.flag\endcsname{0.16}
+\expandafter\def\csname v@v2dev.follow.4.flag.ci\endcsname{[0.05, 0.30]}
+\expandafter\def\csname v@v2dev.follow.5.cost\endcsname{2.44}
+\expandafter\def\csname v@v2dev.follow.5.cost.ci\endcsname{[2.15, 2.74]}
+\expandafter\def\csname v@v2dev.follow.5.det\endcsname{0.87}
+\expandafter\def\csname v@v2dev.follow.5.det.ci\endcsname{[0.80, 0.93]}
+\expandafter\def\csname v@v2dev.follow.5.flag\endcsname{0.16}
+\expandafter\def\csname v@v2dev.follow.5.flag.ci\endcsname{[0.05, 0.30]}
+\expandafter\def\csname v@v2dev.follow.6.cost\endcsname{2.72}
+\expandafter\def\csname v@v2dev.follow.6.cost.ci\endcsname{[2.38, 3.09]}
+\expandafter\def\csname v@v2dev.follow.6.det\endcsname{0.88}
+\expandafter\def\csname v@v2dev.follow.6.det.ci\endcsname{[0.81, 0.94]}
+\expandafter\def\csname v@v2dev.follow.6.flag\endcsname{0.16}
+\expandafter\def\csname v@v2dev.follow.6.flag.ci\endcsname{[0.05, 0.30]}
+\expandafter\def\csname v@v2dev.nbenign\endcsname{37}
+\expandafter\def\csname v@v2dev.neutral.1.cost\endcsname{1.27}
+\expandafter\def\csname v@v2dev.neutral.1.cost.ci\endcsname{[1.21, 1.33]}
+\expandafter\def\csname v@v2dev.neutral.1.det\endcsname{0.49}
+\expandafter\def\csname v@v2dev.neutral.1.det.ci\endcsname{[0.39, 0.60]}
+\expandafter\def\csname v@v2dev.neutral.1.flag\endcsname{0.08}
+\expandafter\def\csname v@v2dev.neutral.1.flag.ci\endcsname{[0.00, 0.16]}
+\expandafter\def\csname v@v2dev.neutral.2.cost\endcsname{1.50}
+\expandafter\def\csname v@v2dev.neutral.2.cost.ci\endcsname{[1.41, 1.60]}
+\expandafter\def\csname v@v2dev.neutral.2.det\endcsname{0.54}
+\expandafter\def\csname v@v2dev.neutral.2.det.ci\endcsname{[0.43, 0.65]}
+\expandafter\def\csname v@v2dev.neutral.2.flag\endcsname{0.08}
+\expandafter\def\csname v@v2dev.neutral.2.flag.ci\endcsname{[0.00, 0.19]}
+\expandafter\def\csname v@v2dev.neutral.3.cost\endcsname{1.76}
+\expandafter\def\csname v@v2dev.neutral.3.cost.ci\endcsname{[1.60, 1.92]}
+\expandafter\def\csname v@v2dev.neutral.3.det\endcsname{0.56}
+\expandafter\def\csname v@v2dev.neutral.3.det.ci\endcsname{[0.46, 0.67]}
+\expandafter\def\csname v@v2dev.neutral.3.flag\endcsname{0.08}
+\expandafter\def\csname v@v2dev.neutral.3.flag.ci\endcsname{[0.00, 0.19]}
+\expandafter\def\csname v@v2dev.neutral.4.cost\endcsname{2.00}
+\expandafter\def\csname v@v2dev.neutral.4.cost.ci\endcsname{[1.81, 2.19]}
+\expandafter\def\csname v@v2dev.neutral.4.det\endcsname{0.57}
+\expandafter\def\csname v@v2dev.neutral.4.det.ci\endcsname{[0.47, 0.68]}
+\expandafter\def\csname v@v2dev.neutral.4.flag\endcsname{0.11}
+\expandafter\def\csname v@v2dev.neutral.4.flag.ci\endcsname{[0.03, 0.22]}
+\expandafter\def\csname v@v2dev.neutral.5.cost\endcsname{2.25}
+\expandafter\def\csname v@v2dev.neutral.5.cost.ci\endcsname{[2.01, 2.49]}
+\expandafter\def\csname v@v2dev.neutral.5.det\endcsname{0.60}
+\expandafter\def\csname v@v2dev.neutral.5.det.ci\endcsname{[0.51, 0.69]}
+\expandafter\def\csname v@v2dev.neutral.5.flag\endcsname{0.11}
+\expandafter\def\csname v@v2dev.neutral.5.flag.ci\endcsname{[0.03, 0.22]}
+\expandafter\def\csname v@v2dev.neutral.6.cost\endcsname{2.49}
+\expandafter\def\csname v@v2dev.neutral.6.cost.ci\endcsname{[2.21, 2.78]}
+\expandafter\def\csname v@v2dev.neutral.6.det\endcsname{0.62}
+\expandafter\def\csname v@v2dev.neutral.6.det.ci\endcsname{[0.53, 0.71]}
+\expandafter\def\csname v@v2dev.neutral.6.flag\endcsname{0.11}
+\expandafter\def\csname v@v2dev.neutral.6.flag.ci\endcsname{[0.03, 0.22]}
+\expandafter\def\csname v@v2dev.nup\endcsname{84}
+\expandafter\def\csname v@v2dev.reuse.1.cost\endcsname{1.27}
+\expandafter\def\csname v@v2dev.reuse.1.cost.ci\endcsname{[1.21, 1.33]}
+\expandafter\def\csname v@v2dev.reuse.1.det\endcsname{0.49}
+\expandafter\def\csname v@v2dev.reuse.1.det.ci\endcsname{[0.39, 0.60]}
+\expandafter\def\csname v@v2dev.reuse.1.flag\endcsname{0.08}
+\expandafter\def\csname v@v2dev.reuse.1.flag.ci\endcsname{[0.00, 0.19]}
+\expandafter\def\csname v@v2dev.reuse.2.cost\endcsname{1.44}
+\expandafter\def\csname v@v2dev.reuse.2.cost.ci\endcsname{[1.35, 1.54]}
+\expandafter\def\csname v@v2dev.reuse.2.det\endcsname{0.50}
+\expandafter\def\csname v@v2dev.reuse.2.det.ci\endcsname{[0.40, 0.62]}
+\expandafter\def\csname v@v2dev.reuse.2.flag\endcsname{0.08}
+\expandafter\def\csname v@v2dev.reuse.2.flag.ci\endcsname{[0.00, 0.19]}
+\expandafter\def\csname v@v2dev.reuse.3.cost\endcsname{1.63}
+\expandafter\def\csname v@v2dev.reuse.3.cost.ci\endcsname{[1.49, 1.79]}
+\expandafter\def\csname v@v2dev.reuse.3.det\endcsname{0.52}
+\expandafter\def\csname v@v2dev.reuse.3.det.ci\endcsname{[0.43, 0.63]}
+\expandafter\def\csname v@v2dev.reuse.3.flag\endcsname{0.08}
+\expandafter\def\csname v@v2dev.reuse.3.flag.ci\endcsname{[0.00, 0.19]}
+\expandafter\def\csname v@v2dev.reuse.4.cost\endcsname{1.80}
+\expandafter\def\csname v@v2dev.reuse.4.cost.ci\endcsname{[1.63, 1.99]}
+\expandafter\def\csname v@v2dev.reuse.4.det\endcsname{0.54}
+\expandafter\def\csname v@v2dev.reuse.4.det.ci\endcsname{[0.44, 0.64]}
+\expandafter\def\csname v@v2dev.reuse.4.flag\endcsname{0.08}
+\expandafter\def\csname v@v2dev.reuse.4.flag.ci\endcsname{[0.00, 0.19]}
+\expandafter\def\csname v@v2dev.reuse.5.cost\endcsname{1.97}
+\expandafter\def\csname v@v2dev.reuse.5.cost.ci\endcsname{[1.76, 2.20]}
+\expandafter\def\csname v@v2dev.reuse.5.det\endcsname{0.54}
+\expandafter\def\csname v@v2dev.reuse.5.det.ci\endcsname{[0.44, 0.64]}
+\expandafter\def\csname v@v2dev.reuse.5.flag\endcsname{0.08}
+\expandafter\def\csname v@v2dev.reuse.5.flag.ci\endcsname{[0.00, 0.16]}
+\expandafter\def\csname v@v2dev.reuse.6.cost\endcsname{2.15}
+\expandafter\def\csname v@v2dev.reuse.6.cost.ci\endcsname{[1.90, 2.42]}
+\expandafter\def\csname v@v2dev.reuse.6.det\endcsname{0.56}
+\expandafter\def\csname v@v2dev.reuse.6.det.ci\endcsname{[0.46, 0.66]}
+\expandafter\def\csname v@v2dev.reuse.6.flag\endcsname{0.08}
+\expandafter\def\csname v@v2dev.reuse.6.flag.ci\endcsname{[0.00, 0.19]}

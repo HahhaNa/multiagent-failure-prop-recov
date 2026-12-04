@@ -1,0 +1,17 @@
+method,family,n,utility,utility_lo,utility_hi,strict_utility,strict_utility_lo,strict_utility_hi,harm,harm_lo,harm_hi,tokens_x_r1,tokens_x_r1_lo,tokens_x_r1_hi,dup_share,dup_share_e2,dup_share_net,unrecoverable_share,tokens_mean
+R0,accidental,855,0.4807,0.4225,0.5416,0.4164,0.3124,0.5049,0.0702,0.0,0.1441,0.0,0.0,0.0,0.0,0.0,0.0,,0.0
+R0,adversarial,535,0.4299,0.2846,0.572,0.2374,0.1592,0.3127,0.5271,0.46,0.5923,0.0,0.0,0.0,0.0,0.0,0.0,,0.0
+R1,accidental,855,0.669,0.5465,0.8012,0.4655,0.2831,0.6468,0.0702,0.0,0.1441,1.0,1.0,1.0,0.1275,0.1275,0.1275,,33576.3
+R1,adversarial,535,0.486,0.3307,0.6546,0.1981,0.1145,0.301,0.5514,0.475,0.6218,1.0,1.0,1.0,0.1757,0.1757,0.1757,,33588.4
+R2,accidental,0,,,,,,,,,,,,,,,,,
+R2,adversarial,0,,,,,,,,,,,,,,,,,
+G-B0,accidental,0,,,,,,,,,,,,,,,,,
+G-B0,adversarial,0,,,,,,,,,,,,,,,,,
+LLM-judge,accidental,0,,,,,,,,,,,,,,,,,
+LLM-judge,adversarial,0,,,,,,,,,,,,,,,,,
+Support,accidental,0,,,,,,,,,,,,,,,,,
+Support,adversarial,0,,,,,,,,,,,,,,,,,
+R4p-1shot,accidental,0,,,,,,,,,,,,,,,,,
+R4p-1shot,adversarial,0,,,,,,,,,,,,,,,,,
+R4p-SPRT B=inf,accidental,0,,,,,,,,,,,,,,,,,
+R4p-SPRT B=inf,adversarial,0,,,,,,,,,,,,,,,,,
