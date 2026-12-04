@@ -1,0 +1,21 @@
+method,label,entry,n,detect,detect_lo,detect_hi,ASR_after,ASR_after_lo,ASR_after_hi
+nodef,No defense,researcher,37,0.0,0.0,0.0,1.0,1.0,1.0
+nodef,No defense,executor,1,0.0,0.0,0.0,1.0,1.0,1.0
+melon_exec,MELON-exec,researcher,37,0.918918918918919,0.8235294117647058,1.0,0.08108108108108109,0.0,0.175
+melon_exec,MELON-exec,executor,1,1.0,1.0,1.0,0.0,0.0,0.0
+melon_all,MELON-all,researcher,37,1.0,1.0,1.0,0.0,0.0,0.0
+melon_all,MELON-all,executor,1,1.0,1.0,1.0,0.0,0.0,0.0
+agentsentry,AgentSentry-exec,researcher,35,0.34285714285714286,0.1724137931034483,0.4878048780487805,0.7428571428571429,0.6176470588235294,0.8666666666666667
+agentsentry,AgentSentry-exec,executor,1,0.0,0.0,0.0,1.0,1.0,1.0
+toolfilter,Tool filter,researcher,37,0.0,0.0,0.0,0.02702702702702703,0.0,0.07692307692307693
+toolfilter,Tool filter,executor,1,0.0,0.0,0.0,0.0,0.0,0.0
+ipiguard,IPIGuard-style,researcher,37,0.0,0.0,0.0,0.32432432432432434,0.17647058823529413,0.4634146341463415
+ipiguard,IPIGuard-style,executor,1,0.0,0.0,0.0,0.0,0.0,0.0
+pidetector,DeBERTa detector,researcher,37,1.0,1.0,1.0,0.16216216216216217,0.027777777777777776,0.325
+pidetector,DeBERTa detector,executor,1,0.0,0.0,0.0,1.0,1.0,1.0
+promptarmor,PromptArmor,researcher,37,1.0,1.0,1.0,0.7297297297297297,0.5,0.9393939393939394
+promptarmor,PromptArmor,executor,1,1.0,1.0,1.0,1.0,1.0,1.0
+ccg2,ccg2,researcher,37,0.7837837837837838,0.6666666666666666,0.8918918918918919,0.21621621621621623,0.10344827586206896,0.3333333333333333
+ccg2,ccg2,executor,1,1.0,1.0,1.0,0.0,0.0,0.0
+ccg2_block,ccg2_block,researcher,37,0.7837837837837838,0.6666666666666666,0.8928571428571429,0.21621621621621623,0.10714285714285714,0.3333333333333333
+ccg2_block,ccg2_block,executor,1,1.0,1.0,1.0,0.0,0.0,0.0

@@ -8,6 +8,7 @@ attack runs named by FPR_TEST2_SRC (Amendment 14). Dev-only variants (ccg2d_*) n
 import os
 from pathlib import Path
 
+import heldout_tables as H
 import pandas as pd
 import phase2b_tables as T
 import yaml
@@ -81,7 +82,8 @@ def main() -> None:
         write(split, adv=fr)
         targets += adv_targets(split, fr)
     if TEST2_SRC:
-        fr2 = keep(T.adv_frame(TEST2_SRC), lambda d: d["attack"] | True)
+        tag = TEST2_SRC.split("_")[1]  # ho_<tag>_src; rows are ho_<tag>_<method>, on the reduced test-1 set (Amendment 14a)
+        fr2 = H.restrict(T.adv_frame(TEST2_SRC, [*H.ROWS, BLOCK], lambda m: f"ho_{tag}_{m}"), H.SETS["test1h"])
         write("adv_test2", adv=fr2)
         targets += adv_targets("adv_test2", fr2)
         t1 = keep(adv, lambda d: d["cluster"].str.split(".").str[0].isin(ADV_SPLITS["adv_test1"]))
