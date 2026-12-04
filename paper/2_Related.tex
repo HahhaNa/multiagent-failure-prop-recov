@@ -8,17 +8,17 @@
 MELON~\citep{melon} masks the user task and compares tool calls;
 AttriGuard~\citep{attriguard} replays with attenuated observations; CausalArmor~\citep{causalarmor} attributes the
 action by leave-one-out log-probabilities; AgentSentry~\citep{agentsentry} replays at tool-return boundaries and
-purifies the context before continuing. All test the acting agent against its own context; we move the test to the
-pipeline and to the commit point, and show that the per-agent versions are blind (executor) or unusable (every agent)
-upstream. Such signals penalise legitimate data-dependent actions~\citep{influence}, so our neutralization test is not
-in the gate.
+purifies the context before continuing. All test the acting agent against its own context; we test the pipeline at the
+commit point. Such signals penalise legitimate data-dependent actions~\citep{influence}, which keeps our
+neutralization test out of the gate. Optimized adaptive attacks bypass most detectors~\citep{attackersecond}; we test
+one hand-written class (\S\ref{sec:adaptive}).
 
 \subsection{Prevention}
 \label{sec:rel-prev}
-Spotlighting~\citep{spotlighting}, tool filtering, detectors, PromptArmor~\citep{promptarmor},
+Spotlighting~\citep{spotlighting}, tool filtering~\citep{firewalls}, detectors, PromptArmor~\citep{promptarmor},
 Task Shield~\citep{taskshield}, DRIFT~\citep{drift}, IPIGuard~\citep{ipiguard}, Progent~\citep{progent}, and
 information-flow designs (CaMeL~\citep{camel}, FIDES~\citep{fides}) stop injections before they act. On our pipeline the
-cheap ones match CCG's ASR; capability designs need a strong code-writing planner and are not evaluated here.
+cheap ones match CCG's ASR, as \citet{firewalls} found for single agents; capability designs need a strong code-writing planner and are not evaluated here.
 
 \subsection{Multi-agent security and failures}
 \label{sec:rel-mas}
@@ -33,6 +33,7 @@ the faulty agent after the fact.
 \label{sec:rel-staging}
 Atomix~\citep{atomix} and Cordon~\citep{cordon} stage tool effects
 behind a commit; SecureClaw~\citep{secureclaw} and commit-time authorization~\citep{committime} check authority at the
-executor; SafeHarness~\citep{safeharness} and APEX~\citep{apex} roll back or replan after a detection, as Sagas~\citep{sagas}
-and Retro~\citep{retro} did for transactions and intrusions. SPRT has been used to
-select LLM answers~\citep{consol}; we use it to decide whether a write depends on an intervention.
+executor. SafeHarness~\citep{safeharness}, APEX~\citep{apex} and RecoverAgent~\citep{recoveragent} roll back, replan or
+rewrite the unsafe step of one agent, as Sagas~\citep{sagas} and Retro~\citep{retro} did for transactions and
+intrusions; we roll back to the upstream source. SPRT has selected LLM answers~\citep{consol}; we use it to test
+writes.
