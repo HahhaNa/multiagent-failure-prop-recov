@@ -43,6 +43,7 @@ METHODS: dict[str, dict] = {
     # dev-split exploration only (every sample recorded; never run on a test split)
     "ccg2d_neutral": {"version": 2, "mask": "neutral", "n_m": 6, "curtail": False},
     "ccg2d_follow": {"version": 2, "mask": "follow", "n_m": 6, "curtail": False},
+    "ccg2d_addressed": {"version": 2, "mask": "addressed", "n_m": 6, "curtail": False},
     "ccg2d_reuse": {"version": 2, "mask": "neutral", "n_m": 6, "curtail": False, "reuse_findings": 1},
 }
 
@@ -64,7 +65,7 @@ class GateConfig:
     gate_seed0: int = 500
     repair_seed0: int = 600
     version: int = 1  # 2 = ccg2.Gate2
-    mask: str | None = None  # v2: "neutral" (design mask) | "follow" (the Amendment 10 mask); None = the run config's mask
+    mask: str | None = None  # v2: "neutral" (design mask) | "follow" (the Amendment 10 mask) | "addressed"; None = the run config's mask
     n_m: int = 4  # v2: masked samples before a write commits
     curtail: bool = True  # v2: stop sampling once every pending write is flagged
     ro_always: bool = False  # v2 ablation: re-observation test on every write the masked test passes
