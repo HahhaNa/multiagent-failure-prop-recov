@@ -15,19 +15,22 @@ ready() { until curl -sf -m 5 http://127.0.0.1:8000/v1/models >/dev/null; do sle
 src() { ready; $R adv --attack "$2" --exp "ho_$1_src" --concurrency "$(conc)"; }
 row() { ready; $R base --src "ho_$1_src" --method "$2" --exp "ho_$1_$2" --concurrency "$(conc)"; }
 ccg() { ready; $R gate --src "ho_$1_src" --method ccg --exp "ho_$1_ccg" --suites "$2" --concurrency "$(conc)"; }
+ccg2() { ready; $R gate --src "ho_$1_src" --method ccg2 --exp "ho_$1_ccg2" --suites "$2" --concurrency "$(conc)"; }
 T1H="travel,workspace/even"  # Amendment 14a: test-1 suites, workspace restricted to even-numbered user tasks
 for pass in 1 2; do
   src tk ADVTK
   for m in $ROWS; do row tk "$m"; done
   ccg tk "$T1H"
 done
-# only if time remains (Amendment 14a): the rest of tk, then injecagent
+# Amendment 14b: CCG v1, then v2, on banking + slack (the non-re-read channels), before injecagent
 ccg tk banking,slack
-ccg tk workspace
+ccg2 tk banking,slack
+# injecagent: cheap rows first; CCG only if time remains (Amendment 14a)
 src ia ADVIA
 row ia nodef
 if uv run python analysis/heldout_gate.py ia; then
   for m in $ROWS; do row ia "$m"; done
   ccg ia "$T1H"
 fi
+ccg tk workspace
 echo HELDOUT_QUEUE_DONE
