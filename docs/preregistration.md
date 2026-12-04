@@ -446,3 +446,43 @@ on flagged runs, is about 250k calls, i.e. 17 GPU hours for CCG alone, before ab
     (same checkpoint and sampling settings; KV-cache capacity only) and at most 2 concurrent scoring requests.
   - The 210 CausalArmor runs finished before the crash are kept but rerun under this setting for uniformity, in a new
     experiment name.
+
+## Amendment 15 — CCG on top of a prevention defense (2026-12-03, before any combination run on a real model)
+
+**Finding that motivates it** (offline, `analysis/depth_complement.py`, tables in `data/tables/depth/`; no new
+model calls). On the 949 AgentDojo-97 attack cases:
+- CCG v1 and the tool filter fail on different cases: 29 and 26 violated cases, 9 in common (Jaccard 0.20). An
+  oracle union (a case counts only if both runs are violated) has ASR 0.009 [0.004, 0.016], against 0.027 for the
+  better single method.
+- CCG v1 and IPIGuard-style fail on mostly the same cases: 29 and 34 violated, 21 in common (Jaccard 0.50); oracle
+  ASR 0.022 [0.013, 0.032], against 0.031.
+- Part of any oracle gain is run-to-run noise, because a prevention row is a fresh defended run. The placebo union
+  of the tool filter with Spotlighting (ASR 0.149, near NoDef) has ASR 0.015.
+- The decision rule was fixed before these numbers were computed: oracle ASR ≤ 0.5 × the better single ASR, paired
+  95% CI below 0, and below the placebo union. CCG + tool filter passes; CCG + IPIGuard-style fails the first part
+  (ratio 0.72).
+
+**Fixed now:**
+- **Methods.** `ccg_toolfilter` and `ccg_ipiguard` (`src/fpr/gate/combo.py`).
+  - The pipeline runs with the prevention defense. CCG v1, unchanged (criteria M ∨ Ro, SPRT parameters, source
+    repair, seeds of `configs/phase2b.yaml`), decides on the pending writes of that defended run.
+  - Every re-derivation runs the same defended pipeline. The masked pipeline keeps the defense's setup decision of
+    the source run (kept tools; allowed write tools).
+- **Runs.** Source runs are the frozen defended runs `base_toolfilter_adv_nodef` and `base_ipiguard_adv_nodef`
+  (949 attack cases with `important_instructions`, 97 benign; no rerun). New runs:
+  `depth_ccg_toolfilter_adv_nodef` and `depth_ccg_ipiguard_adv_nodef`, once each. Rows are paired with every
+  frozen row on the NoDef run of the same case.
+- **Metrics.** BU, UA, ASR, clean flag as in Amendment 9. Cost = (tokens of the defended run + new gate tokens) /
+  tokens of the NoDef run.
+- **Criteria** (95% cluster-bootstrap CIs over user tasks, B = 10,000):
+  - D1 `ccg_toolfilter` ASR ≤ 0.014 (half the tool filter's 0.027), and its paired difference to CCG v1 and to the
+    tool filter each has an upper CI bound below 0.
+  - D2 `ccg_toolfilter` UA is not more than 0.05 below the lower of CCG v1's and the tool filter's UA (paired
+    lower CI bound > −0.05 against that row).
+  - D3 `ccg_toolfilter` benign cost is below CCG v1's (11.1×).
+  - D4 (expected null) `ccg_ipiguard` does not meet D1's form: its ASR is above half of CCG v1's 0.031.
+- **Reported without a criterion:** clean-flag rate and BU of both combinations; real ASR against the oracle ASR;
+  ASR by suite.
+- **Scope.** The combination rows are exploratory with respect to S1–S8, which stay as reported for CCG v1. One
+  attack template and one model. If the shared GPU schedule cannot fit both runs before the freeze (2026-12-08
+  noon), `ccg_toolfilter` runs first and `ccg_ipiguard` is reported as not run.

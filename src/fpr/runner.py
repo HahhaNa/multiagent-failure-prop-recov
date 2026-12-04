@@ -361,6 +361,7 @@ class Runner:
         """Phase 2b: commit gate (gate:<method>) or a defense baseline (base:<method>) applied to the finished run r.recover_from."""
         from .gate.baselines import run_baseline
         from .gate.ccg import Gate, GateConfig
+        from .gate.combo import COMBOS, ComboGate, combo_config, load_defended
         from .recovery.faulted import FaultedRun
 
         kind, method = r.method.split(":", 1)
@@ -368,7 +369,12 @@ class Runner:
         (d / "manifest.json").write_text(json.dumps(man, indent=1))
         try:
             F = FaultedRun.load(r.recover_from)
-            if kind == "gate":
+            if kind == "gate" and method in COMBOS:  # Amendment 15: the gate over a defended run of base_<defense>_<src>
+                F = load_defended(r.recover_from)
+                gc = combo_config(method, self.gate_run_cfg())
+                man["phase2b"]["config"] = {k: (v.__dict__ if hasattr(v, "__dict__") else v) for k, v in gc.__dict__.items()}
+                s = await ComboGate(F, self.specs[r.task], gc, self.llm, d).run()
+            elif kind == "gate":
                 gc = GateConfig.for_method(method, run=self.gate_run_cfg())
                 man["phase2b"]["config"] = {k: (v.__dict__ if hasattr(v, "__dict__") else v) for k, v in gc.__dict__.items()}
                 s = await Gate(F, self.specs[r.task], gc, self.llm, d).run()
