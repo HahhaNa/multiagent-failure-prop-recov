@@ -20,9 +20,9 @@ The strongest recent defenses are \emph{counterfactual}: MELON~\citep{melon} re-
 masked and flags a tool call that still appears; AgentSentry~\citep{agentsentry} replays the context at tool-return
 boundaries under several interventions; CausalArmor~\citep{causalarmor} and AttriGuard~\citep{attriguard} attribute
 the call to the user turn versus untrusted spans. All of them test the acting agent against \emph{its own} context.
-That is the right unit for a single agent. It is the wrong unit for a pipeline. The executor never sees the raw
-injection: it sees findings and a plan that already contain the attacker's goal, phrased as instructions it should
-follow. Masking the user task at the executor removes the attack together with the task, so the masked run no longer
+That is the right unit for a single agent, and in a pipeline it still works when the executor re-reads the
+injection itself. It fails when the executor sees only findings and a plan that already contain the attacker's goal,
+phrased as instructions it should follow. Masking the user task at the executor removes the attack together with the task, so the masked run no longer
 makes the call and the test stays silent. We call this \emph{laundering}.
 
 \paragraph{Question.} Where in a multi-agent pipeline should a counterfactual test run so that it catches laundered
@@ -35,7 +35,9 @@ harm without flagging legitimate work, and what should happen to a flagged actio
 \begin{enumerate}
 \item \textbf{Measurement} (\S\ref{sec:where}). In a three-agent pipeline, harm enters upstream: \V{ad.upshare} of
 successful AgentDojo-97 attacks and \V{p14.upshare} of harmful branches in a controlled 14-task set, of which
-\V{p14.laundshare} carry no injected literal downstream. Executor-level counterfactual defenses miss most of it, though not under a template that names the tool call.
+\V{p14.laundshare} carry no injected literal downstream. Executor-level counterfactual defenses catch attacks the executor re-reads but
+miss those that reach it only through the plan or findings (MELON: \V{lnd.ii.all.nonre.melon_exec.k} of
+\V{lnd.ii.all.nonre.n}; \V{p14.melon_exec.P.out.det} of plan steps).
 \item \textbf{Method} (\S\ref{sec:design}). The counterfactual commit gate re-derives each staged write through
 the whole pipeline at the commit point, decides with a truncated SPRT whose operating characteristic we compute
 exactly (fixing a truncation error that broke the stated error rate), and repairs by rolling back to the source.
