@@ -12,7 +12,7 @@ import pandas as pd
 import phase2b_tables as T
 
 OUT = Path(__file__).resolve().parents[1] / "data/tables/ccg2"
-VARIANTS = ["neutral", "follow", "reuse"]
+VARIANTS = ["neutral", "follow", "addressed", "reuse"]
 
 
 def per_run(d: pd.DataFrame, n: int) -> pd.DataFrame:
