@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Second-model replication queue (Amendment 16). Runs the steps of configs/scale.yaml in order against the served model.
-# Usage: scripts/scale.sh [model-alias]   env: CCG2=<Amendment 13 method id, empty to skip v2>, DEADLINE=<epoch seconds>,
+# Usage: scripts/scale.sh [model-alias]   env: DEADLINE=<epoch seconds>,
 #        MOCK=1 (dry run on MockLLM; set FPR_RUNS to a scratch directory)
 set -u
 cd "$(dirname "$0")/.."
@@ -22,12 +22,10 @@ step() {  # run one runner command, killed at the deadline (the runner resumes; 
 }
 
 step adv --exp "$SRC" --tasks banking,slack,travel,workspace --subset scale || exit 1
-uv run --frozen python - "${CCG2:-}" <<'PY' > /tmp/scale_steps.$$
-import sys, yaml
+uv run --frozen python - <<'PY' > /tmp/scale_steps.$$
+import yaml
 for s in yaml.safe_load(open("configs/scale.yaml"))["steps"]:
-    m = sys.argv[1] if s["method"] == "v2" else s["method"]
-    if m:
-        print(s["kind"], m, "+".join(s["suites"]))
+    print(s["kind"], s["method"], "+".join(s["suites"]))
 PY
 while read -r KIND METHOD SUITES; do
   step "$KIND" --src "$SRC" --method "$METHOD" --exp "scale_${KIND}_${METHOD}$TAG" --subset "scale:$SUITES" || break
