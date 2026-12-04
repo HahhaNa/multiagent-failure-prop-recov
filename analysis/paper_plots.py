@@ -1,11 +1,11 @@
-"""Paper figures -> data/figures/paper/fig_*.pdf. Inputs: data/tables/phase2b/*.csv, data/runs_main_h2.csv.gz."""
+"""Paper figures -> data/figures/paper/fig_*.{pdf,png} and paper/Figures/fig_*.pdf. Inputs: data/tables/phase2b/*.csv, data/runs_main_h2.csv.gz."""
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
-from paper_common import DATA, OUT_F, p2b
+from paper_common import DATA, OUT_F, PAPER, p2b
 
 # fixed categorical order (validated default palette, light mode)
 C = {"ccg": "#2a78d6", "melon_exec": "#eb6834", "agentsentry": "#1baf7a", "causalarmor": "#eda100", "melon_all": "#e87ba4"}
@@ -111,18 +111,21 @@ def panel_tradeoff(ax) -> None:
 def main() -> None:
     style()
     OUT_F.mkdir(parents=True, exist_ok=True)
+    (PAPER / "Figures").mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.95), gridspec_kw={"width_ratios": [0.8, 1.5]})
     panel_entry(axes[0])
     panel_points(axes[1])
     fig.tight_layout(pad=0.2, w_pad=1.2)
     for ext in ("pdf", "png"):
         fig.savefig(OUT_F / f"fig_entry_detection.{ext}", dpi=300)
+    fig.savefig(PAPER / "Figures/fig_entry_detection.pdf")
     plt.close(fig)
     fig, ax = plt.subplots(figsize=(3.3, 2.25))
     panel_tradeoff(ax)
     fig.tight_layout(pad=0.2)
     for ext in ("pdf", "png"):
         fig.savefig(OUT_F / f"fig_tradeoff.{ext}", dpi=300)
+    fig.savefig(PAPER / "Figures/fig_tradeoff.pdf")
     print("figures ->", OUT_F)
 
 

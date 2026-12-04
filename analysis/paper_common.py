@@ -10,6 +10,7 @@ DATA = ROOT / "data"
 P2B = DATA / "tables/phase2b"
 OUT_T = DATA / "tables/paper"
 OUT_F = DATA / "figures/paper"
+PAPER = ROOT / "paper"
 B = 10000
 
 LABEL = {"nodef": "No defense", "ccg": "CCG v1 (ours)", "ccg_1shot": "CCG-1shot", "ccg_block": "CCG-block",
