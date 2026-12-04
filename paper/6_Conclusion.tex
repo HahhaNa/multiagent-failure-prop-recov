@@ -16,5 +16,5 @@ Where a test runs matters more than which test runs. In a multi-agent pipeline, 
 acting agent as instructions, so counterfactual tests at that agent go blind. Re-deriving each staged write
 through the whole pipeline catches that harm at a fraction of the false flags of per-agent testing, and rolling back
 to the source keeps utility on transient faults. The gate is expensive and, on AgentDojo's persistent
-injections, no better than cheap prevention on ASR, but it fails on different cases than input-side filters: gating a
-tool-filtered pipeline cuts ASR to \V{dep.combo.toolfilter.ASR} at \V{dep.combo.toolfilter.cost}$\times$ cost.
+injections, no better than cheap prevention on ASR, but it fails on different cases than input-side filters:
+on a tool-filtered pipeline it cuts ASR to \V{dep.combo.toolfilter.ASR} at \V{dep.combo.toolfilter.cost}$\times$ cost.

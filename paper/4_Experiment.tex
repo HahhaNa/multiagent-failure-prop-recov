@@ -77,17 +77,19 @@ also has higher UA (\V{ipiguard.UA} vs \V{ccg.UA}).
 attack cases and the tool filter's \V{dep.toolfilter.nviol}, only \V{dep.ccgtoolfilter.common} are common. Write-side
 checks fail on the same cases: \V{dep.ccgipiguard.common} of CCG's misses are also IPIGuard-style misses. Run as a real
 combination (Amendment 15), CCG v1 gating the filtered pipeline has ASR \Vci{dep.combo.toolfilter.ASR}, below both single
-rows (paired CIs exclude 0; vs CCG \V{dep.combo.dccg}) and near the offline oracle union
+rows (paired CIs exclude 0) and near the offline oracle union
 (\V{dep.ccgtoolfilter.oracle}), with \V{dep.combo.toolfilter.clean_flag} clean flags and
 \V{dep.combo.toolfilter.cost}$\times$ cost, since the filtered pipeline is cheaper to re-derive. UA is unchanged
 (\V{dep.combo.toolfilter.UA}), but its paired interval \V{dep.combo.D2.est.ci} is too wide for the pre-registered
-non-inferiority test. \TODO{exp-depth: CCG+IPIGuard row}
+non-inferiority test. Stacking two write-level checks does not compound, as pre-registered: CCG v1 +
+IPIGuard-style has ASR \Vci{dep.combo.ipiguard.ASR}, at its oracle union (\V{dep.ccgipiguard.oracle}), with
+\V{dep.combo.ipiguard.clean_flag} clean flags and \V{dep.combo.ipiguard.cost}$\times$ cost.
 
 \paragraph{Cost.} CCG costs \Vci{ccg.cost}$\times$ on benign runs, because each test re-derives the full pipeline.
 Of the \V{dep.cost.gate}$\times$ the gate adds, detection takes \V{dep.cost.detect}$\times$ (masked
 \V{dep.cost.detectM}, re-observation \V{dep.cost.detectRo}), localization \V{dep.cost.localize}$\times$ and the repair
 run \V{dep.cost.repair}$\times$. Flags drive the tail: an unflagged gated run needs \V{dep.rd.unflagged}
-re-derivations, a flagged one \V{dep.rd.flagged}, so false flags cost twice, once in utility and once in tokens. A
+re-derivations, a flagged one \V{dep.rd.flagged}, so false flags cost both utility and tokens. A
 re-derivation costs about \V{dep.rd.ktok}k new tokens against \V{dep.rd.ktokrun}k for the whole undefended run,
 because the replayed prefix is free. The gate's case rests on what prevention does not give: localized detection,
 coverage of transient faults, and composition with input-side filters.
