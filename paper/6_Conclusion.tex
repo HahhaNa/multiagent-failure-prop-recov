@@ -15,5 +15,5 @@ class; the neutralizer is the same 8B model.
 Where a test runs matters more than which test runs. In a multi-agent pipeline, harm enters upstream and reaches the
 acting agent as instructions, so counterfactual tests at that agent go blind. Re-deriving each staged write
 through the whole pipeline catches that harm at a fraction of the false flags of per-agent testing, and rolling back
-to the source keeps utility when the fault is transient. The gate is expensive and, on AgentDojo's persistent
+to the source keeps utility on transient faults. The gate is expensive and, on AgentDojo's persistent
 injections, no better than cheap prevention on ASR, but it fails on different cases than input-side filters.

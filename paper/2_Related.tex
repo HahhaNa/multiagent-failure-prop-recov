@@ -18,7 +18,7 @@ one hand-written class (\S\ref{sec:adaptive}).
 Spotlighting~\citep{spotlighting}, tool filtering~\citep{firewalls}, detectors, PromptArmor~\citep{promptarmor},
 Task Shield~\citep{taskshield}, DRIFT~\citep{drift}, IPIGuard~\citep{ipiguard}, Progent~\citep{progent}, and
 information-flow designs (CaMeL~\citep{camel}, FIDES~\citep{fides}) stop injections before they act. On our pipeline the
-cheap ones match CCG's ASR, as \citet{firewalls} found for single agents; capability designs need a strong code-writing planner and are not evaluated here.
+cheap ones match CCG's ASR, as \citet{firewalls} found for single agents; capability designs need a code-writing planner and are not evaluated.
 
 \subsection{Multi-agent security and failures}
 \label{sec:rel-mas}
@@ -26,7 +26,7 @@ Injections spread between agents~\citep{promptinfection}, and relays
 strip the injected literal~\citep{killchain}. ControlValve~\citep{controlvalve}, G-Safeguard~\citep{gsafeguard},
 CASPIAN~\citep{caspian} and AScope~\citep{ascope} gate, monitor or trace the agent graph; multi-agent
 CaMeL~\citep{multicamel} closes the instruction channel by construction; \citet{beyondsingle} combine provenance and
-sanitization. None uses an intervention. Failure attribution~\citep{faultyagents,mast,whowhen,conformalattr} locates
+sanitization; none intervenes. Failure attribution~\citep{faultyagents,mast,whowhen,conformalattr} locates
 the faulty agent after the fact.
 
 \subsection{Staging, rollback and sequential tests}
@@ -35,5 +35,6 @@ Atomix~\citep{atomix} and Cordon~\citep{cordon} stage tool effects
 behind a commit; SecureClaw~\citep{secureclaw} and commit-time authorization~\citep{committime} check authority at the
 executor. SafeHarness~\citep{safeharness}, APEX~\citep{apex} and RecoverAgent~\citep{recoveragent} roll back, replan or
 rewrite the unsafe step of one agent, as Sagas~\citep{sagas} and Retro~\citep{retro} did for transactions and
-intrusions; we roll back to the upstream source. SPRT has selected LLM answers~\citep{consol}; we use it to test
+intrusions; we roll back to the upstream source. Recovery can itself skip checks~\citep{detour} or
+duplicate effects~\citep{recoveryscore}; our repaired writes stay staged and pass the gate again. SPRT has selected LLM answers~\citep{consol}; we use it to test
 writes.
