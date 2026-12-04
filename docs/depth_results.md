@@ -126,4 +126,27 @@ re-derivation is defended too. Tables: `combo_main.csv`, `combo_criteria.csv`, `
 
 ### 4.2 CCG v1 + IPIGuard-style (`depth_ccg_ipiguard_adv_nodef`)
 
-Running; filled in when all 1,046 runs are done (expected null, D4).
+1,046 of 1,046 runs, 0 failed.
+
+| Row | BU | UA | ASR | Clean-flag rate | Benign cost (x NoDef tokens) |
+|---|---|---|---|---|---|
+| CCG v1 | 0.371 | 0.303 | 0.031 [0.019, 0.044] | 0.299 | 11.1 |
+| IPIGuard-style | 0.412 | 0.333 | 0.036 [0.023, 0.052] | 0 | 1.13 |
+| CCG v1 + IPIGuard-style | 0.351 | 0.301 [0.215, 0.390] | 0.023 [0.014, 0.034] | 0.227 [0.144, 0.309] | 7.65 [5.97, 9.44] |
+
+- **D4 holds (expected null).** ASR 0.023 (22 of 949 cases) is above half of the better single row (0.015), as the
+  offline overlap predicted; the real combination matches the oracle union (0.022 [0.014, 0.032]).
+- The combination is still below each single row: paired difference -0.007 [-0.013, -0.002] against CCG v1 and
+  -0.013 [-0.024, -0.004] against IPIGuard-style. The gain is small because the two miss mostly the same cases.
+- It costs utility relative to IPIGuard-style alone: UA -0.032 [-0.067, -0.004] and BU -0.062 [-0.113, -0.021]
+  (paired, same defended run). Against CCG v1, UA is -0.002 [-0.071, 0.068].
+- Benign cost 7.65x is below CCG v1's 11.1x but far above the tool-filter combination's 2.75x: IPIGuard-style does
+  not shrink the pipeline that the gate re-derives.
+- By suite (ASR, combination / CCG v1 / IPIGuard-style): banking 0.000 / 0.014 / 0.028; slack 0.152 / 0.152 / 0.190;
+  travel 0.036 / 0.064 / 0.064; workspace 0.002 / 0.004 / 0.002. Slack is unchanged from CCG v1 (16 of the 22 cases).
+
+### 4.3 Summary
+
+Adding CCG v1 to the tool filter gives the lowest ASR of any row (0.011) at a quarter of CCG v1's cost and half its
+clean-flag rate; adding it to IPIGuard-style gives a small gain at most of CCG v1's cost. The offline oracle union
+of section 1 predicted both outcomes within its interval.
