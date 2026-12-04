@@ -27,8 +27,8 @@ CAPTIONS = {
         "Only S2 passes.")),
     "Tab4_ccg2": ("table", "tab:ccg2", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
         ("CCG v2 vs.\\ pre-registered targets. Test 1: travel + workspace (\\V{v2.t1.nattack} attacks, "
-         "\\V{v2.t1.nbenign} benign); test 2: unseen attack template; 14-task: \\V{v2.h2.ntasks} test tasks. NoDef, v1: "
-         "frozen runs, same split. \\pend: pending.")),
+         "\\V{v2.t1.nbenign} benign); test 2: unseen attack template, travel + half of workspace (\\V{ho.nattack} attacks); "
+         "14-task: \\V{v2.h2.ntasks} test tasks. NoDef, v1: frozen runs, same split.")),
 }
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
           "Tab4_ccg2": "tab_ccg2"}
@@ -203,7 +203,7 @@ def tab_ccg2() -> None:
     tg = pd.read_csv(f) if f.exists() else None
     lines = ["\\begin{tabular}{@{}l ccc c@{}}", "\\toprule", "Metric (target) & NoDef & v1 & v2 & Met \\\\", "\\midrule"]
 
-    def adv_block(title: str, split: str, rows: list[str]) -> None:
+    def adv_block(title: str, split: str, rows: list[str], v1: bool = True) -> None:
         m, e = _read(split, "adv_main.csv"), _read(split, "adv_detect_entry.csv")
         if m is not None and not _complete(m, "ccg"):
             m, e = m[m.method != "ccg"], e[e.method != "ccg"]
@@ -216,13 +216,13 @@ def tab_ccg2() -> None:
             "T5": ("Repair$-$block, UA", "--", "--"),
         }
         for tid in rows:
-            lab, nd, v1 = spec[tid]
+            lab, nd, c1 = spec[tid]
             v2, ok = _target(tg, split, tid)
-            lines.append(f"\\quad {lab} & {nd} & {v1} & {v2} & {ok} \\\\")
+            lines.append(f"\\quad {lab} & {nd} & {c1 if v1 else '--'} & {v2} & {ok} \\\\")
 
     adv_block("Test 1: travel + workspace", "adv_test1", ["T1", "T2", "T3", "T4", "T5"])
     adv_block("Test 2: held-out attack template", "adv_test2", ["T2", "T4", "T5"])
-    adv_block("Test 1 + test 2 pooled", "adv_test1+test2", ["T2"])
+    adv_block("Test 1 + test 2 pooled", "adv_test1+test2", ["T2"], v1=False)  # v2 target only
     a, p = _read("h2_test", "acc_main.csv"), _read("h2_test", "acc_by_point.csv")
     pt = {"family": "adversarial", "point": "P.out"}
     lines.append("\\multicolumn{5}{@{}l}{\\textit{14-task test tasks}} \\\\")
