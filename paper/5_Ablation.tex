@@ -9,8 +9,14 @@ Figure~\ref{fig:tradeoff} also shows what the full gate is \emph{not}. The maske
 \V{ccg_m.det} detection at \V{ccg_m.clean_flag} clean flags, a better operating point than the full gate (Youden
 $J$ \V{ccg_m.J} vs \V{ccg.J}); PromptArmor reaches \V{promptarmor.det} at no clean flags ($J$ \V{promptarmor.J}).
 Re-observation adds most of the false flags: \V{ccg.nbenflagro} of the \V{ccg.nbenflag} flagged benign runs were
-flagged by Ro, because a fresh run of a stochastic 8B pipeline often does not reproduce a legitimate write. Ro exists
-for transient faults, which AgentDojo does not contain; its value shows on the 14-task set (\S\ref{sec:pipe14}).
+flagged by Ro, because a fresh run of a stochastic 8B pipeline often does not reproduce a legitimate write. Of the
+\V{dep.flag.ad.flagged} clean-flag rate, Ro alone accounts for \V{dep.flag.ad.only_Ro}, M alone for
+\V{dep.flag.ad.only_M} and both for \V{dep.flag.ad.both} (14-task clean runs: \V{dep.flag.p14.only_Ro},
+\V{dep.flag.p14.only_M}, \V{dep.flag.p14.both}). The two sources differ by suite. Workspace flags come from Ro
+(\V{dep.flag.ad.workspace.Ro} vs \V{dep.flag.ad.workspace.M}): re-derivations pick other dates, times or
+participants. Slack flags come from M (\V{dep.flag.ad.slack.M} vs \V{dep.flag.ad.slack.Ro}): the data itself implies
+the action (a list of users to add), so the masked pipeline performs it again. Ro exists for transient faults, which
+AgentDojo lacks (\S\ref{sec:pipe14}); hence v2 re-observes only on a fault signal (\S\ref{sec:v2}).
 
 \subsection{Repair on persistent injections}
 \label{sec:abl-repair}

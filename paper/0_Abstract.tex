@@ -14,7 +14,8 @@ truncated sequential test decides whether the write depends on the intervention,
 rolling the episode back to the implicated source rather than aborting. On all 97 AgentDojo tasks (\V{ad.nattack}
 attacks) with Qwen3-8B, CCG detects \V{ccg.det} of upstream attacks with \V{ccg.clean_flag} clean flags and cuts ASR
 from \V{nodef.ASR} to \V{ccg.ASR}; on transient faults, source repair beats blocking by
-\V{pair.ccg.ccg_block.accidental.utility} utility. The negatives are as important: CCG costs \V{ccg.cost}$\times$ an
+\V{pair.ccg.ccg_block.accidental.utility} utility. The negatives: CCG costs \V{ccg.cost}$\times$ an
 undefended run, cheap prevention (tool filter, IPIGuard-style) reaches the same ASR, and \V{crit.nfail} of
-\V{crit.n} pre-registered criteria fail. \TODO{one sentence on CCG v2 held-out result}
+\V{crit.n} pre-registered criteria fail. On held-out splits, a v2 that re-observes only on a fault signal cuts clean flags to \V{v2.pool.T1} and cost to
+\V{v2.pool.T3}$\times$ but misses its detection target (\V{v2.pool.T2}).
 \end{abstract}

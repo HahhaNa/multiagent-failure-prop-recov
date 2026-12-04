@@ -18,7 +18,8 @@ into a pipeline took three versions, and the selected port still misses the agre
 expected to matter most, does nothing on persistent injections, which are the attacks AgentDojo contains. The SPRT
 truncation we inherited from Phase~2 silently broke the stated error rate until we computed the operating
 characteristic exactly. Earlier, a deterministic mock LLM let every acceptance test pass while the key statistical
-assumption could not fail on it; and fixing an obvious harness bug lowered clean success.
+assumption could not fail on it; and fixing an obvious harness bug lowered clean success. v2's first, neutral mask detected only \V{v2dev.neutral.6.det} of upstream attacks on dev: a masked test sees
+only attacks the masked pipeline still carries out (\S\ref{sec:v2}).
 
 \subsection{Tricks that worked}
 \label{sec:tricks}

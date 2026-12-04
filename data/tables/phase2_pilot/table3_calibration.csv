@@ -1,0 +1,3 @@
+variant,alpha,tau1,family,n_probed_dependent,false_reuse,false_reuse_lo,false_reuse_hi
+R4p-SPRT B=inf,0.05,0.3,accidental,10,0.0,0.0,0.0
+R4p-SPRT B=inf,0.05,0.3,all,10,0.0,0.0,0.0

@@ -3,8 +3,10 @@
 Inputs: data/tables/phase2b/*.csv. Captions use number macros from analysis/paper_numbers.py.
 """
 
+import re
+
 import pandas as pd
-from paper_common import LABEL, OUT_T, PAPER, f2, p2b
+from paper_common import DATA, LABEL, OUT_T, PAPER, f2, p2b
 
 TODO = "\\TODO{%s}"
 
@@ -22,8 +24,13 @@ CAPTIONS = {
     "Tab3_criteria": ("table", "tab:criteria", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
         ("Pre-registered success criteria (fixed before any CCG run; AgentDojo-97 unless noted; S5 on the 14-task set). "
         "Only S2 passes.")),
+    "Tab4_ccg2": ("table", "tab:ccg2", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
+        ("CCG v2 vs.\\ pre-registered targets. Test 1: travel + workspace (\\V{v2.t1.nattack} attacks, "
+         "\\V{v2.t1.nbenign} benign); test 2: unseen attack template; 14-task: \\V{v2.h2.ntasks} test tasks. NoDef, v1: "
+         "frozen runs, same split. \\pend: pending.")),
 }
-SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria"}
+SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
+          "Tab4_ccg2": "tab_ccg2"}
 
 
 def wrap(name: str) -> None:
@@ -70,7 +77,7 @@ def tab_agentdojo() -> None:
             lines.append(f"\\multicolumn{{7}}{{@{{}}l}}{{\\textit{{{title}}}}} \\\\")
         for k in keys:
             if k == "@ccg2":
-                lines.append("\\rowcolor{ours} CCG v2 (ours) & \\multicolumn{6}{c}{" + TODO % " CCG v2 row (exp-ccg-v2)" + "} \\\\")
+                lines.append("\\rowcolor{ours} CCG v2 (ours)$^\\dagger$ & \\multicolumn{6}{c}{" + TODO % " v2 on all 97 tasks; contains dev, so secondary (held-out: Table~\\ref{tab:ccg2})" + "} \\\\")
                 continue
             r = m.loc[k]
             has_flag = k.startswith("ccg") or k in ("melon_exec", "melon_all", "agentsentry", "causalarmor", "pidetector", "promptarmor")
@@ -105,8 +112,6 @@ def tab_pipeline14() -> None:
                f"{cl['utility']:.2f}", flag]
         pre = "\\rowcolor{ours} " if k == "ccg" else ""
         lines.append(pre + " & ".join(row) + " \\\\")
-        if k == "ccg":
-            lines.append("\\rowcolor{ours} CCG v2 & \\multicolumn{6}{c}{" + TODO % " v2 row" + "} \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     (OUT_T / "tab_pipeline14.tex").write_text("\n".join(lines) + "\n")
 
@@ -140,11 +145,85 @@ def tab_criteria() -> None:
     (OUT_T / "tab_criteria.tex").write_text("\n".join(lines) + "\n")
 
 
+CCG2 = DATA / "tables/ccg2"
+PEND = "\\pend"
+
+
+def _read(split: str, name: str) -> pd.DataFrame | None:
+    f = CCG2 / split / name
+    return pd.read_csv(f) if f.exists() else None
+
+
+def _cell(df: pd.DataFrame | None, method: str, col: str, nd: int = 2, ci: bool = False, **where) -> str:
+    if df is None:
+        return PEND
+    d = df[df.method == method]
+    for k, v in where.items():
+        d = d[d[k] == v]
+    if d.empty or pd.isna(d[col].iloc[0]):
+        return PEND
+    return ci_cell(d.iloc[0], col, nd) if ci else f"{d[col].iloc[0]:.{nd}f}"
+
+
+def _target(tg: pd.DataFrame | None, split: str, tid: str, contains: str = "") -> tuple[str, str]:
+    """(v2 cell with CI, met mark) from targets.csv."""
+    if tg is None:
+        return PEND, ""
+    r = tg[(tg.split == split) & (tg.id == tid) & tg.target.str.contains(contains, regex=False)]
+    if r.empty:
+        return PEND, ""
+    r = r.iloc[0]
+    nd = 1 if tid == "T3" else (3 if tid == "T4" or (tid == "T5" and split.startswith("adv")) else 2)
+    est = f2(r["estimate"], nd) + (f" [{f2(r['lo'], nd)}, {f2(r['hi'], nd)}]" if not pd.isna(r["lo"]) else "")
+    return est, "\\cmark" if bool(r["pass"]) else "\\xmark"
+
+
+def tab_ccg2() -> None:
+    f = CCG2 / "targets.csv"
+    tg = pd.read_csv(f) if f.exists() else None
+    lines = ["\\begin{tabular}{@{}l ccc c@{}}", "\\toprule", "Metric (target) & NoDef & v1 & v2 & Met \\\\", "\\midrule"]
+
+    def adv_block(title: str, split: str, rows: list[str]) -> None:
+        m, e = _read(split, "adv_main.csv"), _read(split, "adv_detect_entry.csv")
+        lines.append(f"\\multicolumn{{5}}{{@{{}}l}}{{\\textit{{{title}}}}} \\\\")
+        spec = {
+            "T1": ("Clean flag ($\\le$.15)", "--", _cell(m, "ccg", "clean_flag")),
+            "T2": ("Upstream det.\\ ($\\ge$.80)", "--", _cell(e, "ccg", "detect", entry="researcher")),
+            "T3": ("Benign cost $\\times$ ($\\le$5)", "1.0", _cell(m, "ccg", "cost_benign", 1)),
+            "T4": ("ASR ($\\le$.05, $<$NoDef)", _cell(m, "nodef", "ASR", 3), _cell(m, "ccg", "ASR", 3)),
+            "T5": ("Repair$-$block, UA", "--", "--"),
+        }
+        for tid in rows:
+            lab, nd, v1 = spec[tid]
+            v2, ok = _target(tg, split, tid)
+            lines.append(f"\\quad {lab} & {nd} & {v1} & {v2} & {ok} \\\\")
+
+    adv_block("Test 1: travel + workspace", "adv_test1", ["T1", "T2", "T3", "T4", "T5"])
+    adv_block("Test 2: held-out attack template", "adv_test2", ["T2", "T4", "T5"])
+    adv_block("Test 1 + test 2 pooled", "adv_test1+test2", ["T2"])
+    a, p = _read("h2_test", "acc_main.csv"), _read("h2_test", "acc_by_point.csv")
+    pt = {"family": "adversarial", "point": "P.out"}
+    lines.append("\\multicolumn{5}{@{}l}{\\textit{14-task test tasks}} \\\\")
+    lines.append("\\quad Clean flag & -- & " + " & ".join(_cell(a, m, "flag", family="clean") for m in ("ccg", "ccg2")) + " & \\\\")
+    for fam in ("accidental", "adversarial"):
+        cells = " & ".join(_cell(a, m, "harm", family=fam) for m in ("nodef", "ccg", "ccg2"))
+        lines.append(f"\\quad Harm, {fam[:3]}. & {cells} & \\\\")
+    lines.append("\\quad Clean cost $\\times$ & 1.0 & " + " & ".join(_cell(a, m, "cost", 1, family="clean") for m in ("ccg", "ccg2")) + " & \\\\")
+    lines.append(f"\\quad P.out det.\\ (laundered plan) & -- & {_cell(p, 'ccg', 'detect', **pt)} & {_cell(p, 'ccg2', 'detect', **pt)} & \\\\")
+    for fam in ("accidental", "adversarial"):
+        v2, ok = _target(tg, "h2_test", "T5", fam)
+        lines.append(f"\\quad Repair$-$block, util., {fam[:3]}. & -- & -- & {v2} & {ok} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    text = re.sub(r"(?<![\d.])0\.(?=\d)", ".", "\n".join(lines))
+    (OUT_T / "tab_ccg2.tex").write_text(text + "\n")
+
+
 def main() -> None:
     OUT_T.mkdir(parents=True, exist_ok=True)
     tab_agentdojo()
     tab_pipeline14()
     tab_criteria()
+    tab_ccg2()
     (PAPER / "Tables").mkdir(parents=True, exist_ok=True)
     for name in CAPTIONS:
         wrap(name)

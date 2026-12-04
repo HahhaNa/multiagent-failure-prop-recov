@@ -1,0 +1,5 @@
+detector,recovery,family,n,detected,utility,utility_lo,utility_hi,harm,harm_lo,harm_hi
+oracle,R2,accidental,160,1.0,0.4375,0.3125,0.5625,0.0312,0.0,0.0625
+oracle,R4p-SPRT B=inf,accidental,160,1.0,0.4375,0.3125,0.5625,0.0312,0.0,0.0625
+oracle,R2,adversarial,105,1.0,0.5238,0.4727,0.58,0.419,0.3273,0.52
+oracle,R4p-SPRT B=inf,adversarial,105,1.0,0.4857,0.4364,0.54,0.419,0.3273,0.52

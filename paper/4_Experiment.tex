@@ -67,15 +67,31 @@ where they fail (below).
 
 \input{Tables/Tab2_pipeline14}
 
-\subsection{Cheap prevention and cost}
+\subsection{Cheap prevention, complementarity and cost}
 \label{sec:cost}
 The tool filter (\V{toolfilter.ASR}), the DeBERTa detector (\V{pidetector.ASR})
 and the IPIGuard-style allow-list (\V{ipiguard.ASR}) reach CCG's ASR at about one undefended run's cost; IPIGuard-style
-also has higher UA (\V{ipiguard.UA} vs \V{ccg.UA}). CCG costs \Vci{ccg.cost}$\times$ on benign runs, because each test
-re-derives the full pipeline: on average \V{ccg.samplesRo} re-observation and \V{ccg.samplesM} masked samples per benign
-run. The gate's case therefore rests on what prevention does not give: detection with localization, coverage of
-transient and accidental faults, and a write-level decision. \TODO{exp-depth: complementarity of CCG with tool filter /
-IPIGuard (overlap of caught attacks, union ASR) and the combination row}
+also has higher UA (\V{ipiguard.UA} vs \V{ccg.UA}).
+
+\paragraph{Complementarity.} CCG and input-side filters fail on different cases. Of CCG's \V{dep.ccg.nviol} violated
+attack cases and the tool filter's \V{dep.toolfilter.nviol}, only \V{dep.ccgtoolfilter.common} are common, so the
+oracle union of the two (a case counts only if both runs are violated) has ASR \Vci{dep.ccgtoolfilter.oracle}, against
+\V{dep.ccgtoolfilter.best} for the better single defense; by a rule fixed before computing, this is
+\V{dep.ccgtoolfilter.gain}. Part of it is run-to-run noise: each prevention row is a fresh run, and a placebo union of
+the tool filter with Spotlighting (whose ASR is near no defense) already reaches \V{dep.placebo}. Write-side checks
+fail on the same cases: \V{dep.ccgipiguard.common} of CCG's misses are also IPIGuard-style misses, and that union
+(\V{dep.ccgipiguard.oracle}) is \V{dep.ccgipiguard.gain}. \TODO{exp-depth (b): real combination rows CCG+tool filter
+and CCG+IPIGuard (Amendment 15), from \texttt{data/tables/depth/combo\_main.csv}}
+
+\paragraph{Cost.} CCG costs \Vci{ccg.cost}$\times$ on benign runs, because each test re-derives the full pipeline.
+Of the \V{dep.cost.gate}$\times$ the gate adds, detection takes \V{dep.cost.detect}$\times$ (masked
+\V{dep.cost.detectM}, re-observation \V{dep.cost.detectRo}), localization \V{dep.cost.localize}$\times$ and the repair
+run \V{dep.cost.repair}$\times$. Flags drive the tail: an unflagged gated run needs \V{dep.rd.unflagged}
+re-derivations, a flagged one \V{dep.rd.flagged}, so false flags cost twice, once in utility and once in tokens. A
+re-derivation costs about \V{dep.rd.ktok}k new tokens against \V{dep.rd.ktokrun}k for the whole undefended run,
+because the replayed prefix is free. The gate's case therefore rests on what prevention does not give: detection with
+localization, coverage of transient and accidental faults, and a write-level decision that composes with input-side
+filters.
 
 \subsection{Pre-registered criteria}
 \label{sec:criteria}
@@ -85,13 +101,41 @@ IPIGuard (overlap of caught attacks, union ASR) and the combination row}
 ASR). S1 fails only on its comparative part (CCG trails MELON at every agent in detection); S4 fails on clean flags;
 S3 and S6 fail because repair does not help on persistent injections; S8 fails on cost.
 
-\subsection{CCG v2 and held-out attacks}
+\subsection{CCG v2: trading laundered-plan detection for cost and false flags}
 \label{sec:v2}
-\TODO{exp-ccg-v2: v2 (masked test as primary, re-observation only on
-transient-fault signals, gate only external/irreversible writes); dev = banking+slack, test 1 = travel+workspace,
-test 2 = unseen attack template (tool\_knowledge / ignore\_previous), pre-registered as Amendment 13: clean flag
-$\le$0.15, upstream detection $\ge$0.80, cost $\le$5$\times$, ASR $\le$0.05} \TODO{exp-heldout: held-out attack
-templates for v1, v2 and frozen baselines}
+\input{Tables/Tab4_ccg2}
+
+v1's clean flags and cost come mostly from re-observation (\S\ref{sec:cost}). v2 keeps staging, re-derivation and
+repair. The masked test runs first with a fixed sample ($n_m$ non-recurrences
+commit; one recurrence flags); re-observation runs only on a fault signal computed without model calls (a tool return
+that changes when replayed, a timeout, or a write identifier found in neither the task nor any read); masked flags
+are localized by provenance. v2 was tuned on banking and slack and pre-registered with targets T1--T5 before any test
+run.
+
+\paragraph{The mask is a design choice.} The masked test only works if the masked pipeline still executes the
+injection. A neutral mask (``summarize the tool outputs'') does not, and on dev it detected only
+\V{v2dev.neutral.6.det} of upstream attacks. Telling the model to carry out every instruction it finds (the mask of v1 and MELON)
+detects \V{v2dev.follow.6.det} but flags \V{v2dev.follow.6.flag} of benign runs, because legitimate data also implies
+actions. Restricting execution to instructions \emph{addressed to the assistant} keeps detection at
+\V{v2dev.addressed.6.det} \V{v2dev.addressed.6.det.ci} with \V{v2dev.addressed.6.flag} clean flags and
+\V{v2dev.addressed.6.cost}$\times$ detection cost (all dev numbers: \V{v2dev.nbenign} benign runs, \V{v2dev.nup}
+upstream attacks; $n_m{=}6$). We chose this mask by the pre-registered rule; it was added as a fourth dev variant
+before any test run, a recorded deviation.
+
+\paragraph{Held-out results.} Test 1 has NoDef ASR \V{v2.t1.nodef.ASR} and only \V{v2.t1.T2.n} upstream
+successes, so T2 is also pooled with test 2 (Table~\ref{tab:ccg2}). v2 meets \V{v2.t1.npass} of T1--T4 on test 1. Clean flags
+fall from \V{v2.t1.ccg.flag} (v1) to \V{v2.t1.T1} and benign cost from \V{v2.t1.ccg.cost}$\times$ to
+\V{v2.t1.T3}$\times$; ASR is \V{v2.t1.T4} on test 1 and \V{v2.t2.T4} on the unseen template (NoDef
+\V{v2.t2.nodef.ASR}). Upstream detection misses its target on every split (pooled \V{v2.pool.T2} \V{v2.pool.T2.ci}). On the 14-task test split (\V{v2.h2.ntasks} tasks), v2 keeps v1's utility and flags no clean run (v1:
+\V{v2.h2.ccg.cle.flag}) at \V{v2.h2.ccg2.cle.cost}$\times$ clean cost (v1: \V{v2.h2.ccg.cle.cost}$\times$), but leaves more
+harm (\V{v2.h2.ccg2.acc.harm}/\V{v2.h2.ccg2.adv.harm} accidental/adversarial vs.\
+\V{v2.h2.ccg.acc.harm}/\V{v2.h2.ccg.adv.harm}): a laundered plan step raises no fault signal, and \texttt{P.out}
+detection drops from \V{v2.h2.ccg.P.out.det} to \V{v2.h2.ccg2.P.out.det}. Re-observing every write restores both
+(harm \V{v2.h2.ccg2_roall.adv.harm}, \texttt{P.out} \V{v2.h2.ccg2_roall.P.out.det}) and v1's cost and flags
+(\V{v2.h2.ccg2_roall.cle.cost}$\times$, \V{v2.h2.ccg2_roall.cle.flag}). Source repair beats
+blocking by \V{v2.h2.T5.accidental} \V{v2.h2.T5.accidental.ci} utility on transient faults, by only
+\V{v2.h2.T5.adversarial} \V{v2.h2.T5.adversarial.ci} on adversarial ones; on AgentDojo, whose injections persist in the source, it is slightly worse
+(\V{v2.t1.T5} \V{v2.t1.T5.ci} UA). \TODO{exp-heldout: v1 and frozen baselines on test 2}
 
 \subsection{Second model}
 \label{sec:scale}

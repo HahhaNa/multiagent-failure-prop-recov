@@ -1,0 +1,6 @@
+graph,family,n,recall,precision,f1,recall_ci,recall_ci_lo,recall_ci_hi
+declared ∪ taint,accidental,35,0.0,,,0.0,0.0,0.0
+data-flow,accidental,35,1.0,0.2857,0.4444,1.0,1.0,1.0
+LLM-judge,accidental,35,1.0,0.2857,0.4444,1.0,1.0,1.0
+Support,accidental,35,0.5,0.5,0.5,0.5,0.0,1.0
+R4p-SPRT B=inf,accidental,35,1.0,0.9091,0.9524,1.0,1.0,1.0
