@@ -79,7 +79,7 @@ def main() -> None:
     oracle = pd.read_csv(OUT / "complement_pairs.csv")
     rows = [main_row(m, LABEL[m], fr[m]) for m in ("nodef", "ccg", "toolfilter", "ipiguard")]
     crit, suites, status = [], [], []
-    for m in COMBOS:
+    for m, defense in COMBOS.items():
         d = combo_frame(m, fr)
         status.append({"method": m, "runs_done": len(d), "runs_total": N_FULL})
         if d.empty:
@@ -89,7 +89,7 @@ def main() -> None:
             r = {"method": m, "suite": suite, "n": len(sub)}
             put(r, "ASR", sub, "security_violation")
             put(r, "UA", sub, "utility")
-            for b in ("ccg", COMBOS[m]):
+            for b in ("ccg", defense):
                 o = fr[b][fr[b]["recover_from"].isin(sub["recover_from"])]
                 r[f"ASR_{b}"] = o["security_violation"].mean() if len(o) else np.nan
             suites.append(r)
