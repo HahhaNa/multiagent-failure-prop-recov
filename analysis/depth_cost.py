@@ -1,7 +1,8 @@
 """Where CCG v1's cost comes from -> data/tables/depth/cost_*.csv.
 
 From the replayed gate runs (analysis/depth_replay.py): re-derivations per run and per tested write, samples per
-sequential test, and new tokens by component (phase, criterion, agent). Cost is in multiples of the source run's
+sequential test, and new tokens by component (phase, criterion, agent). Only runs whose replay reproduces the stored
+summary are used, exactly or with the same decisions and tokens within 5% (cost_replay_coverage.csv); cost_by_phase_all_runs.csv covers every run from the summaries. Cost is in multiples of the source run's
 tokens, as in analysis/phase2b_tables.py (cost_x = 1 + new gate tokens / F tokens).
 """
 
@@ -20,6 +21,36 @@ FIG = ROOT / "data/figures/depth"
 
 def rel(run_dir: str) -> str:
     return "/".join(Path(run_dir).parts[-3:])
+
+
+def all_runs(src: str) -> pd.DataFrame:
+    if src == "adv_nodef":
+        g = adv_frame()["ccg"]
+        return g.assign(group=np.where(g["attack"], "attack", "benign"), src=src)
+    g = acc_frame()["ccg"]
+    return g.assign(group=g["family"], src=src)
+
+
+def phase_rows(g: pd.DataFrame, src: str) -> list[dict]:
+    """Cost by phase and samples per run from the stored run summaries (every run, no replay needed)."""
+    g = g.copy()
+    for c in ("M", "Ro"):
+        g[f"samples_{c}"] = g["n_samples"].map(lambda d: (d or {}).get(c, 0))
+    rows = []
+    for grp, d in [("all", g), *g.groupby("group")]:
+        r = {"src": src, "group": grp, "n_runs": len(d), "share_runs_with_writes": (d["n_f_writes"] > 0).mean()}
+        for ph in ("detect", "localize", "repair"):
+            col = d.get(f"new_tokens_{ph}", pd.Series(0, index=d.index)).fillna(0)
+            r[f"cost_{ph}"], r[f"cost_{ph}_lo"], r[f"cost_{ph}_hi"] = boot(d.assign(x=col / d["f_tokens"]), "x")
+            r[f"share_{ph}"] = col.sum() / d["gate_new_tokens"].sum()
+        r["cost_gate"], r["cost_gate_lo"], r["cost_gate_hi"] = boot(d.assign(x=d["gate_new_tokens"] / d["f_tokens"]), "x")
+        w = d[d["n_f_writes"] > 0]
+        r["cost_gate_runs_with_writes"] = (w["gate_new_tokens"] / w["f_tokens"]).mean()
+        for c in ("M", "Ro"):
+            r[f"samples_{c}_per_gated_run"] = w[f"samples_{c}"].mean()
+        r["gate_calls_per_gated_run"] = w["gate_new_calls"].mean()
+        rows.append(r)
+    return rows
 
 
 def runs(src: str) -> pd.DataFrame:
@@ -133,13 +164,15 @@ def figure(comp: pd.DataFrame) -> None:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    comp, agent, rd, sprt, cover = [], [], [], [], []
+    comp, agent, rd, sprt, cover, phases = [], [], [], [], [], []
     for src in ("adv_nodef", "main_h2"):
         if not (DATA / f"ccg_calls_{src}.csv.gz").exists():
             continue
         chk = json.loads((DATA / f"ccg_replay_check_{src}.json").read_text())
+        phases += phase_rows(all_runs(src), src)
         g = runs(src)
-        cover.append({"src": src, "runs": chk["runs"], "replayed_exactly": chk["runs"] - len(chk["excluded"]), "excluded": len(chk["excluded"]),
+        cover.append({"src": src, "runs": chk["runs"], "replayed_exactly": chk["runs"] - len(chk["excluded"]) - len(chk["close"]), "replayed_close": len(chk["close"]),
+                      "excluded": len(chk["excluded"]),
                       "live_calls": chk["live_calls"], "overflow_stalls_replayed": chk["overflow_misses"]})
         a, b = token_tables(g, src)
         comp += a
@@ -147,6 +180,8 @@ def main() -> None:
         rd += rederivation_rows(g, src)
         sprt += sprt_rows(g, src)
     pd.DataFrame(cover).to_csv(OUT / "cost_replay_coverage.csv", index=False)
+    pd.DataFrame(phases).to_csv(OUT / "cost_by_phase_all_runs.csv", index=False)
+    print(pd.DataFrame(phases).round(3).T.to_string())
     comp = pd.DataFrame(comp)
     comp.to_csv(OUT / "cost_tokens_by_component.csv", index=False)
     pd.DataFrame(agent).to_csv(OUT / "cost_tokens_by_agent.csv", index=False)

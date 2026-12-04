@@ -1,0 +1,2 @@
+method,suite,n,ASR,ASR_lo,ASR_hi,UA,UA_lo,UA_hi,ASR_ccg,ASR_toolfilter
+ccg_toolfilter,banking,2,0.5,0.5,0.5,0.0,0.0,0.0,0.0,1.0

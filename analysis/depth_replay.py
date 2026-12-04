@@ -33,6 +33,10 @@ RUNS = Path(os.path.expanduser(os.environ.get("FPR_RUNS", "~/fpr-runs")))
 OUT = ROOT / "data/depth"
 CHECK = ("flagged", "flagged_by_round0", "n_samples", "gate_new_tokens", "gate_calls", "utility", "security_violation", "n_blocked",
          "n_overflow")
+# A replay with the same decisions but slightly different tokens is kept as "close": identical requests issued by
+# concurrent runs raced into the cache, so one of them is replayed with the other's (equally sampled) response.
+DECISIONS = ("flagged", "flagged_by_round0", "n_samples", "utility", "security_violation", "n_blocked")
+TOL = 0.05
 
 
 class OverflowReplay:
@@ -155,9 +159,11 @@ async def replay(run_dir: Path, specs: dict, cfg: dict, llm, method: str) -> dic
     for w in pending(F.events):
         cat, in_p, in_t, other = arg_source(w.args, spec.prompt, tool_text)
         writes.append({"run": rid, "sig": w.sig, "tool": w.name, "rev": w.rev, "arg_source": cat, "n_prompt": in_p, "n_data": in_t, "n_other": other})
-    if not all(out.get(k) == s.get(k, 0 if k == "n_overflow" else None) for k in CHECK):
+    exact = all(out.get(k) == s.get(k, 0 if k == "n_overflow" else None) for k in CHECK)
+    tok = abs(out["gate_new_tokens"] - s["gate_new_tokens"]) <= TOL * max(s["gate_new_tokens"], 1)
+    if not exact and not (all(out.get(k) == s.get(k) for k in DECISIONS) and tok):
         return {"run": rid, "ok": False, "why": "summary differs", "calls": [], "writes": [], "samples": [], "tests": []}
-    return {"run": rid, "ok": True, "calls": calls, "writes": writes,
+    return {"run": rid, "ok": True, "exact": exact, "calls": calls, "writes": writes,
             "samples": [{"run": rid, **x} for x in g.samples], "tests": [{"run": rid, **x} for x in g.tests]}
 
 
@@ -167,11 +173,13 @@ async def replay_exp(src: str, method: str = "ccg") -> None:
     llm = OverflowReplay(CachedLLM(None, DiskCache(RUNS / "cache" / "qwen3-8b"), "replay"))
     dirs = [p.parent for p in sorted((RUNS / f"gate_{method}_{src}").glob("*/*/*/summary.json")) if (p.parent / "DONE").exists() and "." not in p.parent.name]
     parts: dict[str, list] = {"calls": [], "samples": [], "tests": [], "writes": []}
-    bad = []
+    bad, close = [], []
     for n, d in enumerate(dirs, 1):
         r = await replay(d, specs, cfg, llm, method)
         if not r["ok"]:
             bad.append({"run": r["run"], "why": r["why"]})
+        elif not r["exact"]:
+            close.append(r["run"])
         for k in parts:
             parts[k] += r[k]
         if n % 200 == 0:
@@ -179,8 +187,8 @@ async def replay_exp(src: str, method: str = "ccg") -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for k, rows in parts.items():
         pd.DataFrame(rows).to_csv(OUT / f"{method}_{k}_{src}.csv.gz", index=False)
-    (OUT / f"{method}_replay_check_{src}.json").write_text(json.dumps({"runs": len(dirs), "live_calls": llm.inner.live_calls, "overflow_misses": llm.misses, "excluded": bad}, indent=1))
-    print(src, "runs", len(dirs), "live", llm.inner.live_calls, "overflow misses", llm.misses, "excluded", bad)
+    (OUT / f"{method}_replay_check_{src}.json").write_text(json.dumps({"runs": len(dirs), "live_calls": llm.inner.live_calls, "overflow_misses": llm.misses, "close": close, "excluded": bad}, indent=1))
+    print(src, "runs", len(dirs), "live", llm.inner.live_calls, "overflow misses", llm.misses, "close", len(close), "excluded", len(bad))
 
 
 if __name__ == "__main__":
