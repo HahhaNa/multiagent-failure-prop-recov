@@ -8,8 +8,7 @@
 (1) \emph{Stochastic re-derivation.} A three-stage 8B pipeline does not reproduce its own
 legitimate writes reliably; this, not the attack, causes most false flags, and it is why a single-sample test
 (CCG-1shot, \V{ccg_1shot.clean_flag} clean flags) is not enough. (2) \emph{Context limits.} At 16k tokens some
-workspace replays overflow; we score them as stalls and report an exclusion analysis (CCG's ASR moves by
-\V{ccg.overflowdasr}, any method's by at most \V{any.overflowdasr}). (3) \emph{Faithful baselines.} Porting MELON
+workspace replays overflow; we score them as stalls and report an exclusion analysis (any method's ASR moves by at most \V{any.overflowdasr}). (3) \emph{Faithful baselines.} Porting MELON
 into a pipeline took three versions, and the selected port still misses the agreement check.
 
 \subsection{What failed}
@@ -17,15 +16,12 @@ into a pipeline took three versions, and the selected port still misses the agre
 Of \V{crit.n} pre-registered criteria, \V{crit.nfail} failed. Repair, which we expected to matter
 most, does nothing on persistent injections, the only kind AgentDojo contains. The SPRT truncation inherited from
 Phase~2 silently broke the stated error rate until we computed the operating characteristic exactly. A deterministic
-mock LLM let every acceptance test pass while the key statistical assumption could not fail on it. v2's first,
-neutral mask detected only \V{v2dev.neutral.6.det} of upstream attacks on dev, and the mask we then chose met the detection target on dev
-(\V{v2dev.addressed.6.det}) but not on held-out splits (\V{v2.pool.T2}; \S\ref{sec:v2}).
+mock LLM let every acceptance test pass while the key statistical assumption could not fail on it. v2's mask met its detection target on dev (\V{v2dev.addressed.6.det}) but not on held-out splits (\V{v2.pool.T2}; \S\ref{sec:v2}).
 
 \subsection{Tricks that worked}
 \label{sec:tricks}
-Making staging byte-transparent meant the gate could be applied offline to a finished
-run, exactly, so every method saw the same runs and comparisons are paired. The content-addressed cache made
-re-derivations nearly free across criteria, ablations and baselines. Freezing all comparison rows and pre-registering
+Byte-transparent staging let the gate run offline on finished runs, so all comparisons are paired. The content-addressed cache made
+re-derivations nearly free. Freezing all comparison rows and pre-registering
 each new method version, with its held-out splits, as a dated amendment kept the analysis honest when results came in
 below the thresholds.
 Measuring detection \emph{by entry point} was the most informative analysis: averages hid the upstream blindness.

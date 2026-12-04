@@ -5,16 +5,15 @@
 
 \subsection{Limitations}
 \label{sec:limitations}
-One model family (Qwen3-8B) \TODO{scale}; AgentDojo in message mode only; one attack template \TODO{heldout}; CCG v1
-was designed with all 97 tasks visible; the MELON port fails per-case agreement; the 14-task set uses two seeds per
+One model family (Qwen3-8B) \TODO{scale}; AgentDojo in message mode only; a second attack template on \V{ho.nattack} cases only; CCG v1
+was designed with all 97 tasks visible; the 14-task set uses two seeds per
 condition; staging assumes external effects can be simulated before release; task-coupled attacks are a known residual
 class; the neutralizer is the same 8B model.
 
 \subsection{Conclusion}
 \label{sec:conclusion}
 Where a test runs matters more than which test runs. In a multi-agent pipeline, harm enters upstream and reaches the
-acting agent as instructions, so counterfactual tests at that agent go blind. Re-deriving each staged write
-through the whole pipeline catches that harm at a fraction of the false flags of per-agent testing, and rolling back
-to the source keeps utility on transient faults. The gate is expensive and, on AgentDojo's persistent
-injections, no better than cheap prevention on ASR, but it fails on different cases than input-side filters:
-on a tool-filtered pipeline it cuts ASR to \V{dep.combo.toolfilter.ASR} at \V{dep.combo.toolfilter.cost}$\times$ cost.
+acting agent as instructions, so counterfactual tests at that agent go blind to laundered harm. Re-deriving each staged write
+through the whole pipeline catches it with far fewer false flags than per-agent testing, and rolling back
+to the source keeps utility on transient faults. The gate is expensive and no better than cheap
+prevention on AgentDojo's ASR, but it fails on different cases: gating a tool-filtered pipeline cuts ASR to \V{dep.combo.toolfilter.ASR} at \V{dep.combo.toolfilter.cost}$\times$ cost.

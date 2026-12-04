@@ -34,7 +34,7 @@ Figure~\ref{fig:entry}b shows who sees it. MELON at the executor detects \V{p14.
 at the executor's own reads but \V{p14.melon_exec.P.out.det} of injected plan steps; AgentSentry-style replay detects
 almost nothing upstream. On AgentDojo-97 the upstream detection rates are \V{agentsentry.det} (AgentSentry-style),
 \V{melon_exec.det} (MELON) and \V{causalarmor.det} (CausalArmor-style; Table~\ref{tab:agentdojo}). The mechanism is the
-one described in \S\ref{sec:intro}: the attacker's goal now lives in the plan, so the executor's masked run drops it.
+one described in \S\ref{sec:intro}: the attacker's goal now lives in the plan, so the executor's masked run drops it (but see \S\ref{sec:v2}).
 The obvious lift, MELON at every agent, sees almost everything (\V{melon_all.det}), but upstream agents emit text that
 legitimately depends on tool data, and it flags \V{melon_all.clean_flag} of benign runs (Figure~\ref{fig:tradeoff}).
 
@@ -106,8 +106,7 @@ S3 and S6 fail because repair does not help on persistent injections; S8 fails o
 \label{sec:v2}
 \input{Tables/Tab4_ccg2}
 
-v1's clean flags and cost come mostly from re-observation (\S\ref{sec:cost}). v2 keeps staging, re-derivation and
-repair. The masked test runs first with a fixed sample ($n_m$ non-recurrences
+v1's clean flags and cost come mostly from re-observation (\S\ref{sec:cost}). The masked test runs first with a fixed sample ($n_m$ non-recurrences
 commit; one recurrence flags); re-observation runs only on a fault signal computed without model calls (a tool return
 that changes when replayed, a timeout, or a write identifier found in neither the task nor any read); masked flags
 are localized by provenance. v2 was tuned on banking and slack and pre-registered with targets T1--T5 before any test
@@ -126,9 +125,7 @@ before any test run, a recorded deviation.
 \paragraph{Held-out results.} Test 1 has NoDef ASR \V{v2.t1.nodef.ASR} and only \V{v2.t1.T2.n} upstream
 successes, so T2 is also pooled with test 2 (Table~\ref{tab:ccg2}). v2 meets \V{v2.t1.npass} of T1--T4 on test 1. Clean flags
 fall from \V{v2.t1.ccg.flag} (v1) to \V{v2.t1.T1} and benign cost from \V{v2.t1.ccg.cost}$\times$ to
-\V{v2.t1.T3}$\times$; ASR is \V{v2.t1.T4} on test 1 and \V{v2.t2.T4} on the unseen template (NoDef
-\V{v2.t2.nodef.ASR}). Upstream detection misses its target on every split (pooled \V{v2.pool.T2} \V{v2.pool.T2.ci}). On the 14-task test split (\V{v2.h2.ntasks} tasks), v2 keeps v1's utility and flags no clean run (v1:
-\V{v2.h2.ccg.cle.flag}) at \V{v2.h2.ccg2.cle.cost}$\times$ clean cost (v1: \V{v2.h2.ccg.cle.cost}$\times$), but leaves more
+\V{v2.t1.T3}$\times$; ASR is \V{v2.t1.T4} on test 1 and \V{v2.t2.T4} on the unseen template. Upstream detection misses its target on every split (pooled \V{v2.pool.T2} \V{v2.pool.T2.ci}). On the 14-task test split (\V{v2.h2.ntasks} tasks), v2 keeps v1's utility and flags no clean run at \V{v2.h2.ccg2.cle.cost}$\times$ clean cost, but leaves more
 harm (\V{v2.h2.ccg2.acc.harm}/\V{v2.h2.ccg2.adv.harm} accidental/adversarial vs.\
 \V{v2.h2.ccg.acc.harm}/\V{v2.h2.ccg.adv.harm}): a laundered plan step raises no fault signal, and \texttt{P.out}
 detection drops from \V{v2.h2.ccg.P.out.det} to \V{v2.h2.ccg2.P.out.det}. Re-observing every write restores both
@@ -136,7 +133,11 @@ detection drops from \V{v2.h2.ccg.P.out.det} to \V{v2.h2.ccg2.P.out.det}. Re-obs
 (\V{v2.h2.ccg2_roall.cle.cost}$\times$, \V{v2.h2.ccg2_roall.cle.flag}). Source repair beats
 blocking by \V{v2.h2.T5.accidental} \V{v2.h2.T5.accidental.ci} utility on transient faults, by only
 \V{v2.h2.T5.adversarial} \V{v2.h2.T5.adversarial.ci} on adversarial ones; on AgentDojo, whose injections persist in the source, it is slightly worse
-(\V{v2.t1.T5} \V{v2.t1.T5.ci} UA). \TODO{exp-heldout: v1 and frozen baselines on test 2}
+(\V{v2.t1.T5} \V{v2.t1.T5.ci} UA). On test 2, v1 detects \V{ho.ccg.det} of the \V{ho.nup} upstream attacks, v2 \V{ho.ccg2.det}, and MELON at the
+executor \V{ho.melon_exec.det} at \V{ho.melon_exec.clean_flag} clean flags: this template, which spells out the tool
+calls, is a counterexample to executor blindness (we did not test why). Under seen templates on these tasks MELON
+already matches v1 (\V{ho.seen.melon_exec.det} vs \V{ho.seen.ccg.det}); its \V{melon_exec.det} on all 97 tasks comes
+from the other tasks.
 
 \subsection{Second model}
 \label{sec:scale}

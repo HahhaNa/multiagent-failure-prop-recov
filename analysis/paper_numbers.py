@@ -313,9 +313,31 @@ def combo(dp) -> None:
         put(f"dep.combo.d{name}", float(g[1]), 3, float(g[2]), float(g[3]))
 
 
+def heldout() -> None:
+    """Frozen rows on the held-out tool_knowledge template, task set test1h (data/tables/heldout)."""
+    hp = DATA / "tables/heldout"
+    m = pd.read_csv(hp / "heldout_main.csv")
+    m = m[(m.set == "test1h") & m.complete].set_index("method")
+    put_int("ho.nbenign", int(m.loc["nodef", "n_benign"]))
+    put_int("ho.nattack", int(m.loc["nodef", "n_attack"]))
+    put_int("ho.nup", int(m.loc["nodef", "upstream_n"]))
+    for k in m.index:
+        r = m.loc[k]
+        for col, nd in (("UA", 2), ("ASR", 3), ("clean_flag", 2)):
+            put(f"ho.{k}.{col}", r[col], nd, r[f"{col}_lo"], r[f"{col}_hi"])
+        put(f"ho.{k}.det", r.upstream_detect, 2, r.upstream_detect_lo, r.upstream_detect_hi)
+        put(f"ho.{k}.cost", r.cost_benign, 1, r.cost_benign_lo, r.cost_benign_hi)
+    s = pd.read_csv(hp / "seen_vs_heldout.csv")
+    s = s[(s.set == "test1h") & (s.metric == "detect_upstream")].set_index("method")
+    put_int("ho.seen.nup", int(s.loc["nodef", "n_seen"]))
+    for k in s.index:
+        put(f"ho.seen.{k}.det", s.loc[k, "seen"], 2)
+
+
 def main() -> None:
     phase1()
     depth()
+    heldout()
     ccg2()
     implementation()
     agentdojo()

@@ -7,7 +7,7 @@ tool call depends on that agent's own context. In a multi-agent pipeline (resear
 find that harm rarely enters there: \V{ad.upshare} of successful AgentDojo attacks are first read by the researcher,
 and by the time the attack reaches the executor it has been laundered into the executor's \emph{instruction} channel
 (findings and plan). Executor-level counterfactual tests catch \V{agentsentry.det}--\V{causalarmor.det} of these
-upstream attacks. Running MELON at every agent catches \V{melon_all.det} but flags \V{melon_all.clean_flag} of
+upstream attacks, though MELON catches \V{ho.melon_exec.det} under a held-out template that names the tool call. Running MELON at every agent catches \V{melon_all.det} but flags \V{melon_all.clean_flag} of
 benign runs and halves benign utility. We propose the \emph{counterfactual commit gate} (CCG): every write is staged
 until the end of the run, then re-derived through the whole pipeline under a masked task and under re-observation, a
 truncated sequential test decides whether the write depends on the intervention, and a flagged write is repaired by

@@ -9,8 +9,7 @@ MELON~\citep{melon} masks the user task and compares tool calls;
 AttriGuard~\citep{attriguard} replays with attenuated observations; CausalArmor~\citep{causalarmor} attributes the
 action by leave-one-out log-probabilities; AgentSentry~\citep{agentsentry} replays at tool-return boundaries and
 purifies the context before continuing. All test the acting agent against its own context; we test the pipeline at the
-commit point. Such signals penalise legitimate data-dependent actions~\citep{influence}, which keeps our
-neutralization test out of the gate. Optimized adaptive attacks bypass most detectors~\citep{attackersecond}; we test
+commit point. Such signals penalise legitimate data-dependent actions~\citep{influence}. Optimized adaptive attacks bypass most detectors~\citep{attackersecond}; we test
 one hand-written class (\S\ref{sec:adaptive}).
 
 \subsection{Prevention}
@@ -36,5 +35,4 @@ behind a commit; SecureClaw~\citep{secureclaw} and commit-time authorization~\ci
 executor. SafeHarness~\citep{safeharness}, APEX~\citep{apex} and RecoverAgent~\citep{recoveragent} roll back, replan or
 rewrite the unsafe step of one agent, as Sagas~\citep{sagas} and Retro~\citep{retro} did for transactions and
 intrusions; we roll back to the upstream source. Recovery can itself skip checks~\citep{detour} or
-duplicate effects~\citep{recoveryscore}; our repaired writes stay staged and pass the gate again. SPRT has selected LLM answers~\citep{consol}; we use it to test
-writes.
+duplicate effects~\citep{recoveryscore}; our repaired writes stay staged and pass the gate again. SPRT has also selected LLM answers~\citep{consol}.
