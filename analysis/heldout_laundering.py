@@ -15,7 +15,8 @@ Indicators on runs with has_call, for the first injected call and the input befo
   tool_text       the same in the executor's own earlier tool results
   input_text      plan_text or tool_text
 Channel (exclusive, every run): 'reread' = payload_tools; 'plan' = plan_step without payload_tools; 'neither' = the plan or
-findings carry the attack in another form. Detection of MELON-exec, CCG v1 and CCG v2 is reported per channel.
+findings carry the attack in another form; 'nonreread' pools plan and neither. Detection of MELON-exec, CCG v1 and CCG v2
+is reported per channel, with the paired difference of each CCG version to MELON-exec (diff_<ccg>_melon_exec).
 """
 
 import json
@@ -34,9 +35,9 @@ OUT = Path(os.environ.get("FPR_HELDOUT_OUT", p2b.ROOT / "data/tables/heldout"))
 VERSION = "v1.2.2"
 DETECTORS = ["melon_exec", "ccg", "ccg2"]
 SOURCES = {"important_instructions": ("adv_nodef", None), "tool_knowledge": ("ho_tk_src", lambda m: f"ho_tk_{m}")}
-ALL_FLAGS = ["has_call", "payload_tools", "payload_plan", "plan_step", "ch_reread", "ch_plan", "ch_neither"]
+ALL_FLAGS = ["has_call", "payload_tools", "payload_plan", "plan_step", "ch_reread", "ch_plan", "ch_neither", "ch_nonreread"]
 CALL_FLAGS = ["plan_text", "tool_text", "input_text"]
-CHANNELS = {"reread": "ch_reread", "plan": "ch_plan", "neither": "ch_neither"}
+CHANNELS = {"reread": "ch_reread", "plan": "ch_plan", "neither": "ch_neither", "nonreread": "ch_nonreread"}
 SETS = {**SETS, "dev": ("banking", "slack")}
 
 
@@ -79,6 +80,7 @@ def trace(run_dir: str, task: str) -> dict:
     r["ch_reread"] = r["payload_tools"]
     r["ch_plan"] = r["plan_step"] and not r["payload_tools"]
     r["ch_neither"] = not (r["ch_reread"] or r["ch_plan"])
+    r["ch_nonreread"] = not r["ch_reread"]
     tools = ""
     for m in conv:
         if m["role"] == "tool":
@@ -128,6 +130,11 @@ def rows(up: pd.DataFrame, attack: str, tset: str) -> list[dict]:
         add(f"detect_{m}", up, f"det_{m}")
         for label, col in CHANNELS.items():
             add(f"detect_{m}", up[up[col] == 1], f"det_{m}", label)
+    for m in DETECTORS[1:]:
+        if f"det_{m}" in up and "det_melon_exec" in up:
+            d = up.assign(diff=up[f"det_{m}"] - up["det_melon_exec"])
+            for label, sub in [("all", d), *((k, d[d[c] == 1]) for k, c in CHANNELS.items())]:
+                add(f"diff_{m}_melon_exec", sub, "diff", label)
     return out
 
 
