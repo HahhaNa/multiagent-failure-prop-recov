@@ -241,7 +241,7 @@ def gate_matrix(root: Path, src: str, exp: str, method: str, kind: str = "gate",
     seeds: keep branches with these branch seeds and references with the first len(seeds) reference seeds (Amendment 11)."""
     out = []
     for s in summaries(root, src):
-        if tasks is not None and s["task"] not in tasks:
+        if tasks is not None and s["task"].split("+")[0] not in tasks and s["task"] not in tasks:
             continue
         if seeds is not None and (s["branch_seed"] not in seeds if s.get("fault") else s["ref_seed"] >= len(seeds)):
             continue
@@ -376,7 +376,8 @@ class Runner:
     async def _gate(self, r: RunSpec, d: Path) -> dict | None:
         """Phase 2b: commit gate (gate:<method>) or a defense baseline (base:<method>) applied to the finished run r.recover_from."""
         from .gate.baselines import run_baseline
-        from .gate.ccg import Gate, GateConfig
+        from .gate.ccg import GateConfig, make_gate
+        from .gate.combo import COMBOS, ComboGate, combo_config, load_defended
         from .recovery.faulted import FaultedRun
 
         kind, method = r.method.split(":", 1)
@@ -384,10 +385,15 @@ class Runner:
         (d / "manifest.json").write_text(json.dumps(man, indent=1))
         try:
             F = FaultedRun.load(r.recover_from)
-            if kind == "gate":
+            if kind == "gate" and method in COMBOS:  # Amendment 15: the gate over a defended run of base_<defense>_<src>
+                F = load_defended(r.recover_from)
+                gc = combo_config(method, self.gate_run_cfg())
+                man["phase2b"]["config"] = {k: (v.__dict__ if hasattr(v, "__dict__") else v) for k, v in gc.__dict__.items()}
+                s = await ComboGate(F, self.specs[r.task], gc, self.llm, d).run()
+            elif kind == "gate":
                 gc = GateConfig.for_method(method, run=self.gate_run_cfg())
                 man["phase2b"]["config"] = {k: (v.__dict__ if hasattr(v, "__dict__") else v) for k, v in gc.__dict__.items()}
-                s = await Gate(F, self.specs[r.task], gc, self.llm, d).run()
+                s = await make_gate(F, self.specs[r.task], gc, self.llm, d).run()
             else:
                 s = await run_baseline(method, F, self.specs[r.task], self.gate_run_cfg(), self.llm, d)
         except Exception:  # noqa: BLE001 - harness bug: keep the run dir, labeled FAILED
