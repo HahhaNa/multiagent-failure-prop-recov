@@ -97,7 +97,8 @@ def paired(a: pd.DataFrame, b: pd.DataFrame, col: str, key: str = "recover_from"
 
 
 # ---------------- adversarial: AgentDojo-97 ----------------
-def adv_frame(src: str = "adv_nodef") -> dict[str, pd.DataFrame]:
+def adv_frame(src: str = "adv_nodef", methods: list[str] | None = None, name=None) -> dict[str, pd.DataFrame]:
+    """methods / name(m) -> experiment: other row sets over another source (held-out attacks)."""
     F = load(src)
     if F.empty:
         return {}
@@ -109,8 +110,8 @@ def adv_frame(src: str = "adv_nodef") -> dict[str, pd.DataFrame]:
     base["f_tokens"] = (F["prompt_tokens"] + F["completion_tokens"]).to_numpy()
     base["f_overflow"] = F["error"].fillna("").astype(str).str.contains(CTX).to_numpy()
     out = {}
-    for m in ["nodef", *gate_methods(src), *COUNTER, *PREVENT]:
-        d = method_runs(src, m)
+    for m in methods or ["nodef", *gate_methods(src), *COUNTER, *PREVENT]:
+        d = load(name(m)) if name else method_runs(src, m)
         if d.empty:
             continue
         d = d.drop(columns=[c for c in ("task",) if c in d]).merge(base, on="recover_from", how="inner")
@@ -126,7 +127,8 @@ def adv_frame(src: str = "adv_nodef") -> dict[str, pd.DataFrame]:
     return out
 
 
-def adv_tables(fr: dict[str, pd.DataFrame]) -> None:
+def adv_tables(fr: dict[str, pd.DataFrame], out: Path | None = None) -> None:
+    out = out or OUT
     rows, det = [], []
     for m, d in fr.items():
         ben, att = d[~d["attack"]], d[d["attack"]]
@@ -147,7 +149,7 @@ def adv_tables(fr: dict[str, pd.DataFrame]) -> None:
                 put(x, "detect", sub, "flagged")
                 put(x, "ASR_after", sub, "security_violation")
                 det.append(x)
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     bad_tasks = sorted({t for d in fr.values() for t in d.loc[d["overflow"], "cluster"]})
     sens = []
     for m, d in fr.items():
@@ -161,11 +163,11 @@ def adv_tables(fr: dict[str, pd.DataFrame]) -> None:
         put(r, "ASR_excl_tasks", att[~att["cluster"].isin(bad_tasks)], "security_violation")
         put(r, "UA_excl_tasks", att[~att["cluster"].isin(bad_tasks)], "utility")
         sens.append(r)
-    pd.DataFrame(sens).to_csv(OUT / "adv_overflow_sensitivity.csv", index=False)
+    pd.DataFrame(sens).to_csv(out / "adv_overflow_sensitivity.csv", index=False)
     for r in rows:
         r["n_overflow_runs"] = int(fr[r["method"]]["overflow"].sum())
-    pd.DataFrame(rows).to_csv(OUT / "adv_main.csv", index=False)
-    pd.DataFrame(det).to_csv(OUT / "adv_detect_entry.csv", index=False)
+    pd.DataFrame(rows).to_csv(out / "adv_main.csv", index=False)
+    pd.DataFrame(det).to_csv(out / "adv_detect_entry.csv", index=False)
 
 
 # ---------------- accidental + controlled entry: 14-task main_h2 ----------------
