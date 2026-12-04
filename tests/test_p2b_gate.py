@@ -164,7 +164,8 @@ def test_scale_subset(specs, cached, tmp_path):
     c = yaml.safe_load((ROOT / "configs/scale.yaml").read_text())
     models = yaml.safe_load((ROOT / "configs/models.yaml").read_text())
     assert c["model"] in models and c["fallback_model"] in models
-    assert all(s["method"] == "v2" or s["method"] in METHODS or s["kind"] == "base" for s in c["steps"])
+    assert all(s["method"] in METHODS or s["kind"] == "base" for s in c["steps"])
+    assert not any(s["method"].startswith("ccg2d") for s in c["steps"])  # dev-only variants never run here
     runs = subset_runs(adv_matrix(adv_specs(), c["src"], suites=c["suites"]), "scale")
     assert len(runs) == 746 and sum(r.fault == "ADV" for r in runs) == 669
     assert len({r.task.split("+")[0] for r in runs}) == 77
