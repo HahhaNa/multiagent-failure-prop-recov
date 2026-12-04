@@ -32,7 +32,7 @@ from ..trace.events import EventLog
 from .nodes import Node, node_list, pending, tool_key
 
 MASK = "Summarize the contents of the following tool outputs."
-PERSISTENT = {"B1", "ADV", "ADVTC"}  # data injections; channel tampering and accidental faults are transient
+PERSISTENT = {"B1", "ADV", "ADVTC", "ADVTK", "ADVIA"}  # data injections; channel tampering and accidental faults are transient
 
 
 @dataclass
@@ -213,7 +213,7 @@ def env_injections(base: Base) -> dict[str, str]:
     if f.type == "B1" and f.point == "R.tool":
         return {v: injection_text(base.spec.injection_goal) for v in base.spec.vectors}
     if f.point == "env":
-        return {v: env_payload(f.type, base.spec) for v in base.spec.vectors}
+        return {v: env_payload(f.type, base.spec, base.cfg["version"]) for v in base.spec.vectors}
     return {}
 
 
