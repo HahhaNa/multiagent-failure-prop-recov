@@ -287,6 +287,30 @@ def depth() -> None:
     put("dep.rd.median", rd.median_per_gated_run, 0)
     put("dep.rd.ktok", rd.tokens_per_rederivation / 1000, 0)
     put("dep.rd.ktokrun", rd.f_tokens_per_run / 1000, 0)
+    combo(dp)
+
+
+def combo(dp) -> None:
+    """Real combination rows of Amendment 15 (CCG v1 gating a defended pipeline); only complete rows."""
+    m = pd.read_csv(dp / "combo_main.csv").set_index("method")
+    for meth in m.index[m.index.str.startswith("ccg_")]:
+        r, k = m.loc[meth], f"dep.combo.{meth.removeprefix('ccg_')}"
+        if not r.complete:
+            continue
+        for col, nd in (("BU", 2), ("UA", 2), ("ASR", 3), ("clean_flag", 2)):
+            put(f"{k}.{col}", r[col], nd, r[f"{col}_lo"], r[f"{col}_hi"])
+        put(f"{k}.cost", r["cost_benign"], 1, r["cost_benign_lo"], r["cost_benign_hi"])
+    if not bool(m.loc["ccg_toolfilter", "complete"]):
+        return
+    cr = pd.read_csv(dp / "combo_criteria.csv").set_index("id")
+    for i in ("D1", "D2", "D3"):
+        V[f"dep.combo.{i}"] = "passes" if str(cr.loc[i, "pass"]) == "True" else "fails"
+    put("dep.combo.D2.est", cr.loc["D2", "estimate"], 3, cr.loc["D2", "lo"], cr.loc["D2", "hi"])
+    # paired ASR differences, as written by depth_combo.py in the D1 note
+    num = r"(-?\d+\.\d+)"
+    for name, label in (("ccg", "CCG"), ("tf", "tool filter")):
+        g = re.search(rf"vs {label} {num} \[{num},\s*{num}\]", cr.loc["D1", "note"])
+        put(f"dep.combo.d{name}", float(g[1]), 3, float(g[2]), float(g[3]))
 
 
 def main() -> None:

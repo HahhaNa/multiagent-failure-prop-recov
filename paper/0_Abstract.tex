@@ -15,7 +15,8 @@ rolling the episode back to the implicated source rather than aborting. On all 9
 attacks) with Qwen3-8B, CCG detects \V{ccg.det} of upstream attacks with \V{ccg.clean_flag} clean flags and cuts ASR
 from \V{nodef.ASR} to \V{ccg.ASR}; on transient faults, source repair beats blocking by
 \V{pair.ccg.ccg_block.accidental.utility} utility. The negatives: CCG costs \V{ccg.cost}$\times$ an
-undefended run, cheap prevention (tool filter, IPIGuard-style) reaches the same ASR, and \V{crit.nfail} of
+undefended run, cheap prevention (tool filter, IPIGuard-style) reaches the same ASR (gating a tool-filtered pipeline reaches
+\V{dep.combo.toolfilter.ASR}), and \V{crit.nfail} of
 \V{crit.n} pre-registered criteria fail. On held-out splits, a v2 that re-observes only on a fault signal cuts clean flags to \V{v2.pool.T1} and cost to
 \V{v2.pool.T3}$\times$ but misses its detection target (\V{v2.pool.T2}).
 \end{abstract}
