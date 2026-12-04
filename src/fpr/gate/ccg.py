@@ -36,10 +36,10 @@ METHODS: dict[str, dict] = {
     "ccg_nremove": {"neutralizer": "remove"},
     "ccg_nz_remove": {"criteria": ("Nz",), "neutralizer": "remove"},
     # CCG v2 (Amendment 13, ccg2.py)
-    "ccg2": {"version": 2, "mask": "neutral"},
-    "ccg2_block": {"version": 2, "mask": "neutral", "repair": "block"},
-    "ccg2_m": {"version": 2, "mask": "neutral", "criteria": ("M",)},
-    "ccg2_roall": {"version": 2, "mask": "neutral", "ro_always": True},
+    "ccg2": {"version": 2, "mask": "addressed", "n_m": 6},
+    "ccg2_block": {"version": 2, "mask": "addressed", "n_m": 6, "repair": "block"},
+    "ccg2_m": {"version": 2, "mask": "addressed", "n_m": 6, "criteria": ("M",)},
+    "ccg2_roall": {"version": 2, "mask": "addressed", "n_m": 6, "ro_always": True},
     # dev-split exploration only (every sample recorded; never run on a test split)
     "ccg2d_neutral": {"version": 2, "mask": "neutral", "n_m": 6, "curtail": False},
     "ccg2d_follow": {"version": 2, "mask": "follow", "n_m": 6, "curtail": False},
