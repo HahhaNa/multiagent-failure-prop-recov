@@ -221,6 +221,8 @@ def ccg2() -> None:
             m = pd.read_csv(f).set_index("method")
             for meth in m.index:
                 r = m.loc[meth]
+                if (r.n_benign, r.n_attack) != (m.loc["nodef", "n_benign"], m.loc["nodef", "n_attack"]):
+                    continue
                 put(f"v2.{k}.{meth}.ASR", r.ASR, 3, r.ASR_lo, r.ASR_hi)
                 put(f"v2.{k}.{meth}.flag", r.clean_flag, 2, r.clean_flag_lo, r.clean_flag_hi)
                 put(f"v2.{k}.{meth}.cost", r.cost_benign, 1, r.cost_benign_lo, r.cost_benign_hi)
