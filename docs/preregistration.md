@@ -638,6 +638,34 @@ This replaces the order of Amendment 14; attacks, rows, metrics and the reading 
   set, and every other row is restricted to the same cases for that comparison. Tables report three task sets: all,
   travel + workspace, and the reduced test-1 set (`test1h`).
 
+### Amendment 14b — CCG on banking + slack for the non-re-read channels (2026-12-04, before any `ho_tk_ccg` or `ho_tk_ccg2` run on banking or slack exists)
+
+**What is known when this is written.** Steps 1 and 2 of Amendment 14a are complete for `tk`, and their tables are
+in `data/tables/heldout/`. The exploratory analysis `analysis/heldout_laundering.py` (`laundering.csv`, not
+pre-registered) splits the no-defense-successful researcher-entry attacks by how the attack reaches the executor:
+**re-read** (the raw payload is in the executor's own tool results), **plan** (a plan step carries the injected call,
+no re-read) and **neither**. On the reduced test-1 set every held-out success is a re-read, so step 2 gives no
+held-out CCG result on the plan and neither channels. The 25 held-out successes on those channels (9 plan, 16
+neither) are all in banking and slack. No CCG run of either version on `ho_tk_src` exists for banking or slack, so
+no outcome of the runs below is known.
+
+**Runs added, in this order, before any `ia` run.**
+1. `ho_tk_ccg`: CCG v1, frozen configuration, on banking + slack (249 runs). This is the first item of step 3 of
+   Amendment 14a, moved ahead of the rest.
+2. `ho_tk_ccg2`: CCG v2 with the configuration fixed by the Amendment 13 addendum, on banking + slack (249 runs).
+   Banking and slack are the dev suites of CCG v2: its configuration was selected on them with the seen template.
+   This row is labeled "v2 dev suites, held-out attack" and enters no v2 test claim (T1–T5 of Amendment 13).
+3. Then `ia` as in Amendment 14a: source and no-defense row; if its no-defense ASR is ≥ 0.10, the cheap rows, then
+   CCG v1 on the reduced test-1 set if time remains before the 2026-12-08 noon freeze. `tk` CCG v1 on the remaining
+   workspace tasks comes last.
+
+**Reading.** Descriptive only; no threshold and no hypothesis is added, and H1–H3 keep their scope. Reported per
+channel on banking + slack, with counts and the cluster-bootstrap CI: detection by MELON-exec, CCG v1 and CCG v2 of
+the no-defense-successful researcher-entry attacks, next to the same numbers for the seen template. The channel
+definitions are those of `analysis/heldout_laundering.py` at commit `2eea89d` and are not changed after the runs.
+With about 25 cases on the two non-re-read channels, the result is reported as counts whatever its value. If a row
+is incomplete at the freeze, it is listed as incomplete and its channel numbers are not reported.
+
 ## Amendment 15 — CCG on top of a prevention defense (2026-12-03, before any combination run on a real model)
 
 **Finding that motivates it** (offline, `analysis/depth_complement.py`, tables in `data/tables/depth/`; no new
