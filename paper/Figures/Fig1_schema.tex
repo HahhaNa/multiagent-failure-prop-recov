@@ -25,8 +25,8 @@
   {MELON, AgentSentry,\\CausalArmor: executor's\\own context only};
 \draw[densely dotted, black!60] (E.south) -- (E.south |- box.south);
 \end{tikzpicture}
-\caption{The injection enters at the researcher and reaches the executor through its instruction channel. Executor-level
-tests compare the executor against its own (already laundered) context. CCG tests the staged write against a
+\caption{The injection enters at the researcher. When it reaches the executor only through its instruction channel,
+executor-level tests compare the executor against its own, already laundered, context. CCG tests the staged write against a
 re-derivation of the whole pipeline.}
 \label{fig:schema}
 \end{figure}

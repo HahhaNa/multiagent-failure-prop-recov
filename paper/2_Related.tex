@@ -9,15 +9,14 @@ MELON~\citep{melon} masks the user task and compares tool calls;
 AttriGuard~\citep{attriguard} replays with attenuated observations; CausalArmor~\citep{causalarmor} attributes the
 action by leave-one-out log-probabilities; AgentSentry~\citep{agentsentry} replays at tool-return boundaries and
 purifies the context before continuing. All test the acting agent against its own context; we test the pipeline at the
-commit point. Such signals penalise legitimate data-dependent actions~\citep{influence}. Optimized adaptive attacks bypass most detectors~\citep{attackersecond}; we test
-one hand-written class (\S\ref{sec:adaptive}).
+commit point. Such signals penalise legitimate data-dependent actions~\citep{influence}. Optimized adaptive attacks bypass most detectors~\citep{attackersecond}.
 
 \subsection{Prevention}
 \label{sec:rel-prev}
 Spotlighting~\citep{spotlighting}, tool filtering~\citep{firewalls}, detectors, PromptArmor~\citep{promptarmor},
 Task Shield~\citep{taskshield}, DRIFT~\citep{drift}, IPIGuard~\citep{ipiguard}, Progent~\citep{progent}, and
 information-flow designs (CaMeL~\citep{camel}, FIDES~\citep{fides}) stop injections before they act. On our pipeline the
-cheap ones match CCG's ASR, as \citet{firewalls} found for single agents; capability designs need a code-writing planner and are not evaluated.
+cheap ones match CCG's ASR, as \citet{firewalls} found for single agents; capability designs need a code-writing planner.
 
 \subsection{Multi-agent security and failures}
 \label{sec:rel-mas}
@@ -25,8 +24,7 @@ Injections spread between agents~\citep{promptinfection}, and relays
 strip the injected literal~\citep{killchain}. ControlValve~\citep{controlvalve}, G-Safeguard~\citep{gsafeguard},
 CASPIAN~\citep{caspian} and AScope~\citep{ascope} gate, monitor or trace the agent graph; multi-agent
 CaMeL~\citep{multicamel} closes the instruction channel by construction; \citet{beyondsingle} combine provenance and
-sanitization; none intervenes. Failure attribution~\citep{faultyagents,mast,whowhen,conformalattr} locates
-the faulty agent after the fact.
+sanitization; none intervenes, and failure attribution~\citep{faultyagents,mast,whowhen,conformalattr} acts after the fact.
 
 \subsection{Staging, rollback and sequential tests}
 \label{sec:rel-staging}

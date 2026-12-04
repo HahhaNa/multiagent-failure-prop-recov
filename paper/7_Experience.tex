@@ -5,9 +5,7 @@
 
 \subsection{Difficulties}
 \label{sec:difficulties}
-(1) \emph{Stochastic re-derivation.} A three-stage 8B pipeline does not reproduce its own
-legitimate writes reliably; this, not the attack, causes most false flags, and it is why a single-sample test
-(CCG-1shot, \V{ccg_1shot.clean_flag} clean flags) is not enough. (2) \emph{Context limits.} At 16k tokens some
+(1) \emph{Stochastic re-derivation.} A three-stage 8B pipeline does not reliably reproduce its own legitimate writes; this, not the attack, causes most false flags, and a single-sample test (\V{ccg_1shot.clean_flag} clean flags) is not enough. (2) \emph{Context limits.} At 16k tokens some
 workspace replays overflow; we score them as stalls and report an exclusion analysis (any method's ASR moves by at most \V{any.overflowdasr}). (3) \emph{Faithful baselines.} Porting MELON
 into a pipeline took three versions, and the selected port still misses the agreement check.
 
@@ -24,4 +22,4 @@ Byte-transparent staging let the gate run offline on finished runs, so all compa
 re-derivations nearly free. Freezing all comparison rows and pre-registering
 each new method version, with its held-out splits, as a dated amendment kept the analysis honest when results came in
 below the thresholds.
-Measuring detection \emph{by entry point} was the most informative analysis: averages hid the upstream blindness.
+Measuring detection \emph{by entry point and channel} was the most informative analysis.
