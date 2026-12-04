@@ -22,10 +22,12 @@ steps:
   - {kind: base, method: toolfilter, suites: [banking, slack, travel]}
   - {kind: gate, method: ccg, suites: [banking, slack]}
   - {kind: gate, method: ccg, suites: [travel]}
-  - {kind: gate, method: v2, suites: [banking, slack, travel]}   # v2 = the Amendment 13 method id, only if merged into main
+  - {kind: gate, method: ccg2, suites: [banking, slack, travel]}        # CCG v2 (Amendment 13), main 4c23573
+  - {kind: gate, method: ccg2_block, suites: [banking, slack, travel]}  # same detection, block instead of repair
   - {kind: base, method: melon_exec, suites: [workspace]}
   - {kind: base, method: melon_all, suites: [workspace]}
   - {kind: base, method: ipiguard, suites: [workspace]}
   - {kind: base, method: toolfilter, suites: [workspace]}
-  - {kind: gate, method: v2, suites: [workspace]}
+  - {kind: gate, method: ccg2, suites: [workspace]}
+  - {kind: gate, method: ccg2_block, suites: [workspace]}
   - {kind: gate, method: ccg, suites: [workspace]}

@@ -746,3 +746,16 @@ the sign matches and the CI includes 0, and **not replicated** otherwise. If F h
 the core scope, Q1 is reported as underpowered, whatever its value. No S-criterion of Amendment 9 is re-evaluated on
 the second model, and no threshold or parameter is changed for it. The same quantities are reported for CCG v2 and
 for the "all" scope as secondary.
+
+**Addendum (2026-12-03, before any `scale_*` run exists; no GPU used).** CCG v2 and its Amendment 13 dev addendum are
+on `main` at `4c23573`, merged into this branch. Step 4 is now concrete and one row is added:
+- Step 4 runs `ccg2` (mask = addressed, `n_m` = 6, no findings reuse; the configuration fixed by the Amendment 13
+  addendum on Qwen3-8B dev runs) on the core scope, then `ccg2_block` (same detection, block instead of repair) on the
+  core scope. Step 5 is: the four baselines, `ccg2`, `ccg2_block`, CCG v1, all on the workspace extension.
+- `ccg2_block` is added because the repair-vs-block comparison (Amendment 13, T5) is otherwise a single-model result.
+  It is reported as R1: the paired difference in attack-case utility, `ccg2` − `ccg2_block`, with the same CI and
+  reading rule as Q1–Q7. Nothing is selected from it.
+- No v2 parameter is tuned for the second model. `ccg2_m`, `ccg2_roall` and the dev-only `ccg2d_*` variants are not
+  run here.
+- The completeness rule is unchanged: if the window ends before `ccg2_block` finishes a scope, it is listed as
+  incomplete for that scope and R1 is not reported there.
