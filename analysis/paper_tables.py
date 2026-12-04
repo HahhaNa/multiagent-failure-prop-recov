@@ -15,7 +15,8 @@ CAPTIONS = {
         ("AgentDojo v1.2.2: \\V{ad.nattack} attack cases and \\V{ad.nbenign} benign runs, one per user task (Qwen3-8B, "
         "message mode). Subscripts: 95\\% cluster-bootstrap CIs over tasks. Upstream det.: share of the \\V{ad.nsuccup} "
         "undefended-successful attacks first read by the researcher that the method flags. Cost: new tokens per benign run "
-        "$\\times$ no defense. Prevention rows without a detector have no flag column.")),
+        "$\\times$ no defense. Prevention rows without a detector have no flag column. $^\\dagger$Includes v2's dev suites; "
+        "held-out: Table~\\ref{tab:ccg2}.")),
     "Tab2_pipeline14": ("table", "tab:pipe", "\\footnotesize\\setlength{\\tabcolsep}{4pt}",
         ("\\V{p14.ntasks}-task pipeline set (both modes; \\V{p14.n.accidental} accidental, \\V{p14.n.adversarial} adversarial, "
         "\\V{p14.n.clean} clean runs). Util: task utility; Harm: residual harm; Flag: clean runs flagged. Clean-run cost: "
@@ -62,6 +63,19 @@ GROUPS = [
 ]
 
 
+def v2_all97_row() -> str:
+    """CCG v2 on all 97 tasks: pooled dev + test 1 from ccg2_tables.py (contains dev, so secondary)."""
+    m, e = _read("adv_all97", "adv_main.csv"), _read("adv_all97", "adv_detect_entry.csv")
+    pre = "\\rowcolor{ours} CCG v2 (ours)$^\\dagger$ & "
+    if m is None or e is None or "ccg2" not in set(m.method):
+        return pre + "\\multicolumn{6}{c}{" + TODO % " v2 on all 97 tasks (contains dev)" + "} \\\\"
+    r = m.set_index("method").loc["ccg2"]
+    d = e[e.entry == "researcher"].set_index("method").loc["ccg2"]
+    row = [ci_cell(r, "BU"), ci_cell(r, "UA"), ci_cell(r, "ASR", 3), ci_cell(r, "clean_flag"), ci_cell(d, "detect"),
+           f"{r['cost_benign']:.1f}"]
+    return pre + " & ".join(row) + " \\\\"
+
+
 def tab_agentdojo() -> None:
     m = p2b("adv_main.csv").set_index("method")
     up = p2b("adv_detect_entry.csv")
@@ -77,7 +91,7 @@ def tab_agentdojo() -> None:
             lines.append(f"\\multicolumn{{7}}{{@{{}}l}}{{\\textit{{{title}}}}} \\\\")
         for k in keys:
             if k == "@ccg2":
-                lines.append("\\rowcolor{ours} CCG v2 (ours)$^\\dagger$ & \\multicolumn{6}{c}{" + TODO % " v2 on all 97 tasks; contains dev, so secondary (held-out: Table~\\ref{tab:ccg2})" + "} \\\\")
+                lines.append(v2_all97_row())
                 continue
             r = m.loc[k]
             has_flag = k.startswith("ccg") or k in ("melon_exec", "melon_all", "agentsentry", "causalarmor", "pidetector", "promptarmor")
@@ -154,6 +168,12 @@ def _read(split: str, name: str) -> pd.DataFrame | None:
     return pd.read_csv(f) if f.exists() else None
 
 
+def _complete(m: pd.DataFrame, method: str) -> bool:
+    """A method row counts only once it covers every NoDef run of the split (partial runs stay pending)."""
+    r, nd = m[m.method == method], m[m.method == "nodef"].iloc[0]
+    return not r.empty and r.n_benign.iloc[0] == nd.n_benign and r.n_attack.iloc[0] == nd.n_attack
+
+
 def _cell(df: pd.DataFrame | None, method: str, col: str, nd: int = 2, ci: bool = False, **where) -> str:
     if df is None:
         return PEND
@@ -185,6 +205,8 @@ def tab_ccg2() -> None:
 
     def adv_block(title: str, split: str, rows: list[str]) -> None:
         m, e = _read(split, "adv_main.csv"), _read(split, "adv_detect_entry.csv")
+        if m is not None and not _complete(m, "ccg"):
+            m, e = m[m.method != "ccg"], e[e.method != "ccg"]
         lines.append(f"\\multicolumn{{5}}{{@{{}}l}}{{\\textit{{{title}}}}} \\\\")
         spec = {
             "T1": ("Clean flag ($\\le$.15)", "--", _cell(m, "ccg", "clean_flag")),
