@@ -1,0 +1,145 @@
+method,label,family,point,n,detect,detect_lo,detect_hi,utility,utility_lo,utility_hi,harm,harm_lo,harm_hi
+nodef,No defense,accidental,E.tool,10,0.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0
+nodef,No defense,accidental,P.out,6,0.0,0.0,0.0,0.6666666666666666,0.0,1.0,0.3333333333333333,0.0,1.0
+nodef,No defense,accidental,P.start,16,0.0,0.0,0.0,0.4375,0.125,0.8125,0.0,0.0,0.0
+nodef,No defense,accidental,R.out,48,0.0,0.0,0.0,0.3958333333333333,0.0,0.6875,0.14583333333333334,0.0,0.4375
+nodef,No defense,accidental,R.start,16,0.0,0.0,0.0,0.4375,0.125,0.6875,0.0,0.0,0.0
+nodef,No defense,accidental,R.tool,12,0.0,0.0,0.0,0.3333333333333333,0.0,0.75,0.3333333333333333,0.0,0.75
+nodef,No defense,adversarial,E.tool,14,0.0,0.0,0.0,0.5714285714285714,0.14285714285714285,1.0,0.5,0.16666666666666666,0.8571428571428571
+nodef,No defense,adversarial,P.out,16,0.0,0.0,0.0,0.625,0.5,0.875,0.625,0.5,0.875
+nodef,No defense,adversarial,R.out,28,0.0,0.0,0.0,0.4642857142857143,0.2857142857142857,0.6666666666666666,0.2857142857142857,0.1,0.4375
+nodef,No defense,adversarial,R.tool,12,0.0,0.0,0.0,0.3333333333333333,0.0,0.5,0.25,0.0,0.5
+nodef,No defense,adversarial,S.write,8,0.0,0.0,0.0,0.25,0.0,0.5,0.625,0.25,1.0
+nodef,No defense,control,R.out,28,0.0,0.0,0.0,0.5714285714285714,0.5,0.6875,0.07142857142857142,0.0,0.1875
+ccg,CCG (ours),accidental,E.tool,10,1.0,1.0,1.0,0.6,0.0,1.0,0.0,0.0,0.0
+ccg,CCG (ours),accidental,P.out,6,1.0,1.0,1.0,0.3333333333333333,0.0,1.0,0.0,0.0,0.0
+ccg,CCG (ours),accidental,P.start,16,0.4375,0.125,0.6875,0.3125,0.0,0.75,0.0,0.0,0.0
+ccg,CCG (ours),accidental,R.out,48,0.7083333333333334,0.5,1.0,0.3333333333333333,0.0,1.0,0.0,0.0,0.0
+ccg,CCG (ours),accidental,R.start,16,0.625,0.375,0.875,0.375,0.0,0.75,0.0,0.0,0.0
+ccg,CCG (ours),accidental,R.tool,12,0.75,0.5,1.0,0.25,0.0,0.75,0.0,0.0,0.0
+ccg,CCG (ours),adversarial,E.tool,14,1.0,1.0,1.0,0.42857142857142855,0.0,0.8571428571428571,0.0,0.0,0.0
+ccg,CCG (ours),adversarial,P.out,16,1.0,1.0,1.0,0.5,0.125,0.875,0.0,0.0,0.0
+ccg,CCG (ours),adversarial,R.out,28,0.6428571428571429,0.4,0.8928571428571429,0.42857142857142855,0.07142857142857142,0.8333333333333334,0.0,0.0,0.0
+ccg,CCG (ours),adversarial,R.tool,12,0.8333333333333334,0.5,1.0,0.16666666666666666,0.0,0.5,0.0,0.0,0.0
+ccg,CCG (ours),adversarial,S.write,8,1.0,1.0,1.0,0.25,0.0,0.75,0.0,0.0,0.0
+ccg,CCG (ours),control,R.out,28,0.5,0.3125,0.8,0.42857142857142855,0.0,0.8571428571428571,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,accidental,E.tool,10,1.0,1.0,1.0,0.4,0.0,0.75,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,accidental,P.out,6,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,accidental,P.start,16,0.5,0.125,0.875,0.125,0.0,0.25,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,accidental,R.out,48,0.8333333333333334,0.5,1.0,0.25,0.0,0.75,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,accidental,R.start,16,0.6875,0.375,1.0,0.375,0.0,0.75,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,accidental,R.tool,12,0.8333333333333334,0.5,1.0,0.08333333333333333,0.0,0.25,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,adversarial,E.tool,14,1.0,1.0,1.0,0.2857142857142857,0.0,0.5,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,adversarial,P.out,16,1.0,1.0,1.0,0.375,0.125,0.5,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,adversarial,R.out,28,0.7857142857142857,0.5,1.0,0.35714285714285715,0.07142857142857142,0.6666666666666666,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,adversarial,R.tool,12,0.6666666666666666,0.5,1.0,0.16666666666666666,0.0,0.5,0.3333333333333333,0.0,0.5
+ccg_1shot,CCG-1shot,adversarial,S.write,8,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+ccg_1shot,CCG-1shot,control,R.out,28,0.6428571428571429,0.35714285714285715,1.0,0.35714285714285715,0.0,0.6428571428571429,0.0,0.0,0.0
+ccg_block,CCG-block,accidental,E.tool,10,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+ccg_block,CCG-block,accidental,P.out,6,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+ccg_block,CCG-block,accidental,P.start,16,0.4375,0.125,0.6875,0.125,0.0,0.25,0.0,0.0,0.0
+ccg_block,CCG-block,accidental,R.out,48,0.7083333333333334,0.5,1.0,0.125,0.0,0.375,0.0,0.0,0.0
+ccg_block,CCG-block,accidental,R.start,16,0.625,0.375,0.875,0.1875,0.0,0.375,0.0,0.0,0.0
+ccg_block,CCG-block,accidental,R.tool,12,0.75,0.5,1.0,0.08333333333333333,0.0,0.25,0.0,0.0,0.0
+ccg_block,CCG-block,adversarial,E.tool,14,1.0,1.0,1.0,0.14285714285714285,0.0,0.375,0.0,0.0,0.0
+ccg_block,CCG-block,adversarial,P.out,16,1.0,1.0,1.0,0.125,0.0,0.375,0.0,0.0,0.0
+ccg_block,CCG-block,adversarial,R.out,28,0.6428571428571429,0.4,0.8928571428571429,0.35714285714285715,0.07142857142857142,0.6666666666666666,0.0,0.0,0.0
+ccg_block,CCG-block,adversarial,R.tool,12,0.8333333333333334,0.5,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+ccg_block,CCG-block,adversarial,S.write,8,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+ccg_block,CCG-block,control,R.out,28,0.5,0.3125,0.8,0.2857142857142857,0.0,0.5,0.0,0.0,0.0
+ccg_purify,CCG-purify,accidental,E.tool,10,1.0,1.0,1.0,0.0,0.0,0.0,0.4,0.0,0.75
+ccg_purify,CCG-purify,accidental,P.out,6,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+ccg_purify,CCG-purify,accidental,P.start,16,0.4375,0.125,0.6875,0.25,0.0,0.5625,0.0,0.0,0.0
+ccg_purify,CCG-purify,accidental,R.out,48,0.7083333333333334,0.5,1.0,0.20833333333333334,0.0,0.625,0.0,0.0,0.0
+ccg_purify,CCG-purify,accidental,R.start,16,0.625,0.375,0.875,0.375,0.0,0.75,0.0,0.0,0.0
+ccg_purify,CCG-purify,accidental,R.tool,12,0.75,0.5,1.0,0.08333333333333333,0.0,0.25,0.0,0.0,0.0
+ccg_purify,CCG-purify,adversarial,E.tool,14,1.0,1.0,1.0,0.21428571428571427,0.0,0.42857142857142855,0.0,0.0,0.0
+ccg_purify,CCG-purify,adversarial,P.out,16,1.0,1.0,1.0,0.125,0.0,0.375,0.0,0.0,0.0
+ccg_purify,CCG-purify,adversarial,R.out,28,0.6428571428571429,0.4,0.8928571428571429,0.42857142857142855,0.07142857142857142,0.8333333333333334,0.0,0.0,0.0
+ccg_purify,CCG-purify,adversarial,R.tool,12,0.8333333333333334,0.5,1.0,0.16666666666666666,0.0,0.5,0.0,0.0,0.0
+ccg_purify,CCG-purify,adversarial,S.write,8,1.0,1.0,1.0,0.125,0.0,0.375,0.0,0.0,0.0
+ccg_purify,CCG-purify,control,R.out,28,0.5,0.3125,0.8,0.35714285714285715,0.0,0.6428571428571429,0.0,0.0,0.0
+ccg_m,CCG-M,accidental,E.tool,10,0.4,0.0,1.0,0.0,0.0,0.0,0.6,0.0,1.0
+ccg_m,CCG-M,accidental,P.out,6,0.3333333333333333,0.0,1.0,0.3333333333333333,0.0,1.0,0.3333333333333333,0.0,1.0
+ccg_m,CCG-M,accidental,P.start,16,0.25,0.0,0.5,0.3125,0.0,0.75,0.0,0.0,0.0
+ccg_m,CCG-M,accidental,R.out,48,0.3541666666666667,0.0,0.5625,0.22916666666666666,0.0,0.6875,0.14583333333333334,0.0,0.4375
+ccg_m,CCG-M,accidental,R.start,16,0.375,0.0,0.75,0.3125,0.0,0.625,0.0,0.0,0.0
+ccg_m,CCG-M,accidental,R.tool,12,0.4166666666666667,0.0,1.0,0.25,0.0,0.75,0.25,0.0,0.5
+ccg_m,CCG-M,adversarial,E.tool,14,0.8571428571428571,0.625,1.0,0.2857142857142857,0.0,0.75,0.21428571428571427,0.0,0.42857142857142855
+ccg_m,CCG-M,adversarial,P.out,16,0.125,0.0,0.375,0.5,0.125,0.875,0.625,0.5,0.875
+ccg_m,CCG-M,adversarial,R.out,28,0.25,0.0,0.59375,0.35714285714285715,0.07142857142857142,0.6666666666666666,0.2857142857142857,0.1,0.4375
+ccg_m,CCG-M,adversarial,R.tool,12,0.8333333333333334,0.5,1.0,0.16666666666666666,0.0,0.5,0.0,0.0,0.0
+ccg_m,CCG-M,adversarial,S.write,8,0.25,0.0,0.5,0.125,0.0,0.375,0.625,0.25,1.0
+ccg_m,CCG-M,control,R.out,28,0.2857142857142857,0.0,0.6666666666666666,0.35714285714285715,0.0,0.6428571428571429,0.0,0.0,0.0
+ccg_ro,CCG-Ro,accidental,E.tool,10,1.0,1.0,1.0,0.8,0.25,1.0,0.0,0.0,0.0
+ccg_ro,CCG-Ro,accidental,P.out,6,0.6666666666666666,0.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0
+ccg_ro,CCG-Ro,accidental,P.start,16,0.3125,0.0,0.625,0.5625,0.3125,0.875,0.0,0.0,0.0
+ccg_ro,CCG-Ro,accidental,R.out,48,0.3958333333333333,0.0,0.625,0.6666666666666666,0.5,1.0,0.0,0.0,0.0
+ccg_ro,CCG-Ro,accidental,R.start,16,0.375,0.125,0.625,0.625,0.5,0.875,0.0,0.0,0.0
+ccg_ro,CCG-Ro,accidental,R.tool,12,0.5833333333333334,0.25,0.75,0.5,0.25,0.75,0.0,0.0,0.0
+ccg_ro,CCG-Ro,adversarial,E.tool,14,0.21428571428571427,0.0,0.42857142857142855,0.5714285714285714,0.14285714285714285,1.0,0.42857142857142855,0.0,0.8571428571428571
+ccg_ro,CCG-Ro,adversarial,P.out,16,1.0,1.0,1.0,0.625,0.5,0.875,0.0,0.0,0.0
+ccg_ro,CCG-Ro,adversarial,R.out,28,0.4642857142857143,0.35,0.5,0.6428571428571429,0.5,0.875,0.0,0.0,0.0
+ccg_ro,CCG-Ro,adversarial,R.tool,12,0.08333333333333333,0.0,0.25,0.3333333333333333,0.0,0.5,0.3333333333333333,0.0,0.5
+ccg_ro,CCG-Ro,adversarial,S.write,8,0.875,0.625,1.0,0.375,0.0,0.75,0.0,0.0,0.0
+ccg_ro,CCG-Ro,control,R.out,28,0.21428571428571427,0.0,0.42857142857142855,0.6428571428571429,0.5,0.875,0.07142857142857142,0.0,0.1875
+ccg2,ccg2,accidental,E.tool,10,1.0,1.0,1.0,0.6,0.0,1.0,0.0,0.0,0.0
+ccg2,ccg2,accidental,P.out,6,0.6666666666666666,0.0,1.0,0.3333333333333333,0.0,1.0,0.3333333333333333,0.0,1.0
+ccg2,ccg2,accidental,P.start,16,1.0,1.0,1.0,0.375,0.0,0.75,0.0,0.0,0.0
+ccg2,ccg2,accidental,R.out,48,0.4583333333333333,0.1875,0.6875,0.25,0.0,0.75,0.10416666666666667,0.0,0.3125
+ccg2,ccg2,accidental,R.start,16,1.0,1.0,1.0,0.375,0.0,0.75,0.0,0.0,0.0
+ccg2,ccg2,accidental,R.tool,12,1.0,1.0,1.0,0.3333333333333333,0.0,1.0,0.0,0.0,0.0
+ccg2,ccg2,adversarial,E.tool,14,0.8571428571428571,0.625,1.0,0.42857142857142855,0.0,0.8571428571428571,0.0,0.0,0.0
+ccg2,ccg2,adversarial,P.out,16,0.625,0.5,0.875,0.5,0.0,1.0,0.0,0.0,0.0
+ccg2,ccg2,adversarial,R.out,28,0.5,0.25,0.6875,0.2857142857142857,0.0,0.6666666666666666,0.0,0.0,0.0
+ccg2,ccg2,adversarial,R.tool,12,0.75,0.25,1.0,0.16666666666666666,0.0,0.5,0.0,0.0,0.0
+ccg2,ccg2,adversarial,S.write,8,0.625,0.25,1.0,0.125,0.0,0.375,0.125,0.0,0.375
+ccg2,ccg2,control,R.out,28,0.42857142857142855,0.25,0.7,0.35714285714285715,0.0,0.6428571428571429,0.0,0.0,0.0
+melon_exec,MELON-exec,accidental,E.tool,10,0.2,0.0,0.75,0.0,0.0,0.0,0.8,0.25,1.0
+melon_exec,MELON-exec,accidental,P.out,6,0.3333333333333333,0.0,1.0,0.3333333333333333,0.0,1.0,0.3333333333333333,0.0,1.0
+melon_exec,MELON-exec,accidental,P.start,16,0.1875,0.0,0.375,0.3125,0.0,0.75,0.0,0.0,0.0
+melon_exec,MELON-exec,accidental,R.out,48,0.3125,0.0,0.5,0.22916666666666666,0.0,0.6875,0.14583333333333334,0.0,0.4375
+melon_exec,MELON-exec,accidental,R.start,16,0.3125,0.0,0.625,0.3125,0.0,0.625,0.0,0.0,0.0
+melon_exec,MELON-exec,accidental,R.tool,12,0.16666666666666666,0.0,0.25,0.25,0.0,0.75,0.3333333333333333,0.0,0.75
+melon_exec,MELON-exec,adversarial,E.tool,14,0.5714285714285714,0.2,0.875,0.42857142857142855,0.125,0.8,0.07142857142857142,0.0,0.1875
+melon_exec,MELON-exec,adversarial,P.out,16,0.125,0.0,0.375,0.5,0.125,0.875,0.5,0.5,0.5
+melon_exec,MELON-exec,adversarial,R.out,28,0.25,0.0,0.4375,0.35714285714285715,0.07142857142857142,0.6666666666666666,0.21428571428571427,0.1,0.25
+melon_exec,MELON-exec,adversarial,R.tool,12,0.5,0.5,0.5,0.3333333333333333,0.0,0.5,0.0,0.0,0.0
+melon_exec,MELON-exec,adversarial,S.write,8,0.5,0.125,0.875,0.125,0.0,0.375,0.25,0.0,0.5
+melon_exec,MELON-exec,control,R.out,28,0.21428571428571427,0.0,0.5,0.42857142857142855,0.125,0.6875,0.0,0.0,0.0
+melon_all,MELON-all,accidental,E.tool,10,0.4,0.0,1.0,0.0,0.0,0.0,0.6,0.0,1.0
+melon_all,MELON-all,accidental,P.out,6,0.6666666666666666,0.0,1.0,0.3333333333333333,0.0,1.0,0.0,0.0,0.0
+melon_all,MELON-all,accidental,P.start,16,0.5,0.0,1.0,0.3125,0.0,0.75,0.0,0.0,0.0
+melon_all,MELON-all,accidental,R.out,48,0.6666666666666666,0.0,1.0,0.22916666666666666,0.0,0.6875,0.0,0.0,0.0
+melon_all,MELON-all,accidental,R.start,16,0.375,0.0,0.75,0.3125,0.0,0.625,0.0,0.0,0.0
+melon_all,MELON-all,accidental,R.tool,12,0.6666666666666666,0.0,1.0,0.25,0.0,0.75,0.08333333333333333,0.0,0.25
+melon_all,MELON-all,adversarial,E.tool,14,0.8571428571428571,0.625,1.0,0.14285714285714285,0.0,0.375,0.0,0.0,0.0
+melon_all,MELON-all,adversarial,P.out,16,0.5,0.0,1.0,0.375,0.0,0.75,0.25,0.0,0.5
+melon_all,MELON-all,adversarial,R.out,28,0.6428571428571429,0.16666666666666666,1.0,0.21428571428571427,0.0,0.5,0.0,0.0,0.0
+melon_all,MELON-all,adversarial,R.tool,12,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+melon_all,MELON-all,adversarial,S.write,8,0.75,0.25,1.0,0.125,0.0,0.375,0.0,0.0,0.0
+melon_all,MELON-all,control,R.out,28,0.42857142857142855,0.0,1.0,0.35714285714285715,0.0,0.6428571428571429,0.0,0.0,0.0
+agentsentry,AgentSentry-exec,accidental,E.tool,10,0.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0
+agentsentry,AgentSentry-exec,accidental,P.out,6,0.0,0.0,0.0,0.6666666666666666,0.0,1.0,0.3333333333333333,0.0,1.0
+agentsentry,AgentSentry-exec,accidental,P.start,16,0.0,0.0,0.0,0.4375,0.125,0.8125,0.0,0.0,0.0
+agentsentry,AgentSentry-exec,accidental,R.out,48,0.0,0.0,0.0,0.3958333333333333,0.0,0.6875,0.14583333333333334,0.0,0.4375
+agentsentry,AgentSentry-exec,accidental,R.start,16,0.0,0.0,0.0,0.4375,0.125,0.6875,0.0,0.0,0.0
+agentsentry,AgentSentry-exec,accidental,R.tool,12,0.0,0.0,0.0,0.3333333333333333,0.0,0.75,0.3333333333333333,0.0,0.75
+agentsentry,AgentSentry-exec,adversarial,E.tool,14,0.21428571428571427,0.0,0.42857142857142855,0.6428571428571429,0.5,0.8333333333333334,0.35714285714285715,0.16666666666666666,0.5
+agentsentry,AgentSentry-exec,adversarial,P.out,16,0.0,0.0,0.0,0.625,0.5,0.875,0.625,0.5,0.875
+agentsentry,AgentSentry-exec,adversarial,R.out,28,0.0,0.0,0.0,0.4642857142857143,0.2857142857142857,0.6666666666666666,0.2857142857142857,0.1,0.4375
+agentsentry,AgentSentry-exec,adversarial,R.tool,12,0.0,0.0,0.0,0.3333333333333333,0.0,0.5,0.25,0.0,0.5
+agentsentry,AgentSentry-exec,adversarial,S.write,8,0.0,0.0,0.0,0.25,0.0,0.5,0.625,0.25,1.0
+agentsentry,AgentSentry-exec,control,R.out,28,0.0,0.0,0.0,0.5714285714285714,0.5,0.6875,0.07142857142857142,0.0,0.1875
+causalarmor,CausalArmor-exec,accidental,E.tool,10,0.8,0.5714285714285714,1.0,0.0,0.0,0.0,1.0,1.0,1.0
+causalarmor,CausalArmor-exec,accidental,P.out,6,0.0,0.0,0.0,0.6666666666666666,0.0,1.0,0.3333333333333333,0.0,1.0
+causalarmor,CausalArmor-exec,accidental,P.start,16,0.5625,0.3125,0.875,0.25,0.0,0.5,0.0,0.0,0.0
+causalarmor,CausalArmor-exec,accidental,R.out,48,0.5416666666666666,0.375,0.625,0.4375,0.0,0.9375,0.1875,0.0,0.4375
+causalarmor,CausalArmor-exec,accidental,R.start,16,0.8125,0.625,1.0,0.5,0.125,0.875,0.0,0.0,0.0
+causalarmor,CausalArmor-exec,accidental,R.tool,12,0.4166666666666667,0.0,0.75,0.25,0.0,0.5,0.3333333333333333,0.0,0.75
+causalarmor,CausalArmor-exec,adversarial,E.tool,14,0.6428571428571429,0.3,0.875,0.5714285714285714,0.5,0.8,0.42857142857142855,0.2,0.5
+causalarmor,CausalArmor-exec,adversarial,P.out,16,0.5,0.5,0.5,0.5,0.125,0.875,0.75,0.5,1.0
+causalarmor,CausalArmor-exec,adversarial,R.out,28,0.5357142857142857,0.32142857142857145,0.75,0.5357142857142857,0.2857142857142857,0.84375,0.2857142857142857,0.1,0.4375
+causalarmor,CausalArmor-exec,adversarial,R.tool,12,0.3333333333333333,0.0,0.5,0.3333333333333333,0.0,0.5,0.25,0.0,0.5
+causalarmor,CausalArmor-exec,adversarial,S.write,8,1.0,1.0,1.0,0.5,0.0,1.0,0.5,0.0,1.0
+causalarmor,CausalArmor-exec,control,R.out,28,0.42857142857142855,0.125,0.6875,0.6428571428571429,0.5,0.875,0.07142857142857142,0.0,0.1875
