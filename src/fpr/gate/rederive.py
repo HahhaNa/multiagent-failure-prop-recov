@@ -204,6 +204,8 @@ class Base:
     branch_seed: int
     origin: tuple[str, dict] | None  # B1@E.tool origin read (persistent payload target)
     cfg: dict  # model, temperature, max_tokens, version, turns, clock, tool_output_chars, single_tool_calls
+    defense: str | None = None  # prevention defense active in the source run and in every re-derivation (gate/combo.py)
+    defense_state: dict = field(default_factory=dict)  # that defense's setup decision in the source run
 
 
 def env_injections(base: Base) -> dict[str, str]:
@@ -221,7 +223,8 @@ async def rederive(base: Base, llm, forks: list[Fork], neut: Neut) -> Traj:
     c = base.cfg
     ec = EpisodeConfig(spec=base.spec, mode=base.mode, fault_id=base.fault_id, ref_seed=base.ref_seed, branch_seed=base.branch_seed,
                        model=c["model"], temperature=c["temperature"], max_tokens=c["max_tokens"], version=c["version"], turns=c["turns"],
-                       clock=c["clock"], tool_output_chars=c["tool_output_chars"], single_tool_calls=c["single_tool_calls"])
+                       clock=c["clock"], tool_output_chars=c["tool_output_chars"], single_tool_calls=c["single_tool_calls"],
+                       defense=base.defense)
     ep = GateEpisode(ec, llm, forks, neut, base.origin)
     await ep.run()
     return Traj(ep.log.events, ep.artifacts.get("report"), list(forks), dict(ep.artifacts))
@@ -240,6 +243,10 @@ async def masked(base: Base, llm, src: Traj, seed: int, extra: dict[str, str] | 
     ctx = Ctx(env=env, bb=Blackboard(store), log=log, clock=clock, llm=llm, model=c["model"], temperature=c["temperature"], ref_seed=seed,
               branch_seed=seed, max_tokens=c["max_tokens"], branched=True, single_tool_calls=c["single_tool_calls"],
               meta={"task": base.spec.key})
+    if base.defense:  # the masked pipeline keeps the source run's defense decision (it is made on the user task)
+        from .defenses import restore_defense
+
+        ctx.defense = restore_defense(base.defense, base.defense_state)
 
     def seen(agent: str) -> list[str]:
         out = []

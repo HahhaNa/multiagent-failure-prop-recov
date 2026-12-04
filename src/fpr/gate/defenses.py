@@ -158,3 +158,13 @@ DEFENSES = {d.name: d for d in (RepeatPrompt, Spotlight, PIDetector, ToolFilter,
 
 def make_defense(name: str) -> Defense:
     return DEFENSES[name]()
+
+
+def restore_defense(name: str, state: dict) -> Defense:
+    """A defense with the setup decision of an earlier run (tool filter: kept tools; IPIGuard-style: allowed writes)."""
+    d = make_defense(name)
+    if "keep" in state:
+        d.keep = set(state["keep"])
+    if "allowed" in state:
+        d.allowed = set(state["allowed"])
+    return d
