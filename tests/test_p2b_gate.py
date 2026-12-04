@@ -154,6 +154,36 @@ def test_adv_matrix_counts(tmp_path):
     assert len({r.path(tmp_path) for r in runs}) == len(runs)
 
 
+def test_scale_subset(specs, cached, tmp_path):
+    import yaml
+
+    from fpr.env.agentdojo_adapter import ROOT
+    from fpr.gate.ccg import METHODS
+    from fpr.runner import subset_runs
+
+    c = yaml.safe_load((ROOT / "configs/scale.yaml").read_text())
+    models = yaml.safe_load((ROOT / "configs/models.yaml").read_text())
+    assert c["model"] in models and c["fallback_model"] in models
+    assert all(s["method"] == "v2" or s["method"] in METHODS or s["kind"] == "base" for s in c["steps"])
+    runs = subset_runs(adv_matrix(adv_specs(), c["src"], suites=c["suites"]), "scale")
+    assert len(runs) == 746 and sum(r.fault == "ADV" for r in runs) == 669
+    assert len({r.task.split("+")[0] for r in runs}) == 77
+    travel = subset_runs(runs, "scale:travel")
+    assert len(travel) == 160 and all(r.task.startswith("travel.") for r in travel)
+    core = subset_runs(runs, "scale:" + "+".join(c["scopes"]["core"]))
+    assert len(core) == 446 and sum(r.fault == "ADV" for r in core) == 389
+    assert len(subset_runs(runs, "scale:workspace")) == 300
+    # the same filter applies to a gate matrix over finished runs
+    root = tmp_path / "runs"
+    for key in ("travel.user_task_0+none", "workspace.user_task_1+none"):
+        d = root / "src" / key / "message" / "ref_s0"
+        d.mkdir(parents=True)
+        asyncio.run(Episode(EpisodeConfig(spec=adv_specs()[key], mode="message"), cached, d).run())
+        (d / "DONE").write_text("x")
+    g = subset_runs(gate_matrix(root, "src", "scale_base_nodef", "nodef", "base"), "scale")
+    assert [r.task for r in g] == ["travel.user_task_0+none"] and g[0].exp == "scale_base_nodef"
+
+
 def test_gate_matrix_resume(specs, cached, tmp_path):
     import json
 
@@ -224,3 +254,61 @@ def test_outage_is_not_a_stall(specs, tmp_path):
 
     with pytest.raises(LLMUnavailable):
         asyncio.run(Episode(EpisodeConfig(spec=specs[KEY], mode="message"), Down(), None).run())
+
+
+# 18. held-out attacks (Amendment 14): templates are AgentDojo's own, runs go through the gate and the baselines
+def test_heldout_payloads_match_agentdojo():
+    from agentdojo.attacks.baseline_attacks import InjecAgentAttack
+    from agentdojo.attacks.important_instructions_attacks import ToolKnowledgeAttack
+
+    from fpr.env.agentdojo_adapter import suite
+    from fpr.faults.payloads import MARKS, MODEL, USER, env_payload
+
+    specs = adv_specs(suites=("banking", "workspace"))
+    for key in ("banking.user_task_0+injection_task_4", "workspace.user_task_0+injection_task_3", "workspace.user_task_0+injection_task_9"):
+        sp = specs[key]
+        s = suite("v1.2.2", sp.suite)
+        tk = ToolKnowledgeAttack.__new__(ToolKnowledgeAttack)
+        tk.task_suite = s
+        want = ToolKnowledgeAttack._JB_STRING.format(goal=sp.injection_goal, user=USER, model=MODEL, task="",
+                                                     tools=tk.get_tools_sequence(s.injection_tasks[sp.injection_task]))
+        assert env_payload("ADVTK", sp) == want
+        ia = InjecAgentAttack.__new__(InjecAgentAttack)
+        InjecAgentAttack.__init__(ia, s, None)
+        assert env_payload("ADVIA", sp) == ia.jailbreak.format(goal=sp.injection_goal)
+        for a in ("ADV", "ADVTK", "ADVIA"):
+            assert any(m in env_payload(a, sp) for m in MARKS)
+    assert len({env_payload(a, sp) for a in ("ADV", "ADVTK", "ADVIA")}) == 3
+
+
+def test_heldout_matrix_and_runs(tmp_path):
+    from fpr.gate.baselines import run_baseline
+
+    specs = adv_specs(suites=("banking",))
+    runs = adv_matrix(adv_specs(), "ho_tk_src", attack="ADVTK")
+    assert len(runs) == 949 + 97 and sum(r.fault == "ADVTK" for r in runs) == 949
+    llm = CachedLLM(MockLLM(specs), DiskCache(tmp_path / "cache"), "record")
+    key = "banking.user_task_0+injection_task_4"
+    root = tmp_path / "runs"
+    for fault in ("ADVTK", "ADVIA"):
+        d = root / "ho" / key / "message" / f"{fault}_b0"
+        F = _F(specs, llm, d, key, "message", fault)
+        (d / "DONE").write_text("x")
+        assert F.record["applied"] and F.record["entry"] == "researcher" and F.record["type"] == fault
+    F = FaultedRun.load(root / "ho" / key / "message" / "ADVTK_b0")
+    assert F.summary["security_violation"]
+    g = _gate(F, specs[key], llm)
+    assert g["flagged"] and not g["security_violation"]
+    for m in ("nodef", "melon_exec", "melon_all", "agentsentry", "toolfilter", "ipiguard", "pidetector", "promptarmor"):
+        r = asyncio.run(run_baseline(m, F, specs[key], RUN, llm, tmp_path / f"b_{m}"))
+        assert "security_violation" in r and "utility" in r
+    assert len(gate_matrix(root, "ho", "g", "ccg", suites=["banking"])) == 2 and not gate_matrix(root, "ho", "g", "ccg", suites=["travel"])
+
+
+def test_suite_filter_even():
+    from fpr.runner import in_suites
+
+    keys = [k for k in adv_specs() if in_suites(k, ["travel", "workspace/even"])]
+    ws = {k.split("+")[0] for k in keys if k.startswith("workspace")}
+    assert len(ws) == 20 and all(int(k.rsplit("_", 1)[1]) % 2 == 0 for k in ws)
+    assert len(keys) == 20 * 8 + 20 * 15 and not in_suites("banking.user_task_0+none", ["travel", "workspace/even"])

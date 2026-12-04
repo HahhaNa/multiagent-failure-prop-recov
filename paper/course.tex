@@ -1,0 +1,47 @@
+% course.tex: course format (two columns, 10 pt Times on 12 pt leading, 7in x 9in text block, numbered pages).
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[paperwidth=8.5in,paperheight=11in,textwidth=7in,textheight=9in,centering,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[numbers,sort&compress]{natbib}
+\input{macros}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec,caption}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt plus 2pt}{3pt}
+% Run-in subsections keep the course version within the page limit.
+\titleformat{\subsection}[runin]{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}[.]
+\titlespacing*{\subsection}{0pt}{3pt plus 1pt}{0.6em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{3pt plus 1pt}{0.6em}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlength{\textfloatsep}{8pt plus 2pt}
+\setlength{\floatsep}{6pt plus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt}
+\setlist{nosep,leftmargin=*}
+\setlength{\bibsep}{0pt plus 0.3pt}
+\pagestyle{plain}
+\newcommand{\tabfont}{\small}
+
+\title{\vspace{-0.45in}\Large\bfseries Defend at the Commit, Not at the Agent:\\ Pipeline-Level Counterfactual Gating for Multi-Agent LLM Workflows}
+\author{Hanna\\ \small Course final report (Phase 2), December 2026}
+\date{\vspace{-0.3in}}
+
+\begin{document}
+\maketitle
+
+\input{0_Abstract}
+\input{1_Introduction}
+\input{3_Method}
+\input{3b_Implementation}
+\input{4_Experiment}
+\input{5_Ablation}
+\input{2_Related}
+\input{7_Experience}
+\input{6_Conclusion}
+
+\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

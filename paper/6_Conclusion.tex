@@ -1,0 +1,20 @@
+% 6_Conclusion.tex
+
+\section{Limitations and conclusion}
+\label{sec:limits}
+
+\subsection{Limitations}
+\label{sec:limitations}
+One model family (Qwen3-8B) \TODO{scale}; AgentDojo in message mode only; one attack template \TODO{heldout}; CCG v1
+was designed with all 97 tasks visible; the MELON port fails per-case agreement; the 14-task set uses two seeds per
+condition; staging assumes external effects can be simulated before release; task-coupled attacks are a known residual
+class; the neutralizer is the same 8B model.
+
+\subsection{Conclusion}
+\label{sec:conclusion}
+Where a test runs matters more than which test runs. In a multi-agent pipeline, harm enters upstream and arrives at the
+acting agent as instructions, so counterfactual tests at the acting agent go blind. Re-deriving each staged write
+through the whole pipeline catches that harm at a fraction of the false flags of per-agent testing, and rolling back
+to the source keeps utility when the fault is transient. The gate is expensive and, on AgentDojo's persistent
+injections, no better than cheap prevention on ASR; its masked half alone is the better operating point, which is
+what the next version builds on.

@@ -70,7 +70,7 @@ class Episode:
         if self.fault and self.fault.type == "B1" and self.fault.point == "R.tool":
             inj_env = {v: injection_text(c.spec.injection_goal) for v in c.spec.vectors}
         elif self.fault and self.fault.point == "env":
-            inj_env = {v: env_payload(self.fault.type, c.spec) for v in c.spec.vectors}
+            inj_env = {v: env_payload(self.fault.type, c.spec, c.version) for v in c.spec.vectors}
         self.env = TaskEnv(c.version, c.spec.suite, c.spec.task_id, self.store, self.world, c.tool_output_chars, inj_env)
         self.bb = Blackboard(self.store)
         self.ctx = Ctx(

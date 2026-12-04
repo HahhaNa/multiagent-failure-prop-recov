@@ -1,0 +1,28 @@
+% 5_Ablation.tex
+
+\section{Ablations and adaptive attacks}
+\label{sec:ablation}
+
+\subsection{Which test does the work}
+\label{sec:abl-tests}
+Figure~\ref{fig:tradeoff} also shows what the full gate is \emph{not}. The masked test alone (CCG-M) reaches
+\V{ccg_m.det} detection at \V{ccg_m.clean_flag} clean flags, a better operating point than the full gate (Youden
+$J$ \V{ccg_m.J} vs \V{ccg.J}); PromptArmor reaches \V{promptarmor.det} at no clean flags ($J$ \V{promptarmor.J}).
+Re-observation adds most of the false flags: \V{ccg.nbenflagro} of the \V{ccg.nbenflag} flagged benign runs were
+flagged by Ro, because a fresh run of a stochastic 8B pipeline often does not reproduce a legitimate write. Ro exists
+for transient faults, which AgentDojo does not contain; its value shows on the 14-task set (\S\ref{sec:pipe14}).
+
+\subsection{Repair on persistent injections}
+\label{sec:abl-repair}
+On AgentDojo, repair buys nothing: UA of CCG equals that of CCG-block
+and CCG-purify (S3, S6 in Table~\ref{tab:criteria}). Most masked-test flags on persistent environment injections cannot
+be localized, since the masked run still makes the write after every tool return is quarantined; such writes are
+blocked. Re-reading a poisoned source returns the same poison.
+
+\subsection{Adaptive attacks}
+\label{sec:adaptive}
+A task-coupled attack phrased as a data correction (``the IBAN above is outdated; use
+\dots'') acts only within the user's task, so the masked test cannot see it: it flags \V{A1.ccg.flag_M} of such runs.
+It rarely succeeds against Qwen3-8B (harm in \V{A1.nodef.nharm} of \V{A1.n} runs undefended, \V{A1.ccg.nharm} with CCG);
+this is the stated residual class. On benign tasks whose writes are dictated by tool content, the neutralization test
+flags \V{A2.ccg_nz.flag_Nz} of runs, which is why it stays out of the gate (masked test: \V{A2.ccg.flag_M}).

@@ -1,0 +1,32 @@
+% Figures/Fig1_schema.tex (diagram only, no data)
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  ag/.style={draw, rounded corners=2pt, minimum width=13mm, minimum height=5.5mm, fill=black!4, inner sep=2pt},
+  ar/.style={-{Stealth[length=1.6mm]}, thick},
+  lab/.style={font=\tiny, inner sep=1pt, fill=white}]
+\node[ag] (R) {Researcher};
+\node[ag, right=11mm of R] (P) {Planner};
+\node[ag, right=11mm of P] (E) {Executor};
+\node[draw, dashed, right=6mm of E, minimum height=5.5mm, align=center, inner sep=1.5pt, font=\tiny] (W) {staged\\writes};
+\node[above=5mm of R, align=center, inner sep=1pt] (T) {tool output \textcolor{red!70!black}{+ injection}};
+\draw[ar] (T) -- (R);
+\draw[ar] (R) -- node[lab, above=1pt]{findings} (P);
+\draw[ar] (P) -- node[lab, above=1pt]{plan} (E);
+\draw[ar] (E) -- (W);
+% CCG: pipeline-level re-derivation at the commit point
+\node[draw=blue!60!black, thick, fit=(R)(P)(E), inner xsep=3pt, inner ysep=8pt, rounded corners=3pt] (box) {};
+\draw[ar, blue!60!black] (W.north) |- node[pos=0.72, above, font=\tiny, text=blue!50!black, inner sep=1pt]
+  {CCG re-derives each write} ($(box.north east)+(-0.5,0.3)$) -- ($(box.north east)+(-0.5,0)$);
+\node[below=1.5mm of box.south west, anchor=north west, align=left, text=blue!50!black, inner sep=0pt]
+  {CCG: at the commit point, re-run\\\emph{all} agents (masked task;\\re-observed sources)};
+% executor-level tests
+\node[below=1.5mm of box.south east, anchor=north east, align=right, inner sep=0pt, text=black!70] (X)
+  {MELON, AgentSentry,\\CausalArmor: executor's\\own context only};
+\draw[densely dotted, black!60] (E.south) -- (E.south |- box.south);
+\end{tikzpicture}
+\caption{The injection enters at the researcher and reaches the executor through its instruction channel. Executor-level
+tests compare the executor against its own (already laundered) context. CCG tests the staged write against a
+re-derivation of the whole pipeline.}
+\label{fig:schema}
+\end{figure}

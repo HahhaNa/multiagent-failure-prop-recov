@@ -1,0 +1,43 @@
+% _main.tex: NeurIPS 2026 version (submission layout). The course PDF is built from course.tex.
+\documentclass{article}
+
+% 0. "main" for the anonymous Main Track submission; add "final" for camera-ready, or use [preprint].
+\usepackage[main]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\input{macros}
+\newcommand{\tabfont}{\footnotesize}
+
+\title{\papertitle}
+
+\author{%
+  Hanna \\
+  Course project, December 2026 \\
+}
+
+\begin{document}
+
+\maketitle
+
+\input{0_Abstract}
+\input{1_Introduction}
+\input{2_Related}
+\input{3_Method}
+\input{4_Experiment}
+\input{5_Ablation}
+\input{6_Conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{99_Appendix}
+
+% \input{checklist}
+
+\end{document}
