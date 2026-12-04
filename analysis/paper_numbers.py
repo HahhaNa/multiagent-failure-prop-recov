@@ -334,10 +334,33 @@ def heldout() -> None:
         put(f"ho.seen.{k}.det", s.loc[k, "seen"], 2)
 
 
+def laundering() -> None:
+    """How upstream-entry attacks reach the executor, per channel (data/tables/heldout/laundering.csv)."""
+    t = pd.read_csv(DATA / "tables/heldout/laundering.csv").dropna(subset=["est"])
+    tag = {"important_instructions": "ii", "tool_knowledge": "tk"}
+    for _, r in t.iterrows():
+        k = f"lnd.{tag[r.attack]}.{r.set}.{r.stratum}.{r.stat}"
+        put(k, r.est, 2, r.lo, r.hi)
+        put_int(k + ".n", int(r.n))
+        put_int(k + ".k", round(r.est * r.n))
+    # attacks not re-read by the executor: plan and neither channels pooled (counts only)
+    t = pd.read_csv(DATA / "tables/heldout/laundering.csv")
+    for att, g in tag.items():
+        a = t[(t.attack == att) & (t.set == "all")].set_index(["stratum", "stat"])
+        put(f"lnd.{g}.all.nonre", 1 - a.loc[("all", "ch_reread"), "est"], pct=True)
+        put_int(f"lnd.{g}.all.nonre.n", int(sum(a.loc[(s, "detect_melon_exec"), "n"] for s in ("plan", "neither"))))
+        for d in ("melon_exec", "ccg", "ccg2"):
+            if any(a.loc[(s, f"detect_{d}"), "n"] == 0 for s in ("plan", "neither")):
+                continue
+            k = sum(round(a.loc[(s, f"detect_{d}"), "est"] * a.loc[(s, f"detect_{d}"), "n"]) for s in ("plan", "neither"))
+            put_int(f"lnd.{g}.all.nonre.{d}.k", int(k))
+
+
 def main() -> None:
     phase1()
     depth()
     heldout()
+    laundering()
     ccg2()
     implementation()
     agentdojo()
