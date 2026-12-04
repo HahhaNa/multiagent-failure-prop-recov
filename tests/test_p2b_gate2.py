@@ -39,9 +39,9 @@ def test_clean_commits_after_n_m_samples(specs, cached, tmp_path):
     F = _F(specs, cached, tmp_path / "F", "CLEAN_Rout")
     s = _gate(F, specs[KEY], cached)
     assert not s["flagged"] and s["utility"] and s["version"] == 2
-    assert s["n_samples"] == {"M": 4, "Ro": 0, "Nz": 0}
+    assert s["n_samples"] == {"M": 6, "Ro": 0, "Nz": 0}
     d = next(iter(s["rounds"][0]["decisions"].values()))
-    assert d["M"]["seq"] == [False] * 4 and len(d["M"]["sample_new_tokens"]) == 4
+    assert d["M"]["seq"] == [False] * 6 and len(d["M"]["sample_new_tokens"]) == 6
     assert s["rounds"][0]["signals"] == {"rediff": [], "timeout": None, "ungrounded": {}}
 
 
