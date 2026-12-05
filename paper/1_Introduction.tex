@@ -8,7 +8,7 @@
 LLM agents increasingly run as pipelines of specialised agents: one reads tools and summarises, one plans, one acts.
 A wrong intermediate result, an accidental error or an indirect prompt injection in a tool output, enters upstream,
 is \emph{laundered} through another agent's findings or plan into the next agent's instructions, and the last agent
-turns it into an irreversible effect (a payment, an email). Our earlier measurements on this pipeline show why defense
+turns it into an irreversible effect (a payment, an email). Our earlier paired fault/clean measurements on this pipeline, the propagation view HARP~\citep{harp} argues for, show why defense
 must act \emph{before} the effect: a used adversarial payload reaches the outcome in most branches, a median of
 \V{ph1.stepsmin}--\V{ph1.stepsmax} steps after injection at the plan or executor, and every recovery method,
 even with an oracle detector, left adversarial residual harm unchanged.
