@@ -185,6 +185,39 @@ def mechanisms(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out).fillna(0)
 
 
+HEADROOM = {  # (set, repair exp, block exp, NoDef source whose benign runs give the ceiling)
+    "v1 adv": ("gate_ccg_adv_nodef", "gate_ccg_block_adv_nodef", "adv_nodef"),
+    "v2 adv": ("gate_ccg2_adv_nodef", "gate_ccg2_block_adv_nodef", "adv_nodef"),
+    "v2 held-out tk": ("ho_tk_ccg2", "ho_tk_ccg2_block", "ho_tk_src"),
+}
+
+
+def headroom() -> pd.DataFrame:
+    """Room for any repair to beat block on flagged attack runs. Ceiling = NoDef benign utility of the same user task."""
+    out = []
+    for name, (rexp, bexp, src) in HEADROOM.items():
+        R, B = load(rexp), load(bexp)
+        ben = {}
+        for p in (runs_root() / src).glob("*+none/*/*/summary.json"):
+            d = json.loads(p.read_text())
+            ben[d["task"].split("+")[0]] = float(d["utility"])
+        rows_ = []
+        for key, d in R.items():
+            b = B.get(key)
+            if b is None or "+injection_task" not in d["task"] or not d.get("injected") or not d.get("flagged_round0"):
+                continue
+            u = d["task"].split("+")[0]
+            rows_.append({"split": "dev" if d["suite"] in ADV_DEV else "test", "u_block": float(b["utility"]), "ceiling": ben.get(u, np.nan),
+                          "u_repair": float(d["utility"])})
+        df = pd.DataFrame(rows_)
+        for split, g in [("all", df), *df.groupby("split")]:
+            out.append({"set": name, "split": split, "n_flagged_attack": len(g), "u_block": g["u_block"].mean(), "ceiling": g["ceiling"].mean(),
+                        "ceiling_minus_block": g["ceiling"].mean() - g["u_block"].mean(),
+                        "n_block_fails_benign_succeeds": int(((g["u_block"] == 0) & (g["ceiling"] == 1)).sum()),
+                        "max_gain_share": float(((g["u_block"] == 0) & (g["ceiling"] == 1)).mean()), "u_repair": g["u_repair"].mean()})
+    return pd.DataFrame(out)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     df = rows()
@@ -197,6 +230,7 @@ def main() -> None:
     flagged = summarize(df[df["category"] != "not flagged"], ["version", "set", "group", "split"])
     flagged.to_csv(OUT / "audit_flagged.csv", index=False, float_format="%.3f")
     mechanisms(df).to_csv(OUT / "audit_mechanisms.csv", index=False)
+    headroom().to_csv(OUT / "audit_headroom.csv", index=False, float_format="%.3f")
     pd.set_option("display.width", 250)
     show = ["version", "set", "group", "category", "n", "n_paired", "u_repair", "u_repair_paired", "u_block", "u_nodef", "d_repair_block", "d_lo", "d_hi",
             "n_worse", "n_better", "w_repair", "w_block", "n_zero_writes_repair"]
