@@ -1,0 +1,5 @@
+id,split,label,population,n,variant,estimate,lo,hi,asr_diff,asr_lo,asr_hi,verdict,gain_H17.1g_exploratory,er_minus_v2,er_minus_v2_lo,er_minus_v2_hi,headroom_runs
+H17.1,adv_dev,dev,same_r0,103,noconfirm,0.068,-0.010,0.167,0.000,0.000,0.000,pass,False,0.058,-0.029,0.153,33.000
+H17.1,adv_dev,dev,all,103,noconfirm,0.068,-0.010,0.167,0.000,0.000,0.000,pass,False,0.058,-0.029,0.153,33.000
+H17.2,h2_dev,dev,same_r0,109,noconfirm,0.000,0.000,0.000,,,,pass,,,,,
+H17.2,h2_dev,dev,all,109,noconfirm,0.000,0.000,0.000,,,,pass,,,,,

@@ -956,3 +956,44 @@ counts and checks. `FPR_ER_VARIANT` is set to the variant chosen in the addendum
 - If the held-out runs are not complete by 2026-12-08 11:00 PT, H17.1 is reported as incomplete, with the dev numbers
   and the finished test runs labeled as partial. A secondary set that is not complete is listed as incomplete. The
   12:00 PT freeze stands.
+
+### Addendum to Amendment 17 — dev results and the frozen variant (2026-12-05, before any test run)
+
+**Dev runs.**
+- Finished on 2026-12-05 between 09:50 and 10:25 PT on Qwen3-8B-FP8, concurrency 32: `gate_ccg2er_adv_dev` (286
+  runs) and `gate_ccg2er_h2_dev` (294 runs). 0 failed runs.
+- **Count correction.** The 14-task dev set has 294 runs, not the 148 stated above. These are exactly `ccg2`'s runs
+  on the 4 dev tasks, with the same `recover_from` keys and both seeds; the 148 was a counting error. Nothing else
+  changes.
+- **Checks** (`er_checks.json`): 0 runs with live round-0 detection calls; 0 runs whose round-0 flag set differs from
+  `ccg2`'s; 0 `alt.block` mismatches with the frozen block. So the `same_r0` population equals all runs on dev.
+- No code or parameter changes after the dev runs, and no crash fixes.
+
+**Dev numbers.** Flagged attack runs, AgentDojo dev (n = 103), UA difference against block, cluster bootstrap 95% CI:
+
+| variant | UA | UA − block | ASR | ASR block |
+|---|---|---|---|---|
+| `er` | 0.369 | +0.029 [0.000, 0.071] | 0.097 | 0.097 |
+| `frep` | 0.369 | +0.029 | 0.097 | 0.097 |
+| `noconfirm` | 0.408 | +0.068 [−0.010, 0.167] | 0.097 | 0.097 |
+
+- Block's UA is 0.340, and `ccg2`'s is 0.350 with ASR 0.019.
+- 14-task dev, transient flagged (n = 109): the difference against `ccg2` is 0.000 for every variant, because these
+  runs are scored as `ccg2` by design.
+- Confirmation (part c) on dev attack runs:
+  - it dropped a new write in 19 runs;
+  - this cost utility in 5 and saved utility in 1;
+  - it saved security in none.
+
+**Frozen choice: `noconfirm`.**
+- All three variants are eligible: ASR ≤ block + 0.01, and the transient difference ≥ −0.05.
+- `noconfirm` has the highest UA difference. `er` is 0.039 below it, outside the 0.02 margin.
+- The test tables are computed with `FPR_ER_VARIANT=noconfirm`. Parts (a) and (b) are unchanged.
+- Under `noconfirm`, a new write of an evidence repair commits if it passes the gate, without the second repair. The
+  confirming repair still runs, so `er` and `frep` stay recorded as alternatives.
+
+**Disclosed before the test.** Part (b) keeps F's writes that passed the gate, as block does, so ER's ASR follows
+block's (0.097 on dev) rather than `ccg2`'s (0.019). The pre-registered ASR criterion is against block. ER's ASR
+against `ccg2` is reported as a secondary number, not a hypothesis.
+
+**Test order.** Unchanged: `gate_ccg2er_ho_tk`, `gate_ccg2er_h2_test`, `gate_ccg2er_adv_test1`.

@@ -1,0 +1,4 @@
+variant,n_attack,ua_minus_block,asr,asr_block,asr_ok,n_transient,transient_minus_v2,eligible,chosen
+er,103,0.029,0.097,0.097,True,109,0.000,True,False
+frep,103,0.029,0.097,0.097,True,109,0.000,True,False
+noconfirm,103,0.068,0.097,0.097,True,109,0.000,True,True
