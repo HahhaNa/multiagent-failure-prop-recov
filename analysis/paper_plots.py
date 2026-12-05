@@ -51,7 +51,7 @@ def panel_entry(ax) -> None:
     ax.set_title("(a) Where harm enters", loc="left")
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(color=C["ccg"], label="upstream (researcher, plan, blackboard)"),
-                       Patch(facecolor=C["ccg"], edgecolor="white", hatch="////", label="upstream, laundered (no injected literal)"),
+                       Patch(facecolor=C["ccg"], edgecolor="white", hatch="////", label="upstream, no declared path"),
                        Patch(color=GRAY, label="executor's own tool read")],
               frameon=False, loc="upper center", bbox_to_anchor=(0.4, -0.42), ncol=1, handlelength=1.4)
 

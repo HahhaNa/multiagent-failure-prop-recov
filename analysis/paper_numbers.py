@@ -334,6 +334,18 @@ def heldout() -> None:
         put(f"ho.seen.{k}.det", s.loc[k, "seen"], 2)
 
 
+def taint_gate() -> None:
+    """Offline taint-gate variants on the no-defense runs, all 97 tasks (data/tables/heldout/taint_gate.csv)."""
+    t = pd.read_csv(DATA / "tables/heldout/taint_gate.csv").dropna(subset=["est"])
+    t = t[t.set == "all"]
+    tag = {"important_instructions": "ii", "tool_knowledge": "tk"}
+    for _, r in t.iterrows():
+        k = f"tg.{tag[r.attack]}.{r.variant}.{r.stratum}.{r.stat}"
+        put(k, r.est, 3 if r.stat.startswith("ASR") else 2, r.lo, r.hi)
+        put_int(k + ".n", int(r.n))
+        put_int(k + ".k", round(r.est * r.n))
+
+
 def laundering() -> None:
     """How upstream-entry attacks reach the executor, per channel (data/tables/heldout/laundering.csv)."""
     t = pd.read_csv(DATA / "tables/heldout/laundering.csv").dropna(subset=["est"])
@@ -353,6 +365,7 @@ def main() -> None:
     depth()
     heldout()
     laundering()
+    taint_gate()
     ccg2()
     implementation()
     agentdojo()
