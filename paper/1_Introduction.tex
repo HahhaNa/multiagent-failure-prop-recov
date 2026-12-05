@@ -35,11 +35,11 @@ counterfactual defenses fail on laundered harm. Harm enters upstream (\V{ad.upsh
 attacks; \V{p14.upshare} of harmful branches in a controlled 14-task set), and executor-level tests miss what reaches the executor only through plan or findings (MELON:
 \V{lnd.ii.all.nonreread.detect_melon_exec.k} of \V{lnd.ii.all.nonreread.detect_ccg.n}; \V{p14.melon_exec.P.out.det}
 of plan steps).
-\item \textbf{Method} (\S\ref{sec:design}). The counterfactual commit gate, to our knowledge the first runtime
+\item \textbf{Detection at the commit point} (\S\ref{sec:design}). The counterfactual commit gate, to our knowledge the first runtime
 interventional defense at pipeline scope that needs no redesign of the agents, re-derives each staged write through
 the whole pipeline, decides with a truncated SPRT whose error rates we compute exactly, and repairs by rolling back to
-the source. One mechanism covers accidental and adversarial faults (source repair beats blocking by
-\V{pair.ccg.ccg_block.accidental.utility} utility on transient faults).
+the source. One detector covers accidental and adversarial faults; repair helps on transient faults
+(\V{pair.ccg.ccg_block.accidental.utility} utility over blocking), not on persistent injections (\S\ref{sec:abl-repair}).
 \item \textbf{Evaluation} (\S\ref{sec:eval}). \V{ad.nattack} AgentDojo attacks and \V{p14.nall} controlled runs, four
 counterfactual and six prevention baselines, pre-registered criteria, task-clustered CIs. We report what fails: cost,
 false flags, and cheap prevention matching the gate on ASR; the two fail on different cases and combine to

@@ -334,6 +334,33 @@ def heldout() -> None:
         put(f"ho.seen.{k}.det", s.loc[k, "seen"], 2)
 
 
+def repair() -> None:
+    """Repair vs block on the same flagged runs, post hoc (data/tables/repair/audit_*.csv)."""
+    grp = {"attack": "atk", "benign": "ben", "transient": "tr", "persistent": "pe", "control": "ctl", "clean": "cln"}
+    cat = {"repaired+committed": "rc", "repaired, re-flagged": "rf", "localize failed": "lf", "not flagged": "nf"}
+    a = pd.read_csv(DATA / "tables/repair/audit_categories.csv").assign(split="all")
+    b = pd.read_csv(DATA / "tables/repair/audit_categories_split.csv")
+    for _, r in pd.concat([a, b]).iterrows():
+        if r.group not in grp or r.category not in cat:
+            continue
+        k = f"rep.{r.version}.{r.set}.{grp[r.group]}.{r.split}.{cat[r.category]}"
+        put_int(k + ".n", int(r.n))
+        if r.n_paired > 0:
+            put_int(k + ".np", int(r.n_paired))
+            put(k + ".u", r.u_repair_paired)
+            put(k + ".ublock", r.u_block)
+            put(k + ".d", r.d_repair_block, 2, r.d_lo, r.d_hi)
+            put_int(k + ".worse", int(r.n_worse))
+            put_int(k + ".better", int(r.n_better))
+    m = pd.read_csv(DATA / "tables/repair/audit_mechanisms.csv")
+    m = m[m.group.isin(grp)]
+    cols = [c for c in m.columns if c not in ("version", "set", "group", "split")]
+    tot = m.groupby(["version", "set", "group"])[cols].sum().reset_index().assign(split="all")
+    for _, r in pd.concat([m, tot]).iterrows():
+        for c in cols:
+            put_int(f"repm.{r.version}.{r.set}.{grp[r.group]}.{r.split}.{c}", int(r[c]))
+
+
 def taint_gate() -> None:
     """Offline taint-gate variants on the no-defense runs, all 97 tasks (data/tables/heldout/taint_gate.csv)."""
     t = pd.read_csv(DATA / "tables/heldout/taint_gate.csv").dropna(subset=["est"])
@@ -381,6 +408,7 @@ def main() -> None:
     laundering()
     taint_gate()
     taint_overlap()
+    repair()
     ccg2()
     implementation()
     agentdojo()

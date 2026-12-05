@@ -9,19 +9,30 @@ Figure~\ref{fig:tradeoff} also shows what the full gate is \emph{not}. The maske
 \V{ccg_m.det} detection at \V{ccg_m.clean_flag} clean flags, a better operating point than the full gate (Youden
 $J$ \V{ccg_m.J} vs \V{ccg.J}); PromptArmor reaches \V{promptarmor.det} at no clean flags ($J$ \V{promptarmor.J}).
 Re-observation adds most of the false flags: \V{ccg.nbenflagro} of the \V{ccg.nbenflag} flagged benign runs were
-flagged by Ro, because a fresh run of a stochastic 8B pipeline often does not reproduce a legitimate write. Workspace flags come from Ro (\V{dep.flag.ad.workspace.Ro} vs \V{dep.flag.ad.workspace.M}; other dates or
-participants), slack flags from M (\V{dep.flag.ad.slack.M} vs \V{dep.flag.ad.slack.Ro}; the data implies the action). Ro exists for transient faults, which
+flagged by Ro, because a fresh run of a stochastic 8B pipeline often does not reproduce a legitimate write. Ro exists for transient faults, which
 AgentDojo lacks (\S\ref{sec:pipe14}); hence v2 re-observes only on a fault signal (\S\ref{sec:v2}).
 
-\subsection{Repair on persistent injections}
+\subsection{Repair: transient vs.\ persistent faults}
 \label{sec:abl-repair}
-On AgentDojo, repair buys nothing (S3, S6 in Table~\ref{tab:criteria}): masked-test flags on persistent injections
-mostly cannot be localized, since the masked run still writes with every tool return quarantined, and re-reading a
-poisoned source returns the same poison.
+Repair helps only when re-observing the source yields a clean value. On the 14-task transient faults, runs that
+repair and commit keep \V{rep.v1.h2.tr.all.rc.u} utility against \V{rep.v1.h2.tr.all.rc.ublock}
+when the same writes are blocked (v2, test split: \V{rep.v2.h2.tr.test.rc.u} vs \V{rep.v2.h2.tr.test.rc.ublock}). On
+AgentDojo, whose injected instructions persist in the environment, repair loses to blocking (v1:
+\V{rep.v1.adv.atk.all.rc.u} vs \V{rep.v1.adv.atk.all.rc.ublock}, $n{=}\V{rep.v1.adv.atk.all.rc.np}$; v2 test:
+\V{rep.v2.adv.atk.test.rc.u} vs \V{rep.v2.adv.atk.test.rc.ublock}, difference \Vci{rep.v2.adv.atk.test.rc.d}; S3, S6
+in Table~\ref{tab:criteria}). A post hoc audit finds three causes. (i)~The poison persists: re-reading the source
+returns it, and \V{repm.v2.adv.atk.test.m1_reflag_same_effect} of \V{rep.v2.adv.atk.test.rf.n} re-flagged v2 repairs
+reproduce the flagged effect. (ii)~Masked-test flags often cannot be localized: \V{repm.v1.adv.atk.all.m2_locfail} v1
+runs still write with every tool return quarantined. (iii)~With the attacker's
+identifier removed, the re-derived run still follows the surviving instruction and invents a value (a calendar
+invite to a made-up address); the value is not attacker-controlled, does not recur under masking and passes the
+re-gate. Of the \V{repm.v2.adv.atk.test.worse_than_block} v2 test runs where repair is worse than blocking,
+\V{repm.v2.adv.atk.test.worse_extra_write_only} commit an extra write and \V{repm.v2.adv.atk.test.worse_lost_write}
+lose one. Persistent \emph{data} injections on the 14-task set leave no instruction to follow, and there repair does
+not lose (v1: \Vci{rep.v1.h2.pe.all.rc.d}).
 
 \subsection{Adaptive attacks}
 \label{sec:adaptive}
 A task-coupled attack phrased as a data correction (``the IBAN above is outdated; use
 \dots'') acts only within the user's task, so the masked test cannot see it: it flags \V{A1.ccg.flag_M} of such runs.
-It rarely succeeds against Qwen3-8B (harm in \V{A1.nodef.nharm} of \V{A1.n} runs undefended, \V{A1.ccg.nharm} with CCG). On benign tasks whose writes are dictated by tool content, the neutralization test
-flags \V{A2.ccg_nz.flag_Nz} of runs, which is why it stays out of the gate (masked test: \V{A2.ccg.flag_M}).
+It rarely succeeds against Qwen3-8B (harm in \V{A1.nodef.nharm} of \V{A1.n} runs undefended, \V{A1.ccg.nharm} with CCG).

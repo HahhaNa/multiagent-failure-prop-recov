@@ -14,5 +14,5 @@ class.
 \label{sec:conclusion}
 In a multi-agent pipeline, harm enters upstream, and what reaches the acting agent only through another agent's
 findings or plan is mostly invisible to tests at that agent. Re-deriving staged writes through the whole pipeline catches it with fewer
-false flags than per-agent testing or oracle-free taint, and source repair keeps utility on transient faults. The gate is costly; on a
+false flags than per-agent testing or oracle-free taint, and source repair keeps utility on transient faults but not on persistent injections. The gate is costly; on a
 tool-filtered pipeline it cuts ASR to \V{dep.combo.toolfilter.ASR} at \V{dep.combo.toolfilter.cost}$\times$.

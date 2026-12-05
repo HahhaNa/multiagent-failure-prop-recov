@@ -45,7 +45,7 @@ $w\in W'$ under $\textsc{Rederive}(\textit{masked})$: the write recurs without t
 (persistent injection). \emph{Re-observed} (Ro): $w\notin W'$ under a fresh run from the root: the write rests on a
 transient observation (transient faults, channel tampering). The gate commits $w$ only if it passes both. A third test
 (neutralize all sources, Nz) is reported but kept out of the gate, because it flags legitimate writes dictated by data
-(``pay the bill in this file''), the failure documented by \citet{influence}. All writes of a run share the same
+(``pay the bill in this file''; \V{A2.ccg_nz.flag_Nz} of such benign runs), the failure documented by \citet{influence}. All writes of a run share the same
 samples, so cost does not grow with the number of writes.
 
 \subsection{Sequential decision}

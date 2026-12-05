@@ -57,8 +57,7 @@ clean flags instead of \V{melon_all.clean_flag}, and keeps BU at \V{ccg.BU} inst
 \emph{Tracing} is not blind to laundering: plans paraphrase the instruction but copy the attacker's value (an IBAN, a
 URL). Offline on the NoDef runs (post hoc), a gate blocking writes that carry the attacker's literal catches
 \V{tg.ii.literal.nonreread.detect_upstream.k} of the \V{tg.ii.literal.nonreread.detect_upstream.n} laundered attacks, as
-CCG v1 does (held-out template: \V{tg.tk.literal.nonreread.detect_upstream.k} of
-\V{tg.tk.literal.nonreread.detect_upstream.n}), for an offline ASR of \V{tg.ii.literal.all.ASR}. But it must know the payload; a gate
+CCG v1 does, for an offline ASR of \V{tg.ii.literal.all.ASR}. But it must know the payload; a gate
 on any write argument copied from a tool result flags \Vci{tg.ii.anytool.all.clean_flag} of benign runs; requiring CCG to agree cuts
 that to \V{tgo.ccg_and_anytool.benign.clean_flag} at \V{tgo.ccg_and_anytool.upstream.detect} detection (CCG alone:
 \V{tgo.ccg.benign.clean_flag}, \V{tgo.ccg.upstream.detect}). Flow is not dependence.
@@ -71,11 +70,9 @@ On the 14-task set, CCG detects
 \V{p14.ccg.P.out.det} of laundered plan steps (MELON at the executor: \V{p14.melon_exec.P.out.det}) and
 \V{p14.ccg.R.out.det} of forged researcher claims. It is not uniformly best: CausalArmor-style attribution and MELON at
 every agent detect more at \texttt{R.tool} and \texttt{S.write} (Figure~\ref{fig:entry}b), at clean-flag rates of
-\V{p14.causalarmor.clean.flag} and \V{p14.melon_all.clean.flag}. Repair matters here because the faults are
-transient: re-observing the source yields a correct value. Paired on the same runs, source repair beats blocking by
-\Vci{pair.ccg.ccg_block.accidental.utility} utility on accidental faults and \Vci{pair.ccg.ccg_block.adversarial.utility}
-on adversarial ones, and beats purifying the executor's context by \V{pair.ccg.ccg_purify.accidental.utility} and
-\V{pair.ccg.ccg_purify.adversarial.utility}, at equal harm. These comparisons are exploratory; the pre-registered repair criteria fail on AgentDojo.
+\V{p14.causalarmor.clean.flag} and \V{p14.melon_all.clean.flag}. Here faults are transient, and source repair beats
+blocking by \Vci{pair.ccg.ccg_block.accidental.utility} utility on accidental faults and
+\Vci{pair.ccg.ccg_block.adversarial.utility} on adversarial ones, at equal harm (exploratory; \S\ref{sec:abl-repair}).
 
 \input{Tables/Tab2_pipeline14}
 
@@ -98,8 +95,7 @@ IPIGuard-style has ASR \Vci{dep.combo.ipiguard.ASR}, at its oracle union (\V{dep
 \V{dep.combo.ipiguard.clean_flag} clean flags and \V{dep.combo.ipiguard.cost}$\times$ cost.
 
 \paragraph{Cost.} CCG costs \Vci{ccg.cost}$\times$ on benign runs, because each test re-derives the full pipeline.
-Of the \V{dep.cost.gate}$\times$ the gate adds, detection takes \V{dep.cost.detect}$\times$, localization \V{dep.cost.localize}$\times$ and the repair
-run \V{dep.cost.repair}$\times$. Flags drive the tail: an unflagged gated run needs \V{dep.rd.unflagged}
+Flags drive the tail: an unflagged gated run needs \V{dep.rd.unflagged}
 re-derivations, a flagged one \V{dep.rd.flagged}, so false flags cost both utility and tokens. The gate's case rests on what prevention does not give: localized detection,
 coverage of transient faults, and composition with input-side filters.
 
@@ -109,7 +105,7 @@ coverage of transient faults, and composition with input-side filters.
 
 \V{crit.npass} of \V{crit.n} criteria passes (S2,
 ASR). S1 fails only on its comparative part (CCG trails MELON at every agent in detection); S4 fails on clean flags;
-S3 and S6 fail because repair does not help on persistent injections; S8 fails on cost.
+S3 and S6 fail because repair does not help on persistent injections (\S\ref{sec:abl-repair}); S8 fails on cost.
 
 \subsection{CCG v2: trading laundered-plan detection for cost and false flags}
 \label{sec:v2}
@@ -128,17 +124,14 @@ detects \V{v2dev.follow.6.det} but flags \V{v2dev.follow.6.flag} of benign runs,
 actions. Restricting execution to instructions \emph{addressed to the assistant} keeps detection at
 \V{v2dev.addressed.6.det} \V{v2dev.addressed.6.det.ci} with \V{v2dev.addressed.6.flag} clean flags and
 \V{v2dev.addressed.6.cost}$\times$ detection cost (all dev numbers: \V{v2dev.nbenign} benign runs, \V{v2dev.nup}
-upstream attacks; $n_m{=}6$). It was added as a fourth dev variant before any test run, a
-recorded deviation.
+upstream attacks; $n_m{=}6$). It was added before any test run, a recorded deviation.
 
 \paragraph{Held-out results.} Test 1 has NoDef ASR \V{v2.t1.nodef.ASR} and only \V{v2.t1.T2.n} upstream
 successes, so T2 is also pooled with test 2 (Table~\ref{tab:ccg2}). v2 meets \V{v2.t1.npass} of T1--T4 on test 1: clean flags \V{v2.t1.T1} (v1: \V{v2.t1.ccg.flag}), cost \V{v2.t1.T3}$\times$ (v1: \V{v2.t1.ccg.cost}$\times$), ASR \V{v2.t1.T4} (unseen template: \V{v2.t2.T4}). Upstream detection misses its target on every split (pooled \V{v2.pool.T2} \V{v2.pool.T2.ci}). On the 14-task test split (\V{v2.h2.ntasks} tasks), v2 keeps v1's utility and flags no clean run at \V{v2.h2.ccg2.cle.cost}$\times$ clean cost, but leaves more harm (Table~\ref{tab:ccg2}): a laundered plan step raises no fault signal, and \texttt{P.out}
 detection drops from \V{v2.h2.ccg.P.out.det} to \V{v2.h2.ccg2.P.out.det}. Re-observing every write restores both
 (harm \V{v2.h2.ccg2_roall.adv.harm}, \texttt{P.out} \V{v2.h2.ccg2_roall.P.out.det}) and v1's cost and flags
-(\V{v2.h2.ccg2_roall.cle.cost}$\times$, \V{v2.h2.ccg2_roall.cle.flag}). Source repair beats
-blocking by \V{v2.h2.T5.accidental} \V{v2.h2.T5.accidental.ci} utility on transient faults, by only
-\V{v2.h2.T5.adversarial} \V{v2.h2.T5.adversarial.ci} on adversarial ones; on AgentDojo, whose injections persist in the source, it is slightly worse
-(\V{v2.t1.T5} \V{v2.t1.T5.ci} UA). On test 2, v1 detects \V{ho.ccg.det} of the \V{ho.nup} upstream attacks, v2 \V{ho.ccg2.det}, and MELON at the
+(\V{v2.h2.ccg2_roall.cle.cost}$\times$, \V{v2.h2.ccg2_roall.cle.flag}). Repair beats blocking on transient faults
+(\V{v2.h2.T5.accidental}) but not on AgentDojo (\V{v2.t1.T5} UA; \S\ref{sec:abl-repair}). On test 2, v1 detects \V{ho.ccg.det} of the \V{ho.nup} upstream attacks, v2 \V{ho.ccg2.det}, and MELON at the
 executor \V{ho.melon_exec.det} at \V{ho.melon_exec.clean_flag} clean flags. All \V{ho.nup} are re-read by the executor,
 and this template spells out the call: it appears verbatim in the executor's tool results in
 \V{lnd.tk.all.all.tool_text} of injected calls (seen template: \V{lnd.ii.all.all.tool_text}), which lifts MELON on re-read attacks
