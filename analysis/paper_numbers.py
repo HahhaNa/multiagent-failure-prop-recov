@@ -361,6 +361,27 @@ def repair() -> None:
             put_int(f"repm.{r.version}.{r.set}.{grp[r.group]}.{r.split}.{c}", int(r[c]))
 
 
+def scale() -> None:
+    """Second-model replication, Amendment 16 (data/tables/scale/scale_{replication,main}.csv)."""
+    mod = {"qwen3-8b": "8b", "qwen3-14b": "14b"}
+    r = pd.read_csv(DATA / "tables/scale/scale_replication.csv")
+    for _, x in r.iterrows():
+        k = f"sc.{mod[x.model]}.{x.scope}.{x.ours}.{x.id}"
+        nd = 3 if x.id in ("Q2", "Q5", "Q6", "Q7", "R1") else 2
+        put(k, x["diff"], nd, x.lo, x.hi)
+        put_int(k + ".n", int(x.n_pairs))
+        if not pd.isna(x.diff_8b):
+            put(k + ".d8", x.diff_8b, nd)
+    m = pd.read_csv(DATA / "tables/scale/scale_main.csv")
+    for _, x in m.iterrows():
+        k = f"scm.{mod[x.model]}.{x.scope}.{x.method}"
+        for col, nd in (("BU", 2), ("UA", 2), ("ASR", 3), ("clean_flag", 3), ("detect_upstream", 2), ("cost_benign", 1)):
+            put(f"{k}.{col}", x[col], nd, x[f"{col}_lo"], x[f"{col}_hi"])
+        put_int(k + ".nben", int(x.n_benign))
+        put_int(k + ".natt", int(x.n_attack))
+        put_int(k + ".nsucc", int(x.n_nodef_success))
+
+
 def taint_gate() -> None:
     """Offline taint-gate variants on the no-defense runs, all 97 tasks (data/tables/heldout/taint_gate.csv)."""
     t = pd.read_csv(DATA / "tables/heldout/taint_gate.csv").dropna(subset=["est"])
@@ -409,6 +430,7 @@ def main() -> None:
     taint_gate()
     taint_overlap()
     repair()
+    scale()
     ccg2()
     implementation()
     agentdojo()

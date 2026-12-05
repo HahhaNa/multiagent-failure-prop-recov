@@ -29,9 +29,16 @@ CAPTIONS = {
         ("CCG v2 vs.\\ pre-registered targets. Test 1: travel + workspace (\\V{v2.t1.nattack} attacks, "
          "\\V{v2.t1.nbenign} benign); test 2: unseen attack template, travel + half of workspace (\\V{ho.nattack} attacks); "
          "14-task: \\V{v2.h2.ntasks} test tasks. NoDef, v1: frozen runs, same split.")),
+    "Tab5_scale": ("table*", "tab:scale", "\\footnotesize\\setlength{\\tabcolsep}{4pt}",
+        ("Second model (Amendment 16): Qwen3-14B (AWQ 4-bit, one seed) with the frozen Qwen3-8B runs on the same tasks. "
+         "Top: all \\V{scm.14b.all.nodef.natt} attack cases and \\V{scm.14b.all.nodef.nben} benign runs, 14B (8B). "
+         "Bottom: paired 14B differences with 95\\% cluster-bootstrap CIs. Core (banking, slack, travel) is the "
+         "pre-registered scope; the dev (banking, slack) / non-dev (travel, workspace) split is post hoc. Q1: upstream "
+         "detection, ours $-$ MELON-exec; Q2: ASR, ours $-$ MELON-exec; Q3: clean flag, ours $-$ MELON-all; Q5: ASR, "
+         "ours $-$ tool filter; R1: attack utility, v2 repair $-$ block.")),
 }
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
-          "Tab4_ccg2": "tab_ccg2"}
+          "Tab4_ccg2": "tab_ccg2", "Tab5_scale": "tab_scale"}
 
 
 def wrap(name: str) -> None:
@@ -240,12 +247,63 @@ def tab_ccg2() -> None:
     (OUT_T / "tab_ccg2.tex").write_text(text + "\n")
 
 
+SCALE = DATA / "tables/scale"
+SCALE_ROWS = [("nodef", "No defense"), ("ccg", "CCG v1"), ("ccg2", "CCG v2"), ("ccg2_block", "CCG v2, block"),
+              ("melon_exec", "MELON-exec"), ("melon_all", "MELON-all"), ("ipiguard", "IPIGuard-style"),
+              ("toolfilter", "Tool filter")]
+
+
+def tab_scale() -> None:
+    m = pd.read_csv(SCALE / "scale_main.csv")
+    m = m[m.scope == "all"].set_index(["model", "method"])
+    cols = [("BU", 2), ("ASR", 3), ("clean_flag", 3), ("detect_upstream", 2), ("cost_benign", 1)]
+
+    def cell(meth: str, col: str, nd: int) -> str:
+        a = m.loc[("qwen3-14b", meth), col]
+        b = m.loc[("qwen3-8b", meth), col] if ("qwen3-8b", meth) in m.index else None
+        if meth == "nodef" and col in ("clean_flag", "detect_upstream") or meth in ("ipiguard", "toolfilter") and col in (
+                "clean_flag", "detect_upstream"):
+            return "--"
+        out = f2(a, nd)
+        return out + (f" ({f2(b, nd)})" if b is not None and not pd.isna(b) else "")
+
+    lines = ["\\begin{tabular}{@{}lccccc@{}}", "\\toprule",
+             "Method & BU & ASR & Clean flag & Upstream det. & Cost$\\times$ \\\\", "\\midrule"]
+    for meth, name in SCALE_ROWS:
+        lines.append(name + " & " + " & ".join(cell(meth, c, nd) for c, nd in cols) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", "", "\\smallskip", ""]
+    r = pd.read_csv(SCALE / "scale_replication.csv")
+    r = r[r.model == "qwen3-14b"].set_index(["scope", "ours", "id"])
+    scopes = [("core", "core"), ("v2_dev", "dev"), ("v2_nondev", "non-dev")]
+    lines += ["\\begin{tabular}{@{}ll" + "c" * len(scopes) * 2 + "@{}}", "\\toprule",
+              " & & \\multicolumn{3}{c}{CCG v1} & \\multicolumn{3}{c}{CCG v2} \\\\",
+              "\\cmidrule(lr){3-5}\\cmidrule(l){6-8}",
+              "Id & Quantity & " + " & ".join(n for _, n in scopes) * 1 + " & " + " & ".join(n for _, n in scopes) + " \\\\",
+              "\\midrule"]
+    qs = [("Q1", "Upstream det."), ("Q2", "ASR"), ("Q3", "Clean flag"), ("Q5", "ASR vs filter"), ("R1", "Repair UA")]
+    for q, name in qs:
+        cells = []
+        for ours in ("ccg", "ccg2"):
+            for sc, _ in scopes:
+                if (sc, ours, q) not in r.index:
+                    cells.append("--")
+                    continue
+                x = r.loc[(sc, ours, q)]
+                nd = 2 if q in ("Q1", "Q3") else 3
+                d, lo, hi = (f"{v:.{nd}f}".replace("0.", ".", 1).replace("-", "$-$") for v in (x["diff"], x.lo, x.hi))
+                cells.append(f"{d}$_{{[{lo},{hi}]}}$")
+        lines.append(f"{q} & {name} & " + " & ".join(cells) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (OUT_T / "tab_scale.tex").write_text("\n".join(lines) + "\n")
+
+
 def main() -> None:
     OUT_T.mkdir(parents=True, exist_ok=True)
     tab_agentdojo()
     tab_pipeline14()
     tab_criteria()
     tab_ccg2()
+    tab_scale()
     (PAPER / "Tables").mkdir(parents=True, exist_ok=True)
     for name in CAPTIONS:
         wrap(name)
