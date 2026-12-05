@@ -1,0 +1,7 @@
+split,group,n_flagged,evidence_repairs,a_value_redaction_runs,b_er_beats_v2scope,b_er_below_v2scope,c_fallback_runs,c_fallback_where_v2_below_block,c_confirm_dropped_writes_runs,c_confirm_saved_utility,c_confirm_saved_security,c_confirm_cost_utility,new_writes_committed_runs,er_better_than_block,er_worse_than_block,er_better_than_v2,er_worse_than_v2
+adv_dev,attack,103,99,17,6,0,72,3,19,1,0,5,27,8,1,9,3
+adv_dev,benign,5,4,0,0,0,2,0,1,0,0,0,2,0,0,0,0
+h2_dev,clean,40,29,0,0,0,20,0,2,0,0,0,9,4,0,0,0
+h2_dev,control,12,8,0,0,0,4,0,0,0,0,0,4,2,0,0,0
+h2_dev,persistent,21,21,7,2,0,17,0,8,0,0,4,4,6,0,2,0
+h2_dev,transient,109,59,0,0,0,41,0,4,0,0,0,18,29,0,0,0
