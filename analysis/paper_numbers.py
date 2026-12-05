@@ -4,6 +4,7 @@ Use in LaTeX as \\V{key}. Sources: data/tables/phase2b/*.csv, data/phase2b/*.csv
 """
 
 import ast
+import json
 import re
 import subprocess
 import sys
@@ -399,6 +400,13 @@ def evidence_repair() -> None:
             put(k + ".v2", r.er_minus_v2, 2, r.er_minus_v2_lo, r.er_minus_v2_hi)
             put(k + ".asrv2", r.asr_er_minus_v2, 3, r.asr_er_minus_v2_lo, r.asr_er_minus_v2_hi)
             put_int(k + ".headroom", int(r.headroom_runs))
+    assert not h["gain_H17.1g_exploratory"].fillna(False).astype(bool).any()
+    runs = pd.read_csv(DATA / "tables/repair/er_runs.csv")
+    for split, n in runs.groupby("split").size().items():
+        put_int(f"er.runs.{split}", int(n))
+    put_int("er.planned.h2_test", 404)  # 14-task test count stated in Amendment 17
+    chk = json.loads((DATA / "tables/repair/er_checks.json").read_text())
+    put_int("er.chk.r0diff", chk["round0_differs_from_v2"])
     p = pd.read_csv(DATA / "tables/repair/er_paths.csv")
     for (split, group), g in p.groupby(["split", "group"]):
         put_int(f"erp.{split}.{group}.n", int(g.n.sum()))

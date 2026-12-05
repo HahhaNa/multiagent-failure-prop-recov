@@ -4265,6 +4265,13 @@ er.H172.h2_test.ua,0.0,-0.012,0.012
 er.H172.h2_test.n,255.0,,
 er.H172.h2_dev.ua,0.0,0.0,0.0
 er.H172.h2_dev.n,109.0,,
+er.runs.adv_dev,286.0,,
+er.runs.adv_test1,760.0,,
+er.runs.h2_dev,294.0,,
+er.runs.h2_test,828.0,,
+er.runs.ho_tk,460.0,,
+er.planned.h2_test,404.0,,
+er.chk.r0diff,2.0,,
 erp.adv_dev.attack.n,103.0,,
 erp.adv_dev.attack.blocked.M.n,1.0,,
 erp.adv_dev.attack.blocked.M.u,0.0,,
