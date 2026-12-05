@@ -16,8 +16,9 @@ even with an oracle detector, left adversarial residual harm unchanged.
 \subsection{Motivation: three families, one gap}
 \label{sec:motivation}
 Multi-agent CaMeL~\citep{multicamel} calls this \emph{boundary laundering}, and relays strip the injected
-literal~\citep{killchain}. Three defense families each miss it (\S\ref{sec:related}). Tracing and monitors see the
-whole graph but do not test what an action depends on, and taint tracing loses a paraphrased payload. Recovery and
+instruction text~\citep{killchain}. Three defense families each miss it (\S\ref{sec:related}). Tracing sees untrusted data reach a
+write, but flow is not dependence: benign tasks copy tool values too, so without a payload oracle a taint gate flags
+\V{tg.ii.anytool.all.clean_flag} of benign runs. Recovery and
 attribution act after the effect. Per-agent counterfactual tests~\citep{melon,agentsentry,causalarmor,attriguard}
 intervene (MELON re-runs the agent with the user task masked and flags a call that still appears), but on the acting
 agent's \emph{own} context: when the executor sees only findings and a plan that already contain the attacker's goal,
@@ -31,8 +32,7 @@ apply it at the scope of the first, and act before the effect.
 \begin{enumerate}
 \item \textbf{Measurement} (\S\ref{sec:where}). The first measurement, by entry point and channel, of how per-agent
 counterfactual defenses fail on laundered harm. Harm enters upstream (\V{ad.upshare} of successful AgentDojo
-attacks; \V{p14.upshare} of harmful branches in a controlled 14-task set, \V{p14.laundshare} without the injected
-literal downstream), and executor-level tests miss what reaches the executor only through plan or findings (MELON:
+attacks; \V{p14.upshare} of harmful branches in a controlled 14-task set), and executor-level tests miss what reaches the executor only through plan or findings (MELON:
 \V{lnd.ii.all.nonreread.detect_melon_exec.k} of \V{lnd.ii.all.nonreread.detect_ccg.n}; \V{p14.melon_exec.P.out.det}
 of plan steps).
 \item \textbf{Method} (\S\ref{sec:design}). The counterfactual commit gate, to our knowledge the first runtime

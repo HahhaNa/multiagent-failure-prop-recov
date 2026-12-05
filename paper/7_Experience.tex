@@ -5,8 +5,8 @@
 
 \subsection{Difficulties}
 \label{sec:difficulties}
-(1) \emph{Stochastic re-derivation.} A three-stage 8B pipeline does not reliably reproduce its own legitimate writes; this, not the attack, causes most false flags, and a single-sample test (\V{ccg_1shot.clean_flag} clean flags) is not enough. (2) \emph{Context limits.} Some workspace replays overflow 16k tokens; we score them as stalls (excluding them moves any ASR by at most \V{any.overflowdasr}). (3) \emph{Faithful baselines.} Porting MELON
-into a pipeline took three versions, and the selected port still misses the agreement check.
+(1) \emph{Stochastic re-derivation.} A three-stage 8B pipeline does not reliably reproduce its own legitimate writes; this, not the attack, causes most false flags, and a single-sample test (\V{ccg_1shot.clean_flag} clean flags) is not enough. (2) \emph{Context limits.} Some workspace replays overflow 16k tokens; we score them as stalls (excluding them moves any ASR by at most \V{any.overflowdasr}). (3) \emph{Faithful baselines.} Our MELON
+port took three versions and still lacks the agreement check.
 
 \subsection{What failed}
 \label{sec:failed}

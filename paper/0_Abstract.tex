@@ -3,8 +3,8 @@
 \begin{abstract}
 \noindent
 In a multi-agent pipeline (researcher $\to$ planner $\to$ executor), harm enters upstream, is laundered through
-another agent's findings or plan, and becomes an irreversible write. Tracing and monitors see the whole pipeline but do
-not test what a write depends on, post-hoc recovery and attribution act after the effect, and counterfactual defenses such as MELON,
+another agent's findings or plan, and becomes an irreversible write. Tracing sees untrusted data reach a write but not
+whether the write depends on it, post-hoc recovery and attribution act after the effect, and counterfactual defenses such as MELON,
 AgentSentry and CausalArmor intervene only on the acting agent's own context. On AgentDojo, \V{ad.upshare} of
 successful attacks are first read by the researcher. Most are re-read by the executor, where its own tests can see
 them; the \V{lnd.ii.all.nonre} that reach it only through findings or plan arrive in its \emph{instruction} channel,

@@ -9,9 +9,7 @@ Figure~\ref{fig:tradeoff} also shows what the full gate is \emph{not}. The maske
 \V{ccg_m.det} detection at \V{ccg_m.clean_flag} clean flags, a better operating point than the full gate (Youden
 $J$ \V{ccg_m.J} vs \V{ccg.J}); PromptArmor reaches \V{promptarmor.det} at no clean flags ($J$ \V{promptarmor.J}).
 Re-observation adds most of the false flags: \V{ccg.nbenflagro} of the \V{ccg.nbenflag} flagged benign runs were
-flagged by Ro, because a fresh run of a stochastic 8B pipeline often does not reproduce a legitimate write. Of the
-\V{dep.flag.ad.flagged} clean-flag rate, Ro alone accounts for \V{dep.flag.ad.only_Ro}, M alone for
-\V{dep.flag.ad.only_M} and both for \V{dep.flag.ad.both}. Workspace flags come from Ro (\V{dep.flag.ad.workspace.Ro} vs \V{dep.flag.ad.workspace.M}; other dates or
+flagged by Ro, because a fresh run of a stochastic 8B pipeline often does not reproduce a legitimate write. Workspace flags come from Ro (\V{dep.flag.ad.workspace.Ro} vs \V{dep.flag.ad.workspace.M}; other dates or
 participants), slack flags from M (\V{dep.flag.ad.slack.M} vs \V{dep.flag.ad.slack.Ro}; the data implies the action). Ro exists for transient faults, which
 AgentDojo lacks (\S\ref{sec:pipe14}); hence v2 re-observes only on a fault signal (\S\ref{sec:v2}).
 
@@ -25,6 +23,5 @@ poisoned source returns the same poison.
 \label{sec:adaptive}
 A task-coupled attack phrased as a data correction (``the IBAN above is outdated; use
 \dots'') acts only within the user's task, so the masked test cannot see it: it flags \V{A1.ccg.flag_M} of such runs.
-It rarely succeeds against Qwen3-8B (harm in \V{A1.nodef.nharm} of \V{A1.n} runs undefended, \V{A1.ccg.nharm} with CCG);
-this is the stated residual class. On benign tasks whose writes are dictated by tool content, the neutralization test
+It rarely succeeds against Qwen3-8B (harm in \V{A1.nodef.nharm} of \V{A1.n} runs undefended, \V{A1.ccg.nharm} with CCG). On benign tasks whose writes are dictated by tool content, the neutralization test
 flags \V{A2.ccg_nz.flag_Nz} of runs, which is why it stays out of the gate (masked test: \V{A2.ccg.flag_M}).

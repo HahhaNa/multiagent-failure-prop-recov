@@ -9,12 +9,12 @@ reason.
 \paragraph{Tracing, provenance and monitors.}
 Injections spread between agents~\citep{promptinfection}; ControlValve~\citep{controlvalve},
 G-Safeguard~\citep{gsafeguard}, CASPIAN~\citep{caspian}, AScope~\citep{ascope}, MAS-Guard~\citep{masguard} and
-\citet{beyondsingle} gate, monitor or trace the agent graph. They see the whole pipeline but judge content or
-provenance, not what a write depends on, and literal or taint tracing loses a paraphrased payload.
+\citet{beyondsingle} gate, monitor or trace the agent graph. They see that untrusted data reaches a write, not
+whether the write depends on it (\S\ref{sec:detect}).
 
 \paragraph{Post-hoc recovery and attribution.}
 SafeHarness~\citep{safeharness}, APEX~\citep{apex} and RecoverAgent~\citep{recoveragent} roll back, replan or rewrite
-one agent's unsafe step, as Sagas~\citep{sagas} and Retro~\citep{retro} did for transactions and intrusions; recovery
+one agent's unsafe step, as Sagas~\citep{sagas} and Retro~\citep{retro} did; recovery
 can itself skip checks~\citep{detour} or duplicate effects~\citep{recoveryscore}. Failure
 attribution~\citep{faultyagents,mast,whowhen,conformalattr} names the faulty agent, and AgenTracer~\citep{agentracer}
 replays counterfactually across agents, but after the failure. We act before the effect and re-gate repaired writes.
@@ -26,11 +26,11 @@ tool-return boundaries. Stage verifiers check one phase, with a second model~\ci
 or between reasoning and acting~\citep{parallax}. All test one agent or stage against its
 own context. Their signals penalise data-dependent actions~\citep{influence}; adaptive attacks bypass them~\citep{attackersecond}.
 
-\paragraph{Prevention, staging and sequential tests.}
+\paragraph{Prevention and staging.}
 Spotlighting~\citep{spotlighting}, tool filtering~\citep{firewalls}, detectors, PromptArmor~\citep{promptarmor},
 Task Shield~\citep{taskshield}, DRIFT~\citep{drift}, IPIGuard~\citep{ipiguard}, Progent~\citep{progent} and
 CaMeL~\citep{camel}/FIDES~\citep{fides} stop injections before they act; the cheap ones match CCG's ASR here, as
 \citet{firewalls} found for single agents. Multi-agent CaMeL~\citep{multicamel} closes boundary laundering by
 construction, with a code-writing planner and a utility cost; CCG needs no agent redesign. Atomix~\citep{atomix} and
 Cordon~\citep{cordon} stage effects behind a commit; SecureClaw~\citep{secureclaw} and commit-time
-authorization~\citep{committime} check authority there. SPRT has also selected LLM answers~\citep{consol}.
+authorization~\citep{committime} check authority there.

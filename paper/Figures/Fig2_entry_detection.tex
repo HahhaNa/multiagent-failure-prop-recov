@@ -4,7 +4,7 @@
 \includegraphics[width=\textwidth]{Figures/fig_entry_detection.pdf}
 \caption{(a) Share of successful attacks (AgentDojo-97, $n{=}\V{ad.nsucc}$) and of harmful adversarial branches
 (14-task set, $n{=}\V{p14.nharm}$) whose payload entered upstream of the executor; hatched: upstream branches with
-no injected literal in any downstream artifact. (b) Detection rate by injection point on the 14-task adversarial
+an artifact that carries the injected value but has no declared path to its source. (b) Detection rate by injection point on the 14-task adversarial
 branches. Executor-level counterfactual tests (orange, green) work at the executor's own reads and collapse upstream,
 most clearly on laundered plan steps (\texttt{P.out}). Bars: 95\% cluster-bootstrap CIs.}
 \label{fig:entry}

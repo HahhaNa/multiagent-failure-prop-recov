@@ -8,11 +8,11 @@
 One model family (Qwen3-8B) \TODO{scale}; AgentDojo in message mode only; a second attack template on \V{ho.nattack} cases only; CCG v1
 was designed with all 97 tasks visible; the 14-task set uses two seeds per
 condition; staging assumes external effects can be simulated before release; task-coupled attacks are a known residual
-class; the neutralizer is the same 8B model.
+class.
 
 \subsection{Conclusion}
 \label{sec:conclusion}
 In a multi-agent pipeline, harm enters upstream, and what reaches the acting agent only through another agent's
-findings or plan is mostly invisible to tests at that agent. Re-deriving staged writes through the whole pipeline catches it with far fewer
-false flags than per-agent testing, and source repair keeps utility on transient faults. The gate is costly; on a
+findings or plan is mostly invisible to tests at that agent. Re-deriving staged writes through the whole pipeline catches it with fewer
+false flags than per-agent testing or oracle-free taint, and source repair keeps utility on transient faults. The gate is costly; on a
 tool-filtered pipeline it cuts ASR to \V{dep.combo.toolfilter.ASR} at \V{dep.combo.toolfilter.cost}$\times$.
