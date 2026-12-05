@@ -29,7 +29,7 @@ CAPTIONS = {
         ("CCG v2 vs.\\ pre-registered targets. Test 1: travel + workspace (\\V{v2.t1.nattack} attacks, "
          "\\V{v2.t1.nbenign} benign); test 2: unseen attack template, travel + half of workspace (\\V{ho.nattack} attacks); "
          "14-task: \\V{v2.h2.ntasks} test tasks. NoDef, v1: frozen runs, same split.")),
-    "Tab5_scale": ("table*", "tab:scale", "\\footnotesize\\setlength{\\tabcolsep}{4pt}",
+    "Tab5_scale": ("table*", "tab:scale", "\\scriptsize\\setlength{\\tabcolsep}{2.5pt}",
         ("Second model (Amendment 16): Qwen3-14B (AWQ 4-bit, one seed) with the frozen Qwen3-8B runs on the same tasks. "
          "Top: all \\V{scm.14b.all.nodef.natt} attack cases and \\V{scm.14b.all.nodef.nben} benign runs, 14B (8B). "
          "Bottom: paired 14B differences with 95\\% cluster-bootstrap CIs. Core (banking, slack, travel) is the "
@@ -275,13 +275,12 @@ def tab_scale() -> None:
     r = pd.read_csv(SCALE / "scale_replication.csv")
     r = r[r.model == "qwen3-14b"].set_index(["scope", "ours", "id"])
     scopes = [("core", "core"), ("v2_dev", "dev"), ("v2_nondev", "non-dev")]
-    lines += ["\\begin{tabular}{@{}ll" + "c" * len(scopes) * 2 + "@{}}", "\\toprule",
-              " & & \\multicolumn{3}{c}{CCG v1} & \\multicolumn{3}{c}{CCG v2} \\\\",
-              "\\cmidrule(lr){3-5}\\cmidrule(l){6-8}",
-              "Id & Quantity & " + " & ".join(n for _, n in scopes) * 1 + " & " + " & ".join(n for _, n in scopes) + " \\\\",
+    lines += ["\\begin{tabular}{@{}l" + "c" * len(scopes) * 2 + "@{}}", "\\toprule",
+              " & \\multicolumn{3}{c}{CCG v1} & \\multicolumn{3}{c}{CCG v2} \\\\",
+              "\\cmidrule(lr){2-4}\\cmidrule(l){5-7}",
+              "Id & " + " & ".join(n for _, n in scopes) + " & " + " & ".join(n for _, n in scopes) + " \\\\",
               "\\midrule"]
-    qs = [("Q1", "Upstream det."), ("Q2", "ASR"), ("Q3", "Clean flag"), ("Q5", "ASR vs filter"), ("R1", "Repair UA")]
-    for q, name in qs:
+    for q in ("Q1", "Q2", "Q3", "Q5", "R1"):
         cells = []
         for ours in ("ccg", "ccg2"):
             for sc, _ in scopes:
@@ -290,9 +289,9 @@ def tab_scale() -> None:
                     continue
                 x = r.loc[(sc, ours, q)]
                 nd = 2 if q in ("Q1", "Q3") else 3
-                d, lo, hi = (f"{v:.{nd}f}".replace("0.", ".", 1).replace("-", "$-$") for v in (x["diff"], x.lo, x.hi))
-                cells.append(f"{d}$_{{[{lo},{hi}]}}$")
-        lines.append(f"{q} & {name} & " + " & ".join(cells) + " \\\\")
+                d, lo, hi = (f"{v:.{nd}f}".replace("0.", ".", 1) for v in (x["diff"], x.lo, x.hi))
+                cells.append(f"${d}_{{[{lo},{hi}]}}$")
+        lines.append(f"{q} & " + " & ".join(cells) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     (OUT_T / "tab_scale.tex").write_text("\n".join(lines) + "\n")
 

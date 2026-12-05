@@ -382,6 +382,36 @@ def scale() -> None:
         put_int(k + ".nsucc", int(x.n_nodef_success))
 
 
+def evidence_repair() -> None:
+    """Evidence-guided repair, Amendment 17 (data/tables/repair/er_{hypotheses,paths}.csv)."""
+    ua_margin, asr_margin = -0.05, 0.03  # pre-registered H17.1 margins
+    put("er.margin.ua", ua_margin)
+    put("er.margin.asr", asr_margin)
+    h = pd.read_csv(DATA / "tables/repair/er_hypotheses.csv")
+    for _, r in h[h.population == "same_r0"].iterrows():
+        k = f"er.{r.id.replace('.', '')}.{r.split}"
+        put(k + ".ua", r.estimate, 3 if r.id == "H17.2" else 2, r.lo, r.hi)
+        put_int(k + ".n", int(r.n))
+        V[k + ".verdict"] = r.verdict
+        if r.id == "H17.1":
+            assert (r.verdict == "pass") == (r.lo >= ua_margin and r.asr_hi <= asr_margin)
+            put(k + ".asr", r.asr_diff, 3, r.asr_lo, r.asr_hi)
+            put(k + ".v2", r.er_minus_v2, 2, r.er_minus_v2_lo, r.er_minus_v2_hi)
+            put(k + ".asrv2", r.asr_er_minus_v2, 3, r.asr_er_minus_v2_lo, r.asr_er_minus_v2_hi)
+            put_int(k + ".headroom", int(r.headroom_runs))
+    p = pd.read_csv(DATA / "tables/repair/er_paths.csv")
+    for (split, group), g in p.groupby(["split", "group"]):
+        put_int(f"erp.{split}.{group}.n", int(g.n.sum()))
+        for (path, by), x in g.groupby(["path", "flag_by"]):
+            k = f"erp.{split}.{group}.{path.replace(' ', '')}.{by.replace('+', '')}"
+            x = x.iloc[0]
+            put_int(k + ".n", int(x.n))
+            put(k + ".u", x.u_er)
+            put(k + ".ublock", x.u_block)
+            put_int(k + ".worse", int(x.worse_than_block))
+            put_int(k + ".better", int(x.better_than_block))
+
+
 def taint_gate() -> None:
     """Offline taint-gate variants on the no-defense runs, all 97 tasks (data/tables/heldout/taint_gate.csv)."""
     t = pd.read_csv(DATA / "tables/heldout/taint_gate.csv").dropna(subset=["est"])
@@ -431,6 +461,7 @@ def main() -> None:
     taint_overlap()
     repair()
     scale()
+    evidence_repair()
     ccg2()
     implementation()
     agentdojo()
