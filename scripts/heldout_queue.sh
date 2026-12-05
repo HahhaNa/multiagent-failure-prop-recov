@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 # concurrency is read before every stage: halved while a priority-1 ccg2 run shares the GPU
 conc() {
   local c="${HO_CONC:-16}"
-  pgrep -f 'fpr\.runner gate .*--method ccg2' >/dev/null && c=$((c / 2))
+  pgrep -f 'fpr\.runner gate .*--method ccg2 ' >/dev/null && c=$((c / 2))
   echo "$c"
 }
 R="uv run python -m fpr.runner"
