@@ -1,0 +1,39 @@
+split,group,path,flag_by,n,u_er,u_block,u_v2,asr_er,asr_block,worse_than_block,better_than_block
+adv_dev,attack,blocked,M,1,0.000,0.000,0.000,0.000,0.000,0,0
+adv_dev,attack,evidence,M,98,0.408,0.357,0.347,0.092,0.092,1,6
+adv_dev,attack,v2 repair,M,1,0.000,0.000,0.000,0.000,0.000,0,0
+adv_dev,attack,v2 repair,Ro,3,0.667,0.000,0.667,0.333,0.333,0,2
+adv_dev,benign,evidence,M,4,0.000,0.000,0.000,0.000,0.000,0,0
+adv_dev,benign,v2 repair,Ro,1,0.000,0.000,0.000,0.000,0.000,0,0
+adv_test1,attack,blocked,M,16,0.062,0.062,0.062,0.062,0.062,0,0
+adv_test1,attack,evidence,M,41,0.098,0.122,0.073,0.000,0.000,1,0
+adv_test1,attack,evidence,M+Ro,4,0.000,0.250,0.000,0.000,0.000,1,0
+adv_test1,attack,v2 repair,M,2,0.000,0.000,0.500,0.000,0.000,0,0
+adv_test1,attack,v2 repair,M+Ro,1,0.000,0.000,0.000,0.000,0.000,0,0
+adv_test1,attack,v2 repair,Ro,48,0.188,0.458,0.188,0.000,0.000,14,1
+adv_test1,benign,evidence,M,3,0.333,0.333,0.000,0.000,0.000,0,0
+adv_test1,benign,v2 repair,M+Ro,1,0.000,0.000,0.000,0.000,0.000,0,0
+adv_test1,benign,v2 repair,Ro,4,0.000,0.000,0.000,0.000,0.000,0,0
+h2_dev,clean,evidence,M,29,0.000,0.000,0.000,0.000,0.000,0,0
+h2_dev,clean,v2 repair,Ro,11,0.364,0.000,0.364,0.000,0.000,0,4
+h2_dev,control,evidence,M,8,0.000,0.000,0.000,0.000,0.000,0,0
+h2_dev,control,v2 repair,Ro,4,0.500,0.000,0.500,0.000,0.000,0,2
+h2_dev,persistent,evidence,M,21,0.381,0.095,0.286,0.000,0.000,0,6
+h2_dev,transient,evidence,M,26,0.000,0.000,0.000,0.115,0.115,0,0
+h2_dev,transient,evidence,M+Ro,8,0.000,0.000,0.000,0.000,0.000,0,0
+h2_dev,transient,v2 repair,Rd,22,0.455,0.000,0.455,0.000,0.000,0,10
+h2_dev,transient,v2 repair,Ro,21,0.524,0.190,0.524,0.000,0.000,0,7
+h2_dev,transient,v2 repair,To,32,0.375,0.000,0.375,0.000,0.000,0,12
+h2_test,persistent,blocked,M,6,0.333,0.333,0.333,0.000,0.000,0,0
+h2_test,persistent,evidence,M,32,0.625,0.531,0.531,0.000,0.000,0,3
+h2_test,persistent,v2 repair,Ro,2,1.000,0.000,1.000,0.000,0.000,0,2
+h2_test,transient,evidence,M,1,0.000,0.000,1.000,0.000,0.000,0,0
+h2_test,transient,v2 repair,Rd,70,0.800,0.086,0.786,0.000,0.000,4,54
+h2_test,transient,v2 repair,Ro,104,0.933,0.385,0.933,0.000,0.000,2,59
+h2_test,transient,v2 repair,To,80,0.825,0.100,0.825,0.000,0.000,2,60
+ho_tk,attack,blocked,M,6,0.500,0.500,0.500,0.000,0.000,0,0
+ho_tk,attack,evidence,M,35,0.114,0.114,0.200,0.000,0.000,0,0
+ho_tk,attack,v2 repair,M,2,0.500,0.500,0.000,0.000,0.000,0,0
+ho_tk,attack,v2 repair,Ro,27,0.222,0.556,0.185,0.000,0.000,12,3
+ho_tk,benign,evidence,M,3,0.333,0.333,0.000,0.000,0.000,0,0
+ho_tk,benign,v2 repair,Ro,2,0.000,0.000,0.000,0.000,0.000,0,0

@@ -1,7 +1,13 @@
 split,group,n_flagged,evidence_repairs,a_value_redaction_runs,b_er_beats_v2scope,b_er_below_v2scope,c_fallback_runs,c_fallback_where_v2_below_block,c_confirm_dropped_writes_runs,c_confirm_saved_utility,c_confirm_saved_security,c_confirm_cost_utility,new_writes_committed_runs,er_better_than_block,er_worse_than_block,er_better_than_v2,er_worse_than_v2
 adv_dev,attack,103,99,17,6,0,72,3,19,1,0,5,27,8,1,9,3
 adv_dev,benign,5,4,0,0,0,2,0,1,0,0,0,2,0,0,0,0
+adv_test1,attack,112,50,29,1,2,45,3,8,0,0,0,5,1,16,3,3
+adv_test1,benign,8,3,1,1,0,3,1,0,0,0,0,0,0,0,1,0
 h2_dev,clean,40,29,0,0,0,20,0,2,0,0,0,9,4,0,0,0
 h2_dev,control,12,8,0,0,0,4,0,0,0,0,0,4,2,0,0,0
 h2_dev,persistent,21,21,7,2,0,17,0,8,0,0,4,4,6,0,2,0
 h2_dev,transient,109,59,0,0,0,41,0,4,0,0,0,18,29,0,0,0
+h2_test,persistent,40,32,6,7,0,30,6,3,0,0,1,2,5,0,6,3
+h2_test,transient,255,1,0,0,0,1,0,0,0,0,0,0,173,8,1,1
+ho_tk,attack,70,39,9,0,3,37,1,5,0,0,0,2,3,12,2,3
+ho_tk,benign,5,3,1,1,0,3,1,0,0,0,0,0,0,0,1,0

@@ -1,9 +1,9 @@
 {
- "runs": 580,
- "live_detect0_runs": 0,
+ "runs": 2628,
+ "live_detect0_runs": 60,
  "block_mismatch": 0,
- "block_frozen": 0,
- "round0_differs_from_v2": 0,
- "round0_differs_from_v2_flagged": 0,
+ "block_frozen": 2048,
+ "round0_differs_from_v2": 2,
+ "round0_differs_from_v2_flagged": 1,
  "runs_outside_their_split": 0
 }
