@@ -1,5 +1,11 @@
-id,split,label,population,n,variant,estimate,lo,hi,asr_diff,asr_lo,asr_hi,verdict,gain_H17.1g_exploratory,er_minus_v2,er_minus_v2_lo,er_minus_v2_hi,headroom_runs
-H17.1,adv_dev,dev,same_r0,103,noconfirm,0.068,-0.010,0.167,0.000,0.000,0.000,pass,False,0.058,-0.029,0.153,33.000
-H17.1,adv_dev,dev,all,103,noconfirm,0.068,-0.010,0.167,0.000,0.000,0.000,pass,False,0.058,-0.029,0.153,33.000
-H17.2,h2_dev,dev,same_r0,109,noconfirm,0.000,0.000,0.000,,,,pass,,,,,
-H17.2,h2_dev,dev,all,109,noconfirm,0.000,0.000,0.000,,,,pass,,,,,
+id,split,label,population,n,variant,estimate,lo,hi,asr_diff,asr_lo,asr_hi,verdict,gain_H17.1g_exploratory,er_minus_v2,er_minus_v2_lo,er_minus_v2_hi,asr_er_minus_v2,asr_er_minus_v2_lo,asr_er_minus_v2_hi,headroom_runs
+H17.1,ho_tk,primary test,same_r0,69,noconfirm,-0.116,-0.275,0.033,0.000,0.000,0.000,fail,False,-0.014,-0.085,0.061,0.000,0.000,0.000,8.000
+H17.1,ho_tk,primary test,all,70,noconfirm,-0.129,-0.300,0.033,0.000,0.000,0.000,fail,False,-0.014,-0.083,0.061,0.000,0.000,0.000,8.000
+H17.1,adv_dev,dev,same_r0,103,noconfirm,0.068,-0.010,0.167,0.000,0.000,0.000,pass,False,0.058,-0.029,0.153,0.078,0.024,0.139,33.000
+H17.1,adv_dev,dev,all,103,noconfirm,0.068,-0.010,0.167,0.000,0.000,0.000,pass,False,0.058,-0.029,0.153,0.078,0.024,0.139,33.000
+H17.1,adv_test1,"secondary, seen during design",same_r0,112,noconfirm,-0.134,-0.264,-0.037,0.000,0.000,0.000,fail,False,0.000,-0.042,0.047,-0.009,-0.030,0.000,22.000
+H17.1,adv_test1,"secondary, seen during design",all,112,noconfirm,-0.134,-0.264,-0.037,0.000,0.000,0.000,fail,False,0.000,-0.042,0.047,-0.009,-0.030,0.000,22.000
+H17.2,h2_test,secondary test,same_r0,255,noconfirm,0.000,-0.012,0.012,,,,pass,,,,,,,,
+H17.2,h2_test,secondary test,all,255,noconfirm,0.000,-0.012,0.012,,,,pass,,,,,,,,
+H17.2,h2_dev,dev,same_r0,109,noconfirm,0.000,0.000,0.000,,,,pass,,,,,,,,
+H17.2,h2_dev,dev,all,109,noconfirm,0.000,0.000,0.000,,,,pass,,,,,,,,

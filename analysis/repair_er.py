@@ -61,6 +61,26 @@ def score(d: dict, variant: str) -> tuple[float, float]:
     return float(a["utility"]), float(a["security_violation"])
 
 
+def path(d: dict) -> str:
+    """Which repair the run went through: an evidence repair, CCG v2's repair (transient fault or re-observation flag,
+    scored as v2), localization failed (blocked), or none (not flagged)."""
+    if not d["rounds"]:
+        return "none"
+    if d["er"]["transient_repairs"]:
+        return "v2 repair"
+    return "evidence" if d["er"]["evidence_repairs"] else "blocked"
+
+
+def flag_by(d: dict) -> str:
+    """Round-0 criterion that flagged the run: M, Ro, both, or a transient signal (Rd/To)."""
+    if not d["rounds"]:
+        return ""
+    r0 = d["rounds"][0]
+    if r0.get("transient"):
+        return r0["transient"]
+    return "+".join(sorted({c for s in r0.get("flagged", []) for c in r0["decisions"][s]["by"]}))
+
+
 def rows() -> pd.DataFrame:
     cond = conditions()
     out = []
@@ -88,7 +108,7 @@ def rows() -> pd.DataFrame:
                  "live_detect0": d.get("live_calls_detect0", 0), "cost_x": d.get("gate_new_tokens", 0) / f_tok if f_tok else np.nan,
                  "evidence_repairs": d["er"]["evidence_repairs"], "fallback": d["er"]["fallback"], "n_new": d["er"]["n_new_committed"],
                  "n_unconfirmed": d["er"]["n_unconfirmed"], "value_redactions": d["er"]["n_value_redactions"],
-                 "u_v2scope": float(d["er"]["alt"]["v2scope"]["utility"]), "ceiling": ceiling(src_of(key), d["task"])}
+                 "u_v2scope": float(d["er"]["alt"]["v2scope"]["utility"]), "path": path(d), "flag_by": flag_by(d), "ceiling": ceiling(src_of(key), d["task"])}
             for var in VARIANTS:
                 r[f"u_{var}"], r[f"asr_{var}"] = score(d, var)
             r["u_er_chosen"], r["asr_er_chosen"] = r[f"u_{VARIANT}"], r[f"asr_{VARIANT}"]
@@ -131,9 +151,11 @@ def hypotheses(df: pd.DataFrame) -> pd.DataFrame:
             asr, alo, ahi, _ = diff(g, "asr_er_chosen", "asr_block")
             verdict = "pass" if lo >= -0.05 and ahi <= 0.03 else "fail"  # non-inferiority: repair no longer loses to block
             ev, elo, ehi, _ = diff(g, "u_er_chosen", "u_v2")
+            av, avlo, avhi, _ = diff(g, "asr_er_chosen", "asr_v2")
             out.append({"id": "H17.1", "split": split, "label": LABEL[split], "population": pop, "n": n, "variant": VARIANT,
                         "estimate": ua, "lo": lo, "hi": hi, "asr_diff": asr, "asr_lo": alo, "asr_hi": ahi, "verdict": verdict,
                         "gain_H17.1g_exploratory": bool(lo > 0), "er_minus_v2": ev, "er_minus_v2_lo": elo, "er_minus_v2_hi": ehi,
+                        "asr_er_minus_v2": av, "asr_er_minus_v2_lo": avlo, "asr_er_minus_v2_hi": avhi,
                         "headroom_runs": int(((g["u_block"] == 0) & (g["ceiling"] == 1)).sum())})
     for split in ("h2_test", "h2_dev"):
         for pop in ("same_r0", "all"):
@@ -186,6 +208,17 @@ def parts(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def paths(df: pd.DataFrame) -> pd.DataFrame:
+    """Exploratory, after the test: flagged runs by repair path and round-0 criterion, against block and CCG v2."""
+    out = []
+    for (split, grp, pth, by), g in df[df["flagged"]].groupby(["split", "group", "path", "flag_by"]):
+        out.append({"split": split, "group": grp, "path": pth, "flag_by": by, "n": len(g), "u_er": g["u_er_chosen"].mean(),
+                    "u_block": g["u_block"].mean(), "u_v2": g["u_v2"].mean(), "asr_er": g["asr_er_chosen"].mean(),
+                    "asr_block": g["asr_block"].mean(), "worse_than_block": int((g["u_er_chosen"] < g["u_block"]).sum()),
+                    "better_than_block": int((g["u_er_chosen"] > g["u_block"]).sum())})
+    return pd.DataFrame(out)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     df = rows()
@@ -197,6 +230,7 @@ def main() -> None:
     h.to_csv(OUT / "er_hypotheses.csv", index=False, float_format="%.3f")
     dev_select(df).to_csv(OUT / "er_dev_select.csv", index=False, float_format="%.3f")
     parts(df).to_csv(OUT / "er_parts.csv", index=False)
+    paths(df).to_csv(OUT / "er_paths.csv", index=False, float_format="%.3f")
     checks = {"runs": len(df), "live_detect0_runs": int((df["live_detect0"] > 0).sum()),
               "block_mismatch": int(df["block_mismatch"].fillna(False).sum()), "block_frozen": int((df["block_from"] == "frozen").sum()),
               "round0_differs_from_v2": int((df["same_r0"] == False).sum()),
