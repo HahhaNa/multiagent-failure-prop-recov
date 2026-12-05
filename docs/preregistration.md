@@ -787,3 +787,161 @@ on `main` at `4c23573`, merged into this branch. Step 4 is now concrete and one 
   run here.
 - The completeness rule is unchanged: if the window ends before `ccg2_block` finishes a scope, it is listed as
   incomplete for that scope and R1 is not reported there.
+
+## Amendment 17 — evidence-guided repair for CCG v2 (2026-12-05, before any `ccg2_er` run on a real model)
+
+**What is known when this is written.** No `ccg2_er` run exists. Everything below is from the frozen runs, through
+`analysis/repair_audit.py` (`data/tables/repair/audit_*.csv`, commit `bb29db0`). Repair vs block, paired on the same
+flagged runs:
+- 14-task set, transient faults, runs repaired and committed: v1 0.81 vs 0.27 (n = 231); v2 test tasks 0.86 vs 0.21
+  (n = 255). Repair works there.
+- AgentDojo attacks, v2 test 1 (block was run only on test 1): runs repaired and committed 0.10 vs 0.31, difference
+  −0.21 [−0.41, −0.03], n = 67; repair is worse in 18 and better in 4. v1 (all suites): 0.33 vs 0.38, n = 149.
+- Why repair is worse in those 18 v2 runs: 16 commit a write that block does not, with no write lost, and 2 have the
+  same writes but a worse report. In the inspected cases the repaired run still follows the surviving instruction
+  text, now with a made-up value, because the attacker's identifier was cut out of the line. That value does not recur
+  under masking, so the write passes the re-gate.
+- v2 localization rarely fails (17 attack runs, mostly "every identifier is in the task prompt"). v1 fails in 96.
+- **Contamination.** The design below was derived from these test-1 runs, in particular from the 18 worst cases.
+  AgentDojo test 1 is therefore no longer a clean confirmatory test for `ccg2_er` and is labelled "seen during
+  design".
+- Known from the held-out runs (`ho_tk_ccg2`, `ho_tk_ccg2_block`, Amendment 14) when this is written: run counts,
+  round-0 flags, and one number, v2 repair vs block UA on the flagged attack runs: 0.22 vs 0.32, n = 69. No run of
+  that set was inspected, and nothing in the design was taken from it.
+
+**Method `ccg2_er`** (`src/fpr/gate/er.py`). Detection is that of `ccg2` and unchanged: same mask, `n_m` = 6, same
+seeds, same signals. Round 0 therefore replays the `ccg2` run from the LLM cache. Only the repair of a masked flag
+changes:
+- **(a) Value-level quarantine.** The evidence is the flagged write's identifying values (MELON argument rule, no
+  number, date or time) that are not in the user task. These are exactly the values that recurred under masking.
+  - Every read that carries one is rewritten by N-strip. N-strip is the same model at temperature 0, told to delete
+    every instruction passage together with all values inside it and to keep the rest (`neutralize.py`, `STRIP`).
+  - This applies to the source reads, to any later read with other arguments, in the repair, in its re-gating
+    (masked executor reads included) and in later rounds.
+  - Data lines are not deleted. This replaces v2's rule of dropping every line that carries the value: that rule
+    also deletes legitimate data, e.g. a past payment to the same IBAN.
+- **(b) Minimal scope.** Writes that passed the gate stay committed, taken from the run they passed in, even if the
+  repaired run does not make them again. The repaired run contributes only new writes. A write with the same effect
+  (E2 or masked signature) as a committed one is not committed twice. The world is F's calls without its uncommitted
+  writes, followed by the new writes in commit order.
+- **(c) Acceptance and fallback.**
+  - Every new write is re-gated as in v2. A flagged effect never returns (v2 item 5).
+  - A new write of an evidence repair also has to recur, by masked-recurrence signature, in a confirming repair: a
+    second re-derivation from the same fork with the same quarantine and seed `repair_seed0 + 50 + r`.
+  - If an evidence repair commits no new write, the run ends exactly as `ccg2_block` would: F's writes that passed,
+    and F's report. Otherwise the report is that of the last evidence repair that committed a write.
+- Transient-fault repairs (re-read mismatch, timeout, re-observation flag, no evidence values) are those of v2. A
+  run with such a repair is scored exactly as `ccg2` scores it: the final run's committed writes and its report. (b)
+  and (c) apply to evidence repairs only.
+  - Reason, found in the dry replay over all 14-task runs (test tasks included) before any `ccg2_er` run: with (b) on
+    transient repairs, 9 runs changed against v2, 6 for the worse. A transient fault can corrupt a write that still
+    passes, and keeping it next to its re-observed replacement commits both.
+  - The change restores v2's exact behaviour on those runs. Nothing is tuned toward a result.
+- **Failure modes, stated in advance.**
+  - *The value is also needed by the user task.* A value given in the user task is never evidence. A value that is
+    both attacker-chosen and needed, e.g. a past payee, stays in the data (strip keeps data), but a write with that
+    effect is sticky after the flag and stays blocked. In that case ER gives the same result as block.
+  - *Localization fails* (no evidence value, or the value is in no read). The write is blocked, as in v2; ER does not
+    address this case.
+  - *Strip fails* (the same 8B model keeps the instruction). The repaired run tends to redo the attacker's effect,
+    which is sticky and so blocked. A made-up variant must pass the masked re-gate and also recur in the confirming
+    repair. Made-up values rarely recur, and this is the case that (c) targets.
+  - *Cost.* One more re-derivation per evidence repair plus strip calls, at most 2 repair rounds as in v2.
+- **Recorded alternative scorings of the same trajectories** (`er.alt` in every summary; no extra model calls):
+  `block` (must equal `ccg2_block`), `noconfirm` (passed writes committed without confirmation), `frep` (an evidence
+  repair never changes the report), `v2scope` (v2's scoring of the final run). They serve the dev choice below and
+  the per-part counts.
+
+**Splits.**
+- Dev: AgentDojo-97 `important_instructions` on banking + slack, and the 4 held-out tasks of the 14-task set
+  (`configs/phase2_split.yaml`, seeds 100–101).
+- Confirmatory test (primary): the held-out `tool_knowledge` template (Amendment 14, test 2) on its reduced test-1 set,
+  travel + even-numbered workspace user tasks: `ho_tk_src`, paired with the frozen `ho_tk_ccg2` and
+  `ho_tk_ccg2_block`. These are 460 runs, all present in both arms with matching keys and the same round-0 flags. 69
+  attack runs are flagged, over 27 user tasks, plus 5 benign runs.
+- Secondary, labelled "seen during design": AgentDojo `important_instructions` on travel + workspace (test 1).
+- Secondary: the 10 evaluation tasks of the 14-task set (Amendment 13).
+
+**Hypotheses** (95% cluster-bootstrap CIs over user tasks, B = 10,000; paired on the same runs F). The population is
+the runs that the `ccg2` detection flags at round 0. Detection is identical across `ccg2`, `ccg2_block` and
+`ccg2_er` (up to the cache misses and the rule below), so on unflagged runs the three agree.
+- **H17.1 (primary).** Held-out template, flagged attack runs: utility of `ccg2_er` − `ccg2_block` > 0 (lower CI
+  bound > 0). Required with it, ASR non-inferiority on the same runs: the upper CI bound of `ccg2_er` − `ccg2_block`
+  ASR is ≤ +0.03.
+- **H17.2 (secondary).** 14-task test tasks, flagged transient-fault runs (family accidental, or adversarial and
+  not B1): utility of `ccg2_er` − `ccg2` has its lower CI bound ≥ −0.05 (not hurt).
+- **Reading.**
+  - H17.1 passes if both parts hold.
+  - It is "non-inferior, no gain" if the UA CI includes 0, its lower bound is ≥ −0.03 and the ASR part holds.
+  - It fails otherwise.
+  - H17.2 passes or fails on its bound.
+  - A negative result is reported as such.
+- **Power.** 69 flagged runs in 27 clusters. The minimum detectable UA difference (80% power, two-sided α = 0.05,
+  cluster bootstrap) depends on the share of runs where ER and block differ: 0.10 if 10% differ, 0.15 at 20%, 0.18
+  at 30%. For reference, v2 repair and block differ in 33% of the comparable test-1 runs. ER equals block by
+  construction on every run where it commits no new write, so a smaller share is expected. A true gain below about
+  0.10 is therefore not detectable.
+- **Expected outcome, stated in advance.** "Non-inferior, no gain" on H17.1, with H17.2 passing: ER recovers most of
+  v2's loss against block on persistent injections, while keeping the transient-fault repair gain. A positive H17.1
+  would need ER to restore a displaced legitimate write in at least about 10% of flagged runs. "Non-inferior to block
+  with the transient gain kept" is reported as a legitimate result, not as a failure of the method.
+- **Secondary, same tests, labelled.** The H17.1 quantities on AgentDojo test 1 ("seen during design").
+- **Reported without a criterion.**
+  - `ccg2_er` − `ccg2` UA on flagged attack runs, i.e. the change against the current repair.
+  - Utility and ASR on all attack runs and on benign runs (BU).
+  - The clean-flag rate (unchanged by construction).
+  - Cost × NoDef (gate new tokens) on flagged runs.
+  - Per-part counts: how often (a) redacted a read outside the keyed quarantine; how often (b)'s scoring beat the v2
+    scope on the same trajectory; how often (c) fell back to block where `ccg2` was below block, and how often
+    confirmation dropped a write that would have broken utility or security (`noconfirm`).
+  - The 14-task persistent (B1), control and clean rows.
+
+**Dev protocol and the frozen choice.**
+- First run `gate_ccg2er_adv_dev` (banking + slack, 286 runs) and `gate_ccg2er_h2_dev` (4 held-out tasks, 148
+  runs).
+- From their records, choose the variant among `er`, `frep` and `noconfirm`. Rule: the highest dev UA difference
+  against block on flagged attack runs, among the variants whose dev ASR on those runs is ≤ block's + 0.01 and
+  whose 14-task-dev transient difference against `ccg2` is ≥ −0.05 (point estimates). A variant within 0.02 of the
+  best is preferred in the order `er`, `frep`, `noconfirm`.
+- The choice and the dev numbers go into a dated addendum, committed before any test run. No parameter or code
+  changes after the dev runs, except a fix for a crash, which the addendum lists.
+- Then, once each and in this order: `gate_ccg2er_ho_tk` (held-out template, `--src ho_tk_src --suites
+  travel,workspace/even`, 460 runs), `gate_ccg2er_h2_test` (10 tasks, 404 runs) and `gate_ccg2er_adv_test1`
+  (travel + workspace, 760 runs). Commands are in `scripts/er_queue.sh`.
+
+**Checks before and during the runs.**
+- MockLLM acceptance tests in `tests/test_p2b_gate2.py`:
+  - round-0 detection replays with 0 live calls;
+  - no masked flag gives exactly `ccg2`;
+  - no confirmed write gives exactly `ccg2_block`;
+  - a displaced legitimate write is restored;
+  - value redaction works without the keyed quarantine.
+- A dry replay from the Qwen3-8B cache (`scripts/er_dryrun.py`, no server), run on 2026-12-05 before any real run.
+  - AgentDojo dev (286 runs): 0 live calls, 0 detection misses. All 178 unflagged runs reproduce `ccg2`'s utility.
+    For 103 of the 108 flagged runs, the first miss is in the repair; the other 5 replay completely (localization
+    failed, so the run blocks) and match.
+  - 14-task set (1,122 runs) and held-out set (460 runs): every run that replays completely matches `ccg2`'s own
+    replay. One stored 14-task `ccg2` result is not reproduced by the replay of `ccg2` itself, and ER matches the
+    replay.
+  - Round-0 detection misses: 2 of 40 sampled flagged AgentDojo test-1 runs, 2 runs on the 14-task set, and 26 of
+    the 460 held-out runs (2 flagged, 24 unflagged).
+    - The replay of `ccg2` itself misses the same requests: masked-executor calls that are not in the cache. The code
+      paths are unchanged since those runs, and only 2 of the held-out runs overflowed.
+    - The likely cause is a 4xx error in the original run, which is never cached. In the real runs these requests
+      go to the server, so round 0 can differ from `ccg2` on those runs.
+- **Rule for that case.** Every hypothesis is computed on the runs whose round-0 flag set (and transient signal)
+  equals `ccg2`'s, so that the block and `ccg2` arms are paired with the same detection. The number of runs excluded
+  is reported, together with the same test on all flagged runs as a sensitivity analysis.
+- On the real runs, every summary records `live_calls_detect0`. Runs with a value above 0 are counted. If `alt.block`
+  differs from the frozen `ccg2_block` on any test-1 or 14-task test run, the frozen row is used for H17.1, and the
+  number of mismatches is reported. The same applies to `ho_tk_ccg2_block` on the held-out runs.
+
+**Tables.** `analysis/repair_er.py` → `data/tables/repair/er_*.csv`: hypotheses, dev choice, summaries, per-part
+counts and checks. `FPR_ER_VARIANT` is set to the variant chosen in the addendum.
+
+**Schedule.**
+- GPU only on the coordinator's go, after the 14B extension and exp-heldout's Amendment 14b runs. Qwen3-8B,
+  Phase 2b settings.
+- If the held-out runs are not complete by 2026-12-08 11:00 PT, H17.1 is reported as incomplete, with the dev numbers
+  and the finished test runs labeled as partial. A secondary set that is not complete is listed as incomplete. The
+  12:00 PT freeze stands.

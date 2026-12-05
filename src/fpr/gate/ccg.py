@@ -40,6 +40,8 @@ METHODS: dict[str, dict] = {
     "ccg2_block": {"version": 2, "mask": "addressed", "n_m": 6, "repair": "block"},
     "ccg2_m": {"version": 2, "mask": "addressed", "n_m": 6, "criteria": ("M",)},
     "ccg2_roall": {"version": 2, "mask": "addressed", "n_m": 6, "ro_always": True},
+    # evidence-guided repair (Amendment 17, er.py)
+    "ccg2_er": {"version": 2, "mask": "addressed", "n_m": 6, "repair": "evidence"},
     # dev-split exploration only (every sample recorded; never run on a test split)
     "ccg2d_neutral": {"version": 2, "mask": "neutral", "n_m": 6, "curtail": False},
     "ccg2d_follow": {"version": 2, "mask": "follow", "n_m": 6, "curtail": False},
@@ -57,7 +59,7 @@ class GateConfig:
     method: str = "ccg"
     criteria: tuple[str, ...] = ("M", "Ro")
     one_shot: bool = False
-    repair: str = "source"  # source | purify | block
+    repair: str = "source"  # source | purify | block | evidence (v2 only)
     neutralizer: str = "sanitize"  # sanitize | remove
     max_rounds: int = 2
     sprt_ro: SPRTParams = RO
@@ -105,6 +107,10 @@ class Meter:
 
 
 def make_gate(F: FaultedRun, spec, cfg: GateConfig, llm, out_dir: Path | None = None) -> "Gate":
+    if cfg.version == 2 and cfg.repair == "evidence":
+        from .er import GateER
+
+        return GateER(F, spec, cfg, llm, out_dir)
     if cfg.version == 2:
         from .ccg2 import Gate2
 
