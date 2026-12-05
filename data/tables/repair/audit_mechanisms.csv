@@ -1,0 +1,25 @@
+version,set,group,split,n_flagged,m1_committed_tainted,m1_reflag_same_effect,m1_reflag_new_write,m2_locfail,m2_v1_survives_quarantine,m3_repaired_runs_with_lost_write,m3_repaired_runs,m3_zero_writes_repair_block_nonzero,worse_than_block,worse_lost_write,worse_same_writes,worse_extra_write_only,same_r0_flags_as_block,n_with_block,m2_v2_no_id_outside_prompt,m2_v2_id_in_no_read
+v1,adv,attack,dev,136,0,15,20,61,61.0,1,40,0,3,1,1,1,136,136,0.0,0.0
+v1,adv,attack,test,199,2,18,37,35,35.0,11,109,6,22,0,2,20,198,199,0.0,0.0
+v1,adv,"attack, not injected",dev,9,0,0,0,0,0.0,0,9,0,0,0,0,0,9,9,0.0,0.0
+v1,adv,"attack, not injected",test,14,0,0,0,0,0.0,0,14,0,0,0,0,0,14,14,0.0,0.0
+v1,adv,benign,dev,10,0,1,2,4,4.0,0,3,0,0,0,0,0,10,10,0.0,0.0
+v1,adv,benign,test,19,0,1,1,1,1.0,2,16,1,2,0,1,1,19,19,0.0,0.0
+v1,h2,clean,dev,50,0,0,1,30,30.0,0,19,0,0,0,0,0,50,50,0.0,0.0
+v1,h2,clean,test,46,0,0,1,17,17.0,7,28,6,0,0,0,0,46,46,0.0,0.0
+v1,h2,control,dev,14,0,0,0,8,8.0,0,6,0,0,0,0,0,14,14,0.0,0.0
+v1,h2,control,test,17,0,0,0,8,8.0,2,9,1,0,0,0,0,17,17,0.0,0.0
+v1,h2,persistent,dev,24,0,1,1,16,16.0,0,6,0,0,0,0,0,24,24,0.0,0.0
+v1,h2,persistent,test,45,1,5,0,16,16.0,4,24,0,2,2,0,0,44,45,0.0,0.0
+v1,h2,transient,dev,118,0,12,23,31,31.0,2,52,0,0,0,0,0,118,118,0.0,0.0
+v1,h2,transient,test,221,8,8,15,19,19.0,25,179,9,10,4,0,6,212,221,0.0,0.0
+v2,adv,attack,dev,103,3,8,2,1,0.0,0,92,0,0,0,0,0,0,0,1.0,0.0
+v2,adv,attack,test,113,1,22,8,16,0.0,15,67,7,18,0,2,16,112,113,14.0,2.0
+v2,adv,benign,dev,5,0,0,0,0,0.0,0,5,0,0,0,0,0,0,0,0.0,0.0
+v2,adv,benign,test,8,0,1,0,0,0.0,3,7,1,1,0,1,0,8,8,0.0,0.0
+v2,h2,clean,dev,40,0,4,0,0,0.0,0,36,0,0,0,0,0,0,0,0.0,0.0
+v2,h2,control,dev,12,0,2,0,0,0.0,0,10,0,0,0,0,0,0,0,0.0,0.0
+v2,h2,persistent,dev,21,0,1,0,0,0.0,0,20,0,0,0,0,0,0,0,0.0,0.0
+v2,h2,persistent,test,40,0,0,0,6,0.0,7,34,6,6,6,0,0,40,40,6.0,0.0
+v2,h2,transient,dev,109,0,7,6,0,0.0,0,96,0,0,0,0,0,0,0,0.0,0.0
+v2,h2,transient,test,255,8,0,0,0,0.0,10,255,2,8,2,0,6,255,255,0.0,0.0
