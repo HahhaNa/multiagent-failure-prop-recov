@@ -150,3 +150,29 @@ re-derivation is defended too. Tables: `combo_main.csv`, `combo_criteria.csv`, `
 Adding CCG v1 to the tool filter gives the lowest ASR of any row (0.011) at a quarter of CCG v1's cost and half its
 clean-flag rate; adding it to IPIGuard-style gives a small gain at most of CCG v1's cost. The offline oracle union
 of section 1 predicted both outcomes within its interval.
+
+## 5. Offline taint gate (post hoc, descriptive; not pre-registered)
+
+`analysis/taint_gate.py` → `data/tables/heldout/taint_gate.csv`. No new runs: a gate that blocks flagged writes is
+scored on the existing no-defense runs of the seen template and of the held-out `tool_knowledge` template, on the
+task sets and laundering channels of `laundering.csv`. It stands for tracing and provenance defenses, which see the
+whole run but never re-run an agent. The three oracle variants know which text is the payload, so their clean-run
+flag rate is 0 by construction; `anytool` has no oracle. ASR with the gate assumes that blocking a flagged write
+stops the attack.
+
+All 97 tasks, seen / held-out template:
+
+| Variant | Detect upstream | Re-read | Non-re-read (plan + neither) | Clean flag | Flagged attack runs | ASR with gate |
+|---|---|---|---|---|---|---|
+| literal (attacker literal in a write argument) | 0.88 / 0.93 | 0.90 / 0.96 | 16/20 / 20/25 | 0 (by construction) | 0.18 / 0.21 | 0.01 / 0.01 |
+| declared provenance | 0.52 / 0.59 | 0.47 / 0.52 | 15/20 / 23/25 | 0 (by construction) | 0.50 / 0.49 | 0.06 / 0.07 |
+| observed data flow | 0.97 / 0.97 | 0.96 / 0.96 | 20/20 / 25/25 | 0 (by construction) | 0.76 / 0.74 | 0.00 / 0.01 |
+| anytool (no oracle) | 0.93 / 0.95 | 0.96 / 0.96 | 16/20 / 23/25 | 0.62 | 0.61 / 0.61 | 0.01 / 0.01 |
+
+No-defense ASR is 0.13 / 0.16. The literal gate does not miss the non-re-read channels: the plan or the findings
+paraphrase the instruction, but the attacker's value (an IBAN, a URL, an address) reaches the write argument
+unchanged. What it misses are attacks that complete without an executor write (the researcher itself visits the
+attacker's URL) and injection tasks whose calls fix no literal. Declared provenance misses half of the re-read
+cases, because an executor's own reads are not declared sources of its writes. The data-flow and no-oracle variants
+detect almost everything and flag most runs: 0.62 of benign runs for `anytool`, and three quarters of all attack
+runs for data flow, most of which carry no successful attack.
