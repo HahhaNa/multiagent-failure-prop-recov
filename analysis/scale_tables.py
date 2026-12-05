@@ -19,7 +19,8 @@ CFG = yaml.safe_load((ROOT / "configs/scale.yaml").read_text())
 METHODS = list(dict.fromkeys(s["method"] for s in CFG["steps"]))
 KEEP = {f"{s}.user_task_{i}" for s, idx in CFG["user_tasks"].items() for i in idx}
 SUITES = CFG["suites"]
-SCOPES = {**{s: [s] for s in SUITES}, **CFG["scopes"]}
+# v2_dev / v2_nondev: suites CCG v2 was / was not tuned on (Amendment 13); a split added after the core rows were seen.
+SCOPES = {**{s: [s] for s in SUITES}, **CFG["scopes"], "v2_dev": ["banking", "slack"], "v2_nondev": ["travel", "workspace"]}
 p.COUNTER = [m for m in METHODS if m in p.COUNTER]
 p.PREVENT = [m for m in METHODS if m in p.PREVENT]
 p.gate_methods = lambda src: [m for m in METHODS if m not in ("nodef", *p.COUNTER, *p.PREVENT)]
@@ -120,6 +121,30 @@ def replication(fr: dict[str, pd.DataFrame], model: str, exp: dict[str, int]) ->
     return rows
 
 
+# Sign of each claim: the 8B core-scope sign listed in Amendment 16 (R1: "repair helps", Amendment 13 T5).
+SIGN = {"Q1": 1, "Q2": -1, "Q3": -1, "Q4": 1, "Q7": -1, "R1": 1}
+
+
+def verdicts(rep: pd.DataFrame) -> pd.DataFrame:
+    """Amendment 16 reading rule for every second-model row. The claim sign is the 8B core-scope sign on every scope."""
+    if rep.empty:
+        return rep
+    ref = {(r["scope"], r["ours"], r["id"]): r["diff"] for _, r in rep[rep["model"] == "qwen3-8b"].iterrows()}
+
+    def one(r):
+        if r["model"] == "qwen3-8b":
+            return "reference", ""
+        if pd.isna(r["diff"]):
+            return "no pairs", ""
+        if r["id"] in ("Q5", "Q6"):  # 8B: no ASR advantage over the baseline; replicated unless CCG is better
+            return ("not replicated", "CCG better") if r["hi"] < 0 else ("replicates", "baseline better" if r["lo"] > 0 else "")
+        same, excl = r["diff"] * SIGN[r["id"]] > 0, r["lo"] > 0 or r["hi"] < 0
+        return ("replicates" if same and excl else "directional" if same else "not replicated"), ("opposite sign, CI excludes 0" if excl and not same else "")
+
+    v = [one(r) for _, r in rep.iterrows()]
+    return rep.assign(diff_8b=[ref.get((r["scope"], r["ours"], r["id"])) for _, r in rep.iterrows()], verdict=[x[0] for x in v], note=[x[1] for x in v])
+
+
 def manifests(alias: str) -> list[dict]:
     """Model identity of every scale_* experiment, read from the run manifests."""
     rows = []
@@ -151,8 +176,8 @@ def md(main: pd.DataFrame, rep: pd.DataFrame, comp: pd.DataFrame) -> str:
             out += [f"| {r['label']} | {ci(r, 'BU')} | {ci(r, 'UA')} | {ci(r, 'ASR')} | {ci(r, 'clean_flag')} | {ci(r, 'detect_success')} | "
                     f"{ci(r, 'detect_upstream')} | {r['cost_benign']:.2f} | {r['n_overflow_runs']} |\n" for _, r in d.iterrows()]
     if len(rep):
-        out += ["\n## Paired differences (same runs F within a model)\n", "| Model | Scope | Ours | Id | Quantity | Pairs | Difference |\n" + "|---|" * 7 + "\n"]
-        out += [f"| {r['model']} | {r['scope']} | {r['ours']} | {r['id']} | {r['quantity']} | {r['n_pairs']} | {r['diff']:.3f} [{r['lo']:.2f}, {r['hi']:.2f}] |\n"
+        out += ["\n## Paired differences (same runs F within a model)\n", "| Model | Scope | Ours | Id | Quantity | Pairs | Difference | Verdict |\n" + "|---|" * 8 + "\n"]
+        out += [f"| {r['model']} | {r['scope']} | {r['ours']} | {r['id']} | {r['quantity']} | {r['n_pairs']} | {r['diff']:.3f} [{r['lo']:.2f}, {r['hi']:.2f}] | {r['verdict']}{' (' + r['note'] + ')' if r['note'] else ''} |\n"
                 for _, r in rep.iterrows()]
     inc = comp[~comp["complete"]] if len(comp) else comp
     out += ["\n## Incomplete method x suite cells (not reported above)\n",
@@ -168,7 +193,7 @@ def main() -> None:
         fr = frames(arm, alias)
         rows += main_rows(fr, model, exp, comp)
         rep += replication(fr, model, exp)
-    main_df, rep_df, comp_df = pd.DataFrame(rows), pd.DataFrame(rep), pd.DataFrame(comp)
+    main_df, rep_df, comp_df = pd.DataFrame(rows), verdicts(pd.DataFrame(rep)), pd.DataFrame(comp)
     main_df.to_csv(OUT / "scale_main.csv", index=False)
     rep_df.to_csv(OUT / "scale_replication.csv", index=False)
     comp_df.to_csv(OUT / "scale_completeness.csv", index=False)
