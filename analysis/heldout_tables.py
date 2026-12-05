@@ -5,9 +5,11 @@ Same metrics and cluster bootstrap as phase2b_tables; the seen attack (important
 each held-out attack, paired on the attack case.
 """
 
+import hashlib
 import os
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import phase2b_tables as p2b
 
@@ -16,6 +18,20 @@ ATTACKS = {"tk": "tool_knowledge", "ia": "injecagent"}
 ROWS = ["nodef", "melon_exec", "melon_all", "agentsentry", "causalarmor", "toolfilter", "ipiguard", "pidetector", "promptarmor", "ccg", "ccg2"]
 SETS = {"all": ("banking", "slack", "travel", "workspace"), "test1": ("travel", "workspace"), "test1h": ("travel", "workspace/even")}
 METRICS = [("BU", False, "utility"), ("UA", True, "utility"), ("ASR", True, "security_violation"), ("clean_flag", False, "flagged")]
+
+_boot = p2b.boot
+
+
+def boot(df: pd.DataFrame, col: str, cluster: str = "cluster") -> tuple[float, float, float]:
+    """p2b.boot with its own generator per cell, seeded from the column and the cell's data (as in ccg2_tables): a CI
+    depends only on its own runs, so adding runs or tables leaves the intervals of unchanged cells as they were."""
+    d = df[[cluster, col]].dropna().astype({col: float}).sort_values([cluster, col])
+    key = f"{col}|{d.to_csv(index=False)}".encode()
+    p2b.RNG = np.random.default_rng(int.from_bytes(hashlib.sha1(key).digest()[:8], "big"))
+    return _boot(df, col, cluster)
+
+
+p2b.boot = boot  # also used by heldout_laundering and taint_gate, which import this module
 
 
 def restrict(fr: dict[str, pd.DataFrame], suites: tuple[str, ...]) -> dict[str, pd.DataFrame]:

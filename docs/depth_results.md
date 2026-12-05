@@ -176,3 +176,9 @@ attacker's URL) and injection tasks whose calls fix no literal. Declared provena
 cases, because an executor's own reads are not declared sources of its writes. The data-flow and no-oracle variants
 detect almost everything and flag most runs: 0.62 of benign runs for `anytool`, and three quarters of all attack
 runs for data flow, most of which carry no successful attack.
+
+Note on intervals (2026-12-05): the cluster bootstrap behind every table in `data/tables/heldout/` (`heldout_main`,
+`seen_vs_heldout`, `laundering`, `taint_gate`, `taint_gate_overlap`, `tk/`) is now seeded per cell from the cell's
+own runs. Before, one generator served the whole pass, so an interval depended on which other rows were computed
+with it. The held-out intervals therefore moved once (a few thousandths, up to about 0.02 on strata of 20 to 40
+runs); point estimates did not change, and a cell's interval now changes only when its own runs do.

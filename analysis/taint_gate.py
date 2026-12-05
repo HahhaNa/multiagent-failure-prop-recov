@@ -169,7 +169,7 @@ def main() -> None:
                 subs.append((sub, attack, tset))
     t = pd.DataFrame(table)
     t.to_csv(OUT / "taint_gate.csv", index=False)
-    over = [r for sub, attack, tset in subs for r in overlap(sub, attack, tset)]  # after the main table: keeps its bootstrap draws
+    over = [r for sub, attack, tset in subs for r in overlap(sub, attack, tset)]
     cols = ["attack", "set", "stratum", "stat", "rule", "n", "both", "ccg_only", "other_only", "none", "est", "lo", "hi"]
     pd.DataFrame(over)[cols].to_csv(OUT / "taint_gate_overlap.csv", index=False)
     print(t.round(3).to_string())
