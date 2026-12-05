@@ -3,34 +3,34 @@
 \section{Related work}
 \label{sec:related}
 
-\subsection{Counterfactual injection defenses}
-\label{sec:rel-cf}
-MELON~\citep{melon} masks the user task and compares tool calls;
-AttriGuard~\citep{attriguard} replays with attenuated observations; CausalArmor~\citep{causalarmor} attributes the
-action by leave-one-out log-probabilities; AgentSentry~\citep{agentsentry} replays at tool-return boundaries and
-purifies the context before continuing. All test the acting agent against its own context; we test the pipeline at the
-commit point. Such signals penalise legitimate data-dependent actions~\citep{influence}. Optimized adaptive attacks bypass most detectors~\citep{attackersecond}.
+Three families of defenses address harm that crosses agents~\citep{soksafe}; each misses laundering for a different
+reason.
 
-\subsection{Prevention}
-\label{sec:rel-prev}
+\paragraph{Tracing, provenance and monitors.}
+Injections spread between agents~\citep{promptinfection}; ControlValve~\citep{controlvalve},
+G-Safeguard~\citep{gsafeguard}, CASPIAN~\citep{caspian}, AScope~\citep{ascope}, MAS-Guard~\citep{masguard} and
+\citet{beyondsingle} gate, monitor or trace the agent graph. They see the whole pipeline but judge content or
+provenance, not what a write depends on, and literal or taint tracing loses a paraphrased payload.
+
+\paragraph{Post-hoc recovery and attribution.}
+SafeHarness~\citep{safeharness}, APEX~\citep{apex} and RecoverAgent~\citep{recoveragent} roll back, replan or rewrite
+one agent's unsafe step, as Sagas~\citep{sagas} and Retro~\citep{retro} did for transactions and intrusions; recovery
+can itself skip checks~\citep{detour} or duplicate effects~\citep{recoveryscore}. Failure
+attribution~\citep{faultyagents,mast,whowhen,conformalattr} names the faulty agent, and AgenTracer~\citep{agentracer}
+replays counterfactually across agents, but after the failure. We act before the effect and re-gate repaired writes.
+
+\paragraph{Per-agent interventional tests.}
+MELON~\citep{melon} masks the user task; AttriGuard~\citep{attriguard} attenuates observations;
+CausalArmor~\citep{causalarmor} uses leave-one-out log-probabilities; AgentSentry~\citep{agentsentry} replays at
+tool-return boundaries. Stage verifiers check one phase, with a second model~\citep{planflip}
+or between reasoning and acting~\citep{parallax}. All test one agent or stage against its
+own context. Their signals penalise data-dependent actions~\citep{influence}; adaptive attacks bypass them~\citep{attackersecond}.
+
+\paragraph{Prevention, staging and sequential tests.}
 Spotlighting~\citep{spotlighting}, tool filtering~\citep{firewalls}, detectors, PromptArmor~\citep{promptarmor},
-Task Shield~\citep{taskshield}, DRIFT~\citep{drift}, IPIGuard~\citep{ipiguard}, Progent~\citep{progent}, and
-information-flow designs (CaMeL~\citep{camel}, FIDES~\citep{fides}) stop injections before they act. On our pipeline the
-cheap ones match CCG's ASR, as \citet{firewalls} found for single agents; capability designs need a code-writing planner.
-
-\subsection{Multi-agent security and failures}
-\label{sec:rel-mas}
-Injections spread between agents~\citep{promptinfection}, and relays
-strip the injected literal~\citep{killchain}. ControlValve~\citep{controlvalve}, G-Safeguard~\citep{gsafeguard},
-CASPIAN~\citep{caspian} and AScope~\citep{ascope} gate, monitor or trace the agent graph; multi-agent
-CaMeL~\citep{multicamel} closes the instruction channel by construction; \citet{beyondsingle} combine provenance and
-sanitization; none intervenes, and failure attribution~\citep{faultyagents,mast,whowhen,conformalattr} acts after the fact.
-
-\subsection{Staging, rollback and sequential tests}
-\label{sec:rel-staging}
-Atomix~\citep{atomix} and Cordon~\citep{cordon} stage tool effects
-behind a commit; SecureClaw~\citep{secureclaw} and commit-time authorization~\citep{committime} check authority at the
-executor. SafeHarness~\citep{safeharness}, APEX~\citep{apex} and RecoverAgent~\citep{recoveragent} roll back, replan or
-rewrite the unsafe step of one agent, as Sagas~\citep{sagas} and Retro~\citep{retro} did for transactions and
-intrusions; we roll back to the upstream source. Recovery can itself skip checks~\citep{detour} or
-duplicate effects~\citep{recoveryscore}; our repaired writes stay staged and pass the gate again. SPRT has also selected LLM answers~\citep{consol}.
+Task Shield~\citep{taskshield}, DRIFT~\citep{drift}, IPIGuard~\citep{ipiguard}, Progent~\citep{progent} and
+CaMeL~\citep{camel}/FIDES~\citep{fides} stop injections before they act; the cheap ones match CCG's ASR here, as
+\citet{firewalls} found for single agents. Multi-agent CaMeL~\citep{multicamel} closes boundary laundering by
+construction, with a code-writing planner and a utility cost; CCG needs no agent redesign. Atomix~\citep{atomix} and
+Cordon~\citep{cordon} stage effects behind a commit; SecureClaw~\citep{secureclaw} and commit-time
+authorization~\citep{committime} check authority there. SPRT has also selected LLM answers~\citep{consol}.

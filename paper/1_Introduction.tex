@@ -6,43 +6,42 @@
 \subsection{Problem}
 \label{sec:problem}
 LLM agents increasingly run as pipelines of specialised agents: one reads tools and summarises, one plans, one acts.
-A wrong intermediate result, whether an accidental error or an indirect prompt injection planted in a tool output,
-travels from agent to agent, and the last agent turns it into an irreversible external effect (a payment, an email).
-Our earlier measurements on this pipeline showed two things that shape the problem. First, once an adversarial payload
-is used, it reaches the outcome in most branches, a median of \V{ph1.stepsmin}--\V{ph1.stepsmax} steps after injection when it enters at the plan
-or the executor. Second, post-hoc recovery cannot undo such effects: in Phase~2, every recovery method, including one
-given an oracle detector, left adversarial residual harm unchanged. Defense therefore has to act \emph{before} the
-effect is committed.
+A wrong intermediate result, an accidental error or an indirect prompt injection in a tool output, enters upstream,
+is \emph{laundered} through another agent's findings or plan into the next agent's instructions, and the last agent
+turns it into an irreversible effect (a payment, an email). Our earlier measurements on this pipeline show why defense
+must act \emph{before} the effect: a used adversarial payload reaches the outcome in most branches, a median of
+\V{ph1.stepsmin}--\V{ph1.stepsmax} steps after injection at the plan or executor, and every recovery method,
+even with an oracle detector, left adversarial residual harm unchanged.
 
-\subsection{Motivation: laundering defeats agent-level tests}
+\subsection{Motivation: three families, one gap}
 \label{sec:motivation}
-The strongest recent defenses are \emph{counterfactual}: MELON~\citep{melon} re-runs the agent with the user task
-masked and flags a tool call that still appears; AgentSentry~\citep{agentsentry} replays the context at tool-return
-boundaries under several interventions; CausalArmor~\citep{causalarmor} and AttriGuard~\citep{attriguard} attribute
-the call to the user turn versus untrusted spans. All of them test the acting agent against \emph{its own} context.
-That is the right unit for a single agent, and in a pipeline it still works when the executor re-reads the
-injection itself. It fails when the executor sees only findings and a plan that already contain the attacker's goal,
-phrased as instructions it should follow. Masking the user task at the executor removes the attack together with the task, so the masked run no longer
-makes the call and the test stays silent. We call this \emph{laundering}.
-
-\paragraph{Question.} Where in a multi-agent pipeline should a counterfactual test run so that it catches laundered
-harm without flagging legitimate work, and what should happen to a flagged action?
+Multi-agent CaMeL~\citep{multicamel} calls this \emph{boundary laundering}, and relays strip the injected
+literal~\citep{killchain}. Three defense families each miss it (\S\ref{sec:related}). Tracing and monitors see the
+whole graph but do not test what an action depends on, and taint tracing loses a paraphrased payload. Recovery and
+attribution act after the effect. Per-agent counterfactual tests~\citep{melon,agentsentry,causalarmor,attriguard}
+intervene (MELON re-runs the agent with the user task masked and flags a call that still appears), but on the acting
+agent's \emph{own} context: when the executor sees only findings and a plan that already contain the attacker's goal,
+masking the task removes the attack with it, and the test stays silent. We keep the intervention of the third family,
+apply it at the scope of the first, and act before the effect.
 
 \input{Figures/Fig1_schema}
 
 \subsection{Contributions}
 \label{sec:contrib}
 \begin{enumerate}
-\item \textbf{Measurement} (\S\ref{sec:where}). In a three-agent pipeline, harm enters upstream: \V{ad.upshare} of
-successful AgentDojo-97 attacks and \V{p14.upshare} of harmful branches in a controlled 14-task set, of which
-\V{p14.laundshare} carry no injected literal downstream. Executor-level counterfactual defenses catch attacks the executor re-reads but
-miss those that reach it only through the plan or findings (MELON: \V{lnd.ii.all.nonreread.detect_melon_exec.k} of
-\V{lnd.ii.all.nonreread.detect_ccg.n}; \V{p14.melon_exec.P.out.det} of plan steps).
-\item \textbf{Method} (\S\ref{sec:design}). The counterfactual commit gate re-derives each staged write through
-the whole pipeline at the commit point, decides with a truncated SPRT whose operating characteristic we compute
-exactly (fixing a truncation error that broke the stated error rate), and repairs by rolling back to the source.
-\item \textbf{Evaluation} (\S\ref{sec:eval}). On \V{ad.nattack} AgentDojo attacks and \V{p14.nall} controlled pipeline runs, against
-four counterfactual and six prevention baselines, with pre-registered criteria and task-clustered CIs. We report
-what fails: cost, false flags, and the fact that cheap prevention matches the gate on ASR; the two fail on different
-cases and combine to \V{dep.combo.toolfilter.ASR} ASR.
+\item \textbf{Measurement} (\S\ref{sec:where}). The first measurement, by entry point and channel, of how per-agent
+counterfactual defenses fail on laundered harm. Harm enters upstream (\V{ad.upshare} of successful AgentDojo
+attacks; \V{p14.upshare} of harmful branches in a controlled 14-task set, \V{p14.laundshare} without the injected
+literal downstream), and executor-level tests miss what reaches the executor only through plan or findings (MELON:
+\V{lnd.ii.all.nonreread.detect_melon_exec.k} of \V{lnd.ii.all.nonreread.detect_ccg.n}; \V{p14.melon_exec.P.out.det}
+of plan steps).
+\item \textbf{Method} (\S\ref{sec:design}). The counterfactual commit gate, to our knowledge the first runtime
+interventional defense at pipeline scope that needs no redesign of the agents, re-derives each staged write through
+the whole pipeline, decides with a truncated SPRT whose error rates we compute exactly, and repairs by rolling back to
+the source. One mechanism covers accidental and adversarial faults (source repair beats blocking by
+\V{pair.ccg.ccg_block.accidental.utility} utility on transient faults).
+\item \textbf{Evaluation} (\S\ref{sec:eval}). \V{ad.nattack} AgentDojo attacks and \V{p14.nall} controlled runs, four
+counterfactual and six prevention baselines, pre-registered criteria, task-clustered CIs. We report what fails: cost,
+false flags, and cheap prevention matching the gate on ASR; the two fail on different cases and combine to
+\V{dep.combo.toolfilter.ASR} ASR.
 \end{enumerate}

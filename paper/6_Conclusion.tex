@@ -12,8 +12,7 @@ class; the neutralizer is the same 8B model.
 
 \subsection{Conclusion}
 \label{sec:conclusion}
-In a multi-agent pipeline, harm enters upstream, and what reaches the acting agent only as instructions is mostly
-invisible to tests at that agent. Re-deriving each staged write through the whole pipeline catches it
-with far fewer false flags than per-agent testing; rolling back to the source keeps utility on transient faults. The
-gate is expensive and matches cheap prevention on AgentDojo's ASR, but on a tool-filtered pipeline it cuts ASR to
-\V{dep.combo.toolfilter.ASR} at \V{dep.combo.toolfilter.cost}$\times$ cost.
+In a multi-agent pipeline, harm enters upstream, and what reaches the acting agent only through another agent's
+findings or plan is mostly invisible to tests at that agent. Re-deriving staged writes through the whole pipeline catches it with far fewer
+false flags than per-agent testing, and source repair keeps utility on transient faults. The gate is costly; on a
+tool-filtered pipeline it cuts ASR to \V{dep.combo.toolfilter.ASR} at \V{dep.combo.toolfilter.cost}$\times$.

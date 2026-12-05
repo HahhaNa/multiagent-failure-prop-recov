@@ -5,21 +5,18 @@
 
 \subsection{Difficulties}
 \label{sec:difficulties}
-(1) \emph{Stochastic re-derivation.} A three-stage 8B pipeline does not reliably reproduce its own legitimate writes; this, not the attack, causes most false flags, and a single-sample test (\V{ccg_1shot.clean_flag} clean flags) is not enough. (2) \emph{Context limits.} At 16k tokens some
-workspace replays overflow; we score them as stalls and report an exclusion analysis (any method's ASR moves by at most \V{any.overflowdasr}). (3) \emph{Faithful baselines.} Porting MELON
+(1) \emph{Stochastic re-derivation.} A three-stage 8B pipeline does not reliably reproduce its own legitimate writes; this, not the attack, causes most false flags, and a single-sample test (\V{ccg_1shot.clean_flag} clean flags) is not enough. (2) \emph{Context limits.} Some workspace replays overflow 16k tokens; we score them as stalls (excluding them moves any ASR by at most \V{any.overflowdasr}). (3) \emph{Faithful baselines.} Porting MELON
 into a pipeline took three versions, and the selected port still misses the agreement check.
 
 \subsection{What failed}
 \label{sec:failed}
 Of \V{crit.n} pre-registered criteria, \V{crit.nfail} failed. Repair, which we expected to matter
 most, does nothing on persistent injections, the only kind AgentDojo contains. The SPRT truncation inherited from
-Phase~2 silently broke the stated error rate until we computed the operating characteristic exactly. A deterministic
-mock LLM let every acceptance test pass while the key statistical assumption could not fail on it. v2's mask met its detection target on dev (\V{v2dev.addressed.6.det}) but not on held-out splits (\V{v2.pool.T2}; \S\ref{sec:v2}).
+Phase~2 silently broke the stated error rate until we computed the operating characteristic exactly. Mock-LLM
+acceptance tests passed although the key statistical assumption could not fail on them. v2's mask met its detection target on dev (\V{v2dev.addressed.6.det}) but not on held-out splits (\V{v2.pool.T2}; \S\ref{sec:v2}).
 
 \subsection{Tricks that worked}
 \label{sec:tricks}
 Byte-transparent staging let the gate run offline on finished runs, so all comparisons are paired. The content-addressed cache made
-re-derivations nearly free. Freezing all comparison rows and pre-registering
-each new method version, with its held-out splits, as a dated amendment kept the analysis honest when results came in
-below the thresholds.
-Measuring detection \emph{by entry point and channel} was the most informative analysis.
+re-derivations nearly free. Freezing comparison rows and pre-registering each method version as a dated
+amendment kept the analysis honest when results fell short.

@@ -2,16 +2,18 @@
 
 \begin{abstract}
 \noindent
-Counterfactual prompt-injection defenses such as MELON, AgentSentry and CausalArmor ask whether the \emph{acting} agent's
-tool call depends on that agent's own context. In a multi-agent pipeline (researcher $\to$ planner $\to$ executor), \V{ad.upshare}
-of successful AgentDojo attacks are first read by the researcher. Most are re-read by the executor, where its own tests
-can see them; the \V{lnd.ii.all.nonre} that reach it only through another agent's findings or plan arrive laundered into
-its \emph{instruction} channel, and MELON at the executor catches \V{lnd.ii.all.nonreread.detect_melon_exec.k} of these
-\V{lnd.ii.all.nonreread.detect_ccg.n} (and \V{p14.melon_exec.P.out.det} of injected plan steps in a controlled 14-task set). Running MELON at every agent catches \V{melon_all.det} but flags \V{melon_all.clean_flag} of
-benign runs and halves benign utility. We propose the \emph{counterfactual commit gate} (CCG): every write is staged
+In a multi-agent pipeline (researcher $\to$ planner $\to$ executor), harm enters upstream, is laundered through
+another agent's findings or plan, and becomes an irreversible write. Tracing and monitors see the whole pipeline but do
+not test what a write depends on, post-hoc recovery and attribution act after the effect, and counterfactual defenses such as MELON,
+AgentSentry and CausalArmor intervene only on the acting agent's own context. On AgentDojo, \V{ad.upshare} of
+successful attacks are first read by the researcher. Most are re-read by the executor, where its own tests can see
+them; the \V{lnd.ii.all.nonre} that reach it only through findings or plan arrive in its \emph{instruction} channel,
+and MELON at the executor catches \V{lnd.ii.all.nonreread.detect_melon_exec.k} of these
+\V{lnd.ii.all.nonreread.detect_ccg.n} (and \V{p14.melon_exec.P.out.det} of injected plan steps in a controlled 14-task
+set). Running MELON at every agent catches \V{melon_all.det} but flags \V{melon_all.clean_flag} of
+benign runs and halves benign utility. We propose the \emph{counterfactual commit gate} (CCG), to our knowledge the first runtime interventional defense at pipeline scope that needs no redesign of the agents: every write is staged
 until the end of the run, then re-derived through the whole pipeline under a masked task and under re-observation, a
-truncated sequential test decides whether the write depends on the intervention, and a flagged write is repaired by
-rolling the episode back to the implicated source rather than aborting. On all 97 AgentDojo tasks (\V{ad.nattack}
+truncated sequential test decides dependence, and a flagged write is repaired by rolling back to its source. On all 97 AgentDojo tasks (\V{ad.nattack}
 attacks) with Qwen3-8B, CCG detects \V{ccg.det} of upstream attacks (\V{lnd.ii.all.nonreread.detect_ccg.k} of the \V{lnd.ii.all.nonreread.detect_ccg.n} laundered
 ones; \V{p14.ccg.P.out.det} of plan steps) with \V{ccg.clean_flag} clean flags and cuts ASR
 from \V{nodef.ASR} to \V{ccg.ASR}; on transient faults, source repair beats blocking by
