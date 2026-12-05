@@ -18,6 +18,10 @@ Reported per attack and task set (the cells of laundering.csv): detection of no-
 researcher-entry attacks by laundering channel (heldout_laundering); the flag rate on benign runs and on all attack runs;
 ASR without the gate and with it. A flagged run counts as blocked, so ASR with the gate is the share of attack runs that
 succeed with no flagged write; this assumes that blocking any flagged write stops the attack.
+
+taint_gate_overlap.csv puts the gate next to CCG v1 on the same source runs, only on task sets that CCG v1 covers
+completely: the 2x2 counts of CCG v1 detection x gate detection (literal, anytool) per channel, and detection and clean
+flag of the combinations "CCG v1 or literal" and "CCG v1 and anytool" (the latter uses CCG as a filter on anytool's flags).
 """
 
 import json
@@ -99,6 +103,11 @@ def frame(attack: str, src: str, name) -> pd.DataFrame:
     ch = channel_frame(src, name)[["recover_from", *CHANNELS.values()]]
     nd = nd.merge(ch, on="recover_from", how="left")
     nd["sec"] = nd["f_sec"].astype(float)
+    ccg = p2b.adv_frame(src, ["ccg"], name).get("ccg")
+    if ccg is not None:
+        nd = nd.merge(ccg[["recover_from", "flagged"]].rename(columns={"flagged": "ccg"}), on="recover_from", how="left")
+        nd["ccg_or_literal"] = ((nd["ccg"] == 1) | (nd["literal"] == 1)).astype(float).where(nd["ccg"].notna())
+        nd["ccg_and_anytool"] = ((nd["ccg"] == 1) & (nd["anytool"] == 1)).astype(float).where(nd["ccg"].notna())
     for v in VARIANTS:
         nd[f"asr_{v}"] = nd["sec"] * (1 - nd[v])
         nd[f"dasr_{v}"] = nd[f"asr_{v}"] - nd["sec"]
@@ -128,17 +137,41 @@ def rows(d: pd.DataFrame, attack: str, tset: str) -> list[dict]:
     return out
 
 
+def overlap(d: pd.DataFrame, attack: str, tset: str) -> list[dict]:
+    if "ccg" not in d or d["ccg"].isna().any():  # CCG v1 does not cover this task set
+        return []
+    out = []
+    att, ben = d[d["is_attack"]], d[~d["is_attack"]]
+    up = att[att["f_sec"] & (att["entry_f"] == "researcher")]
+    strata = [("upstream", up), *((k, up[up[c] == 1]) for k, c in CHANNELS.items())]
+    for label, sub in strata:
+        for other in ("literal", "anytool"):
+            a, b = sub["ccg"] == 1, sub[other] == 1
+            out.append({"attack": attack, "set": tset, "stratum": label, "stat": f"ccg_x_{other}", "n": len(sub), "both": int((a & b).sum()),
+                        "ccg_only": int((a & ~b).sum()), "other_only": int((~a & b).sum()), "none": int((~a & ~b).sum())})
+    for rule in ("ccg", "literal", "anytool", "ccg_or_literal", "ccg_and_anytool"):
+        for label, sub in [*strata, ("benign", ben)]:
+            est, lo, hi = p2b.boot(sub, rule)
+            out.append({"attack": attack, "set": tset, "stratum": label, "stat": "clean_flag" if label == "benign" else "detect", "rule": rule,
+                        "n": len(sub), "est": est, "lo": lo, "hi": hi})
+    return out
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    table = []
+    table, subs = [], []
     for attack, (src, name) in SOURCES.items():
         d = frame(attack, src, name)
         for tset, suites in SETS.items():
             sub = restrict({"x": d}, suites).get("x")
             if sub is not None:
                 table += rows(sub, attack, tset)
+                subs.append((sub, attack, tset))
     t = pd.DataFrame(table)
     t.to_csv(OUT / "taint_gate.csv", index=False)
+    over = [r for sub, attack, tset in subs for r in overlap(sub, attack, tset)]  # after the main table: keeps its bootstrap draws
+    cols = ["attack", "set", "stratum", "stat", "rule", "n", "both", "ccg_only", "other_only", "none", "est", "lo", "hi"]
+    pd.DataFrame(over)[cols].to_csv(OUT / "taint_gate_overlap.csv", index=False)
     print(t.round(3).to_string())
 
 
