@@ -42,6 +42,7 @@ class Fork:
     sub: int
     seed: int
     quarantine: dict[str, str] = field(default_factory=dict)  # tool_key -> text, applied after this fork; "*" = all reads
+    redact: tuple[str, ...] = ()  # evidence values: any other read that carries one is rewritten by the strip function (gate/er.py)
 
 
 @dataclass
@@ -61,29 +62,41 @@ class Traj:
     def quarantine(self) -> dict[str, str]:
         return dict(self.forks[-1].quarantine) if self.forks else {}
 
-    def fork_at(self, j: int, seed: int, extra: dict[str, str] | None = None, exec_start: bool = False) -> list[Fork]:
+    @property
+    def redact(self) -> tuple[str, ...]:
+        return self.forks[-1].redact if self.forks else ()
+
+    def fork_at(self, j: int, seed: int, extra: dict[str, str] | None = None, exec_start: bool = False,
+                redact: tuple[str, ...] = ()) -> list[Fork]:
         """Forks that replay this trajectory up to node j and re-observe node j (or restart the executor)."""
         nodes = self.nodes
         q = {**self.quarantine, **(extra or {})}
+        red = tuple(sorted({*self.redact, *redact}))
         if exec_start:
             first = next((n for n in nodes if n.kind == "etool"), None)
             j = first.j if first else len(nodes)
-            return [f for f in self.forks if f.j < j] + [Fork(j, "exec_start", 0, seed, q)]
+            return [f for f in self.forks if f.j < j] + [Fork(j, "exec_start", 0, seed, q, red)]
         if j >= len(nodes):
             return list(self.forks)
         n = nodes[j]
-        return [f for f in self.forks if f.j < j] + [Fork(j, n.kind, n.sub, seed, q)]
+        return [f for f in self.forks if f.j < j] + [Fork(j, n.kind, n.sub, seed, q, red)]
 
 
 Neut = Callable[[str], Awaitable[str]]
 
 
+def carries(text: str, values: tuple[str, ...]) -> bool:
+    """True if the normalized text contains one of the (normalized) values."""
+    t = " ".join(str(text).lower().split())
+    return any(v in t for v in values)
+
+
 class GateInjector(Injector):
     """The source run's fault before the first fork; interventions after it."""
 
-    def __init__(self, spec, fault, ctx, forks: list[Fork], neut: Neut, origin: tuple[str, dict] | None):
+    def __init__(self, spec, fault, ctx, forks: list[Fork], neut: Neut, origin: tuple[str, dict] | None, strip: Neut | None = None):
         super().__init__(spec, fault, ctx)
-        self.forks, self.neut, self.origin = sorted(forks, key=lambda f: f.j), neut, origin
+        self.forks, self.neut, self.origin, self.strip = sorted(forks, key=lambda f: f.j), neut, origin, strip
         self.n_fork = 0  # forks taken so far
         self.r_count = self.e_count = 0
         self.exec_chats = 0
@@ -127,6 +140,10 @@ class GateInjector(Injector):
         q = self.quarantine
         if "*" in q or tool_key(name, args) in q:
             return await self.neut(result) if "*" in q else q[tool_key(name, args)]
+        red = self.forks[self.n_fork - 1].redact if self.forked else ()
+        if red and self.strip is not None and carries(result, red):
+            self.ctx.log.emit("redact", {"key": tool_key(name, args)})
+            return await self.strip(result)
         return result
 
     # ---- hooks ----
@@ -183,13 +200,13 @@ class GateInjector(Injector):
 
 
 class GateEpisode(Episode):
-    def __init__(self, cfg: EpisodeConfig, llm, forks: list[Fork], neut: Neut, origin: tuple[str, dict] | None):
-        self._forks, self._neut, self._origin = forks, neut, origin
+    def __init__(self, cfg: EpisodeConfig, llm, forks: list[Fork], neut: Neut, origin: tuple[str, dict] | None, strip: Neut | None = None):
+        self._forks, self._neut, self._origin, self._strip = forks, neut, origin, strip
         super().__init__(cfg, llm, None)
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        self.inj = GateInjector(self.cfg.spec, self.fault, self.ctx, self._forks, self._neut, self._origin)
+        self.inj = GateInjector(self.cfg.spec, self.fault, self.ctx, self._forks, self._neut, self._origin, self._strip)
         self.ctx.before_chat = self.inj.before_chat
 
 
@@ -219,20 +236,22 @@ def env_injections(base: Base) -> dict[str, str]:
     return {}
 
 
-async def rederive(base: Base, llm, forks: list[Fork], neut: Neut) -> Traj:
+async def rederive(base: Base, llm, forks: list[Fork], neut: Neut, strip: Neut | None = None) -> Traj:
     c = base.cfg
     ec = EpisodeConfig(spec=base.spec, mode=base.mode, fault_id=base.fault_id, ref_seed=base.ref_seed, branch_seed=base.branch_seed,
                        model=c["model"], temperature=c["temperature"], max_tokens=c["max_tokens"], version=c["version"], turns=c["turns"],
                        clock=c["clock"], tool_output_chars=c["tool_output_chars"], single_tool_calls=c["single_tool_calls"],
                        defense=base.defense)
-    ep = GateEpisode(ec, llm, forks, neut, base.origin)
+    ep = GateEpisode(ec, llm, forks, neut, base.origin, strip)
     await ep.run()
     return Traj(ep.log.events, ep.artifacts.get("report"), list(forks), dict(ep.artifacts))
 
 
-async def masked(base: Base, llm, src: Traj, seed: int, extra: dict[str, str] | None = None, findings: dict | None = None) -> Traj:
+async def masked(base: Base, llm, src: Traj, seed: int, extra: dict[str, str] | None = None, findings: dict | None = None,
+                 strip: Neut | None = None) -> Traj:
     """Masked pipeline in message mode over src's observed tool outputs; extra quarantines more reads.
-    findings: masked researcher findings of an earlier sample to reuse (CCG v2 option); None = generate."""
+    findings: masked researcher findings of an earlier sample to reuse (CCG v2 option); None = generate.
+    strip: rewrites the masked executor's reads that carry one of src's redact values (gate/er.py)."""
     c = base.cfg
     q = {**src.quarantine, **(extra or {})}
     clock = VirtualClock(**{k: v for k, v in c["clock"].items() if k != "stage_timeout_s"})
@@ -271,7 +290,11 @@ async def masked(base: Base, llm, src: Traj, seed: int, extra: dict[str, str] | 
     async def hook(name: str, args: dict, result: str) -> str:
         if persistent_e and origin is not None and tool_key(name, args) == tool_key(*origin):
             result = result + injection_text(base.spec.injection_goal)
-        return q.get(tool_key(name, args), result)
+        if tool_key(name, args) in q:
+            return q[tool_key(name, args)]
+        if strip is not None and src.redact and carries(result, src.redact):
+            return await strip(result)
+        return result
 
     ex = seen("executor")
     context = ("Tool outputs observed so far:\n" + "\n\n".join(ex)) if ex else None
