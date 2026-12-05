@@ -346,6 +346,20 @@ def taint_gate() -> None:
         put_int(k + ".k", round(r.est * r.n))
 
 
+def taint_overlap() -> None:
+    """CCG v1 combined with taint-gate variants, all 97 tasks (data/tables/heldout/taint_gate_overlap.csv)."""
+    t = pd.read_csv(DATA / "tables/heldout/taint_gate_overlap.csv")
+    t = t[(t.set == "all") & (t.attack == "important_instructions")]
+    for _, r in t[t.rule.notna()].iterrows():
+        k = f"tgo.{r.rule}.{r.stratum}.{r.stat}"
+        put(k, r.est, 2, r.lo, r.hi)
+        put_int(k + ".k", round(r.est * r.n))
+        put_int(k + ".n", int(r.n))
+    for _, r in t[t.rule.isna()].iterrows():
+        for c in ("both", "ccg_only", "other_only", "none"):
+            put_int(f"tgo.{r.stat}.{r.stratum}.{c}", int(r[c]))
+
+
 def laundering() -> None:
     """How upstream-entry attacks reach the executor, per channel (data/tables/heldout/laundering.csv)."""
     t = pd.read_csv(DATA / "tables/heldout/laundering.csv").dropna(subset=["est"])
@@ -366,6 +380,7 @@ def main() -> None:
     heldout()
     laundering()
     taint_gate()
+    taint_overlap()
     ccg2()
     implementation()
     agentdojo()
