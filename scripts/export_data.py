@@ -1,4 +1,5 @@
-"""Export run outputs into data/: per-run summary table and compressed full traces."""
+"""Export run outputs into data/: per-run summary tables, compressed full traces (Phase 1) and compact per-run
+summaries of the gate and baseline experiments (Phase 2b onward, data/phase2b/<exp>.csv.gz)."""
 
 import argparse
 import json
@@ -34,6 +35,35 @@ def recover_from(run_dir: str, root: Path) -> str:
 
 P2_DROP = ("transcripts",)
 
+# Phase 2b onward: gate and baseline runs, their sources, held-out, second-model and combination experiments.
+GATE_PREFIX = ("gate_", "base_", "ho_", "scale_", "depth_")
+GATE_SRC = ("adv_nodef", "advtc_nodef", "a2_nodef")
+GATE_EXTRA = ["flagged_round0", "blocked", "committed_writes", "final_overflow", "gate_live_calls", "version", "mask", "n_m",
+              "transient_signals", "er"]
+
+
+def gate_export(root: Path, out: Path, overwrite: bool) -> None:
+    """One compact CSV per experiment: summary fields plus the model alias from the manifest; traces stay in the runs root."""
+    import pandas as pd
+    from phase2b_report import KEEP, SUPERSEDED
+
+    keep = KEEP + GATE_EXTRA
+    out.mkdir(parents=True, exist_ok=True)
+    for exp in sorted(p.name for p in root.iterdir() if p.name.startswith(GATE_PREFIX) or p.name in GATE_SRC):
+        dst = out / f"{exp}.csv.gz"
+        if exp in SUPERSEDED or (dst.exists() and not overwrite):
+            continue
+        rows = []
+        for f in sorted((root / exp).glob("*/*/*/summary.json")):
+            if (f.parent / "DONE").exists() and "." not in f.parent.name:  # labeled leftovers (.incompleteN) excluded
+                s = json.loads(f.read_text())
+                r = {k: (str(s[k]) if isinstance(s.get(k), (dict, list)) else s.get(k)) for k in keep if k in s}
+                r["model"] = json.loads((f.parent / "manifest.json").read_text()).get("model_alias")
+                rows.append(r)
+        if rows:
+            pd.DataFrame(rows).to_csv(dst, index=False, compression={"method": "gzip", "mtime": 0})
+            print(exp, len(rows), "rows")
+
 
 def p2_frame(exp: str, root: Path):
     """Phase 2 recovery / detection summaries: scalars as columns, lists and dicts as JSON strings."""
@@ -54,10 +84,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--exps", default=",".join(EXPS))
     ap.add_argument("--traces", action="store_true", help="also pack full traces (events, transcripts, artifacts, graphs, summaries, manifests)")
+    ap.add_argument("--gate", action="store_true", help="export compact per-run summaries of the Phase 2b+ experiments")
+    ap.add_argument("--overwrite", action="store_true", help="with --gate: rewrite files that already exist")
     a = ap.parse_args()
     out = ROOT / "data"
     out.mkdir(exist_ok=True)
     root = runs_root()
+    if a.gate:
+        gate_export(root, out / "phase2b", a.overwrite)
+        return
     for exp in a.exps.split(","):
         if exp.startswith("p2"):
             df = p2_frame(exp, root)

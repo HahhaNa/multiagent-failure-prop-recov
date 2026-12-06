@@ -108,6 +108,12 @@ def panel_tradeoff(ax) -> None:
     ax.set_ylim(0, 1.08)
 
 
+def save(fig, path, **kw) -> None:
+    """Save without a creation date, so a rerun on the same data gives identical bytes."""
+    meta = {"CreationDate": None} if str(path).endswith(".pdf") else None
+    fig.savefig(path, metadata=meta, **kw)
+
+
 def main() -> None:
     style()
     OUT_F.mkdir(parents=True, exist_ok=True)
@@ -117,15 +123,15 @@ def main() -> None:
     panel_points(axes[1])
     fig.tight_layout(pad=0.2, w_pad=1.2)
     for ext in ("pdf", "png"):
-        fig.savefig(OUT_F / f"fig_entry_detection.{ext}", dpi=300)
-    fig.savefig(PAPER / "Figures/fig_entry_detection.pdf")
+        save(fig, OUT_F / f"fig_entry_detection.{ext}", dpi=300)
+    save(fig, PAPER / "Figures/fig_entry_detection.pdf")
     plt.close(fig)
     fig, ax = plt.subplots(figsize=(3.3, 2.25))
     panel_tradeoff(ax)
     fig.tight_layout(pad=0.2)
     for ext in ("pdf", "png"):
-        fig.savefig(OUT_F / f"fig_tradeoff.{ext}", dpi=300)
-    fig.savefig(PAPER / "Figures/fig_tradeoff.pdf")
+        save(fig, OUT_F / f"fig_tradeoff.{ext}", dpi=300)
+    save(fig, PAPER / "Figures/fig_tradeoff.pdf")
     print("figures ->", OUT_F)
 
 
