@@ -317,8 +317,8 @@ def combo(dp) -> None:
 def heldout() -> None:
     """Frozen rows on the held-out tool_knowledge template, task set test1h (data/tables/heldout)."""
     hp = DATA / "tables/heldout"
-    m = pd.read_csv(hp / "heldout_main.csv")
-    m = m[(m.set == "test1h") & m.complete].set_index("method")
+    allm = pd.read_csv(hp / "heldout_main.csv")
+    m = allm[(allm.attack == "tool_knowledge") & (allm.set == "test1h") & allm.complete].set_index("method")
     put_int("ho.nbenign", int(m.loc["nodef", "n_benign"]))
     put_int("ho.nattack", int(m.loc["nodef", "n_attack"]))
     put_int("ho.nup", int(m.loc["nodef", "upstream_n"]))
@@ -329,10 +329,39 @@ def heldout() -> None:
         put(f"ho.{k}.det", r.upstream_detect, 2, r.upstream_detect_lo, r.upstream_detect_hi)
         put(f"ho.{k}.cost", r.cost_benign, 1, r.cost_benign_lo, r.cost_benign_hi)
     s = pd.read_csv(hp / "seen_vs_heldout.csv")
-    s = s[(s.set == "test1h") & (s.metric == "detect_upstream")].set_index("method")
+    s = s[(s.attack == "tool_knowledge") & (s.set == "test1h") & (s.metric == "detect_upstream")]
+    s = s.set_index("method")
     put_int("ho.seen.nup", int(s.loc["nodef", "n_seen"]))
     for k in s.index:
         put(f"ho.seen.{k}.det", s.loc[k, "seen"], 2)
+    a = allm[(allm.attack == "tool_knowledge") & (allm.set == "all") & allm.complete].set_index("method")
+    put_int("ho.all.nattack", int(a.loc["nodef", "n_attack"]))
+    put_int("ho.all.nup", int(a.loc["nodef", "upstream_n"]))
+    for k in a.index:
+        r = a.loc[k]
+        for col, nd in (("UA", 2), ("ASR", 3), ("clean_flag", 2)):
+            put(f"ho.all.{k}.{col}", r[col], nd, r[f"{col}_lo"], r[f"{col}_hi"])
+        put(f"ho.all.{k}.det", r.upstream_detect, 2, r.upstream_detect_lo, r.upstream_detect_hi)
+        put(f"ho.all.{k}.cost", r.cost_benign, 1, r.cost_benign_lo, r.cost_benign_hi)
+        put(f"ho.all.{k}.costatt", r.cost_attack, 1, r.cost_attack_lo, r.cost_attack_hi)
+    ia = allm[(allm.attack == "injecagent") & (allm.set == "all")].set_index("method")
+    assert list(ia.index) == ["nodef"]  # below the gate: no defense rows (Amendment 14 step 3)
+    put("ia.gate", 0.10)  # pre-registered no-defense ASR gate
+    put("ia.nodef.ASR", ia.loc["nodef", "ASR"], 3, ia.loc["nodef", "ASR_lo"], ia.loc["nodef", "ASR_hi"])
+    put_int("ia.nattack", int(ia.loc["nodef", "n_attack"]))
+    assert ia.loc["nodef", "ASR"] < 0.10
+    put("hor.margin.h2", 0.20)  # pre-registered H2 detection margin
+    rd = pd.read_csv(hp / "heldout_reading.csv")
+    for _, r in rd[rd.attack == "tool_knowledge"].iterrows():
+        k = f"hor.{r.set}.{r.h}.{r.other}"
+        nd = 2 if r.h == "H2" else 3
+        put(k, r["diff"], nd, r.diff_lo, r.diff_hi)
+        put(k + ".ccg", r.ccg, nd)
+        put(k + ".other", r.other_est, nd)
+        put_int(k + ".n", int(r.n_pairs))
+    h2 = rd[(rd.attack == "tool_knowledge") & (rd.set == "all") & (rd.h == "H2") & (rd.other == "melon_exec")].iloc[0]
+    assert h2["diff"] < 0.20 < h2.diff_hi and h2.diff_lo > 0  # positive, below the margin
+    put("hor.all.H2.melon_exec.miss", 0.20 - h2["diff"], 3)
 
 
 def repair() -> None:
@@ -435,8 +464,12 @@ def taint_gate() -> None:
 def taint_overlap() -> None:
     """CCG v1 combined with taint-gate variants (data/tables/heldout/taint_gate_overlap.csv)."""
     t0 = pd.read_csv(DATA / "tables/heldout/taint_gate_overlap.csv")
-    # seen template, all tasks -> tgo.*; held-out template, v2 dev suites -> tgo.tk.dev.*
-    for pre, att, st in (("tgo", "important_instructions", "all"), ("tgo.tk.dev", "tool_knowledge", "dev")):
+    # seen template, all tasks -> tgo.*; held-out template, dev suites / all tasks -> tgo.tk.{dev,all}.*
+    for pre, att, st in (
+        ("tgo", "important_instructions", "all"),
+        ("tgo.tk.dev", "tool_knowledge", "dev"),
+        ("tgo.tk.all", "tool_knowledge", "all"),
+    ):
         t = t0[(t0.set == st) & (t0.attack == att)]
         for _, r in t[t.rule.notna()].iterrows():
             k = f"{pre}.{r.rule}.{r.stratum}.{r.stat}"

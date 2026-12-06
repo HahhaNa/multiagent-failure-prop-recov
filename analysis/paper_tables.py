@@ -36,9 +36,15 @@ CAPTIONS = {
          "pre-registered scope; the dev (banking, slack) / non-dev (travel, workspace) split is post hoc. Q1: upstream "
          "detection, ours $-$ MELON-exec; Q2: ASR, ours $-$ MELON-exec; Q3: clean flag, ours $-$ MELON-all; Q5: ASR, "
          "ours $-$ tool filter; R1: attack utility, v2 repair $-$ block.")),
+    "Tab6_heldout": ("table", "tab:heldout", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
+        ("Held-out \\texttt{tool\\_knowledge} template (Amendment 14), all \\V{ho.all.nattack} attack cases on the 97 tasks; "
+         "upstream det.\\ over the \\V{ho.all.nup} undefended successes first read by the researcher. Bottom: the pre-registered "
+         "paired reading, CCG v1 $-$ other, per task set (test 1: travel + workspace; test 2: travel + half of workspace). "
+         "H1: ASR vs no defense; H2: upstream detection, margin +\\V{hor.margin.h2}; H3: ASR, no threshold. CCG v2 is "
+         "incomplete on these tasks and omitted.")),
 }
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
-          "Tab4_ccg2": "tab_ccg2", "Tab5_scale": "tab_scale"}
+          "Tab4_ccg2": "tab_ccg2", "Tab5_scale": "tab_scale", "Tab6_heldout": "tab_heldout"}
 
 
 def wrap(name: str) -> None:
@@ -296,6 +302,45 @@ def tab_scale() -> None:
     (OUT_T / "tab_scale.tex").write_text("\n".join(lines) + "\n")
 
 
+HO_ROWS = ["nodef", "ccg", "melon_exec", "melon_all", "agentsentry", "pidetector", "promptarmor", "toolfilter", "ipiguard"]
+HO_READ = [("H1", "nodef", "H1 ASR, no defense"), ("H2", "melon_exec", "H2 det., MELON (executor)"),
+           ("H2", "agentsentry", "H2 det., AgentSentry-style"), ("H3", "toolfilter", "H3 ASR, tool filter"),
+           ("H3", "ipiguard", "H3 ASR, IPIGuard-style")]
+
+
+def tab_heldout() -> None:
+    ho = DATA / "tables/heldout"
+    m = pd.read_csv(ho / "heldout_main.csv")
+    m = m[(m.attack == "tool_knowledge") & (m.set == "all") & m.complete].set_index("method")
+    det = {"melon_exec", "melon_all", "agentsentry", "pidetector", "promptarmor", "ccg"}
+    lines = ["\\begin{tabular}{@{}lllllll@{}}", "\\toprule",
+             ("Method & BU $\\uparrow$ & UA $\\uparrow$ & ASR $\\downarrow$ & Clean flag $\\downarrow$ & Upstream det.\\ $\\uparrow$ "
+              "& Cost $\\times$ \\\\"), "\\midrule"]
+    for k in HO_ROWS:
+        r = m.loc[k]
+        flag = ci_cell(r, "clean_flag") if k in det else "--"
+        up = ci_cell(r, "upstream_detect") if k in det else "--"
+        row = [LABEL[k], ci_cell(r, "BU"), ci_cell(r, "UA"), ci_cell(r, "ASR", 3), flag, up, f"{r['cost_benign']:.1f}"]
+        lines.append(("\\rowcolor{ours} " if k == "ccg" else "") + " & ".join(row) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", "", "\\smallskip", ""]
+    rd = pd.read_csv(ho / "heldout_reading.csv")
+    rd = rd[rd.attack == "tool_knowledge"].set_index(["set", "h", "other"])
+    sets = [("all", "all 97"), ("test1", "test 1"), ("test1h", "test 2")]
+    lines += ["\\begin{tabular}{@{}lccc@{}}", "\\toprule",
+              "Reading, CCG v1 $-$ & " + " & ".join(n for _, n in sets) + " \\\\", "\\midrule"]
+    for h, other, name in HO_READ:
+        cells = []
+        for st, _ in sets:
+            x = rd.loc[(st, h, other)]
+            nd = 2 if h == "H2" else 3
+            d = f"{x['diff']:+.{nd}f}".replace("0.", ".", 1)
+            lo, hi = (f"{v:.{nd}f}".replace("0.", ".", 1) for v in (x.diff_lo, x.diff_hi))
+            cells.append(f"${d}_{{[{lo},{hi}]}}$")
+        lines.append(name + " & " + " & ".join(cells) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (OUT_T / "tab_heldout.tex").write_text("\n".join(lines) + "\n")
+
+
 def main() -> None:
     OUT_T.mkdir(parents=True, exist_ok=True)
     tab_agentdojo()
@@ -303,6 +348,7 @@ def main() -> None:
     tab_criteria()
     tab_ccg2()
     tab_scale()
+    tab_heldout()
     (PAPER / "Tables").mkdir(parents=True, exist_ok=True)
     for name in CAPTIONS:
         wrap(name)
