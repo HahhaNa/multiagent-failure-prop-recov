@@ -550,8 +550,8 @@ uv run python repair_audit.py && FPR_ER_VARIANT=noconfirm uv run python repair_e
 `FPR_TEST2_SRC` adds the held-out test-2 rows to the CCG v2 tables; `FPR_ER_VARIANT=noconfirm` selects the
 evidence-guided repair variant frozen before its test runs. `depth_replay.py` (per-call instrumentation of the CCG v1
 gate runs, `data/depth/`) replays them from the LLM request cache with 0 live calls and needs the cache in
-`~/fpr-runs/cache`. Do not run these scripts without the raw runs: some of them then write empty tables over the
-committed ones.
+`~/fpr-runs/cache`. Without the raw runs these scripts would write empty tables over the committed ones, so each
+first checks for its source experiments and exits non-zero, writing nothing, when they are missing.
 
 **Paper from `data/` only** (no GPU, no raw runs; a few seconds):
 ```bash
@@ -566,9 +566,10 @@ tectonic -X compile _main.tex     # NeurIPS format with appendix
 On a fresh clone these reproduce `numbers.tex`, the tables and the figures byte for byte. The text uses only
 `\V{key}` macros from `numbers.tex`; no number in the paper is typed by hand.
 
-**Export** of the Phase 2b–2d per-run summaries: `uv run python scripts/export_data.py --gate` (writes
-`data/phase2b/<exp>.csv.gz` for experiments not yet exported; `--overwrite` rewrites all). The v1
-experiments are also exported by `analysis/phase2b_report.py`.
+**Export** of the Phase 2b–2d per-run summaries: `uv run python scripts/export_data.py --gate --overwrite` (writes
+`data/phase2b/<exp>.csv.gz` for every source, gate and baseline experiment; without `--overwrite` only missing files).
+
+Two consecutive full reruns (tables, export, paper) leave `data/` and the paper inputs byte-identical.
 
 ## 14. Data schema
 
@@ -659,9 +660,9 @@ even-numbered workspace tasks, with the held-out template; *14-task dev/test* = 
   AgentSentry, CausalArmor and IPIGuard are re-implemented in their style, not run from released code.
 - **Context limit.** Workspace replays that overflow the 16k context count as stalls; excluding them moves any ASR by
   at most 0.002 (`adv_overflow_sensitivity.csv`).
-- **Bootstrap draws.** `analysis/phase2b_tables.py` draws all bootstrap resamples from one seeded generator, so a CI
-  endpoint can move by 0.01 when rows are added to a table; point estimates do not change. The committed tables are
-  the ones the paper quotes.
+- **Bootstrap CIs** use 10,000 cluster resamples per cell, each cell with its own generator seeded from its data, so
+  an interval does not depend on which other cells are computed. Moving to this scheme on 2026-12-05 shifted printed
+  CI endpoints by at most 0.01 once; no point estimate changed.
 - **Raw runs are not distributed.** The table scripts in §13.2 read the raw runs (traces, events, request cache),
   which stay outside the repo; `data/` holds per-run summaries and every aggregated table, from which the paper's
   numbers, tables and figures are rebuilt.
