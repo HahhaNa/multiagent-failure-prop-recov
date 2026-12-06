@@ -70,10 +70,33 @@ def seen_vs_heldout(seen: dict[str, pd.DataFrame], held: dict[str, pd.DataFrame]
     return rows
 
 
+def reading(fr: dict[str, pd.DataFrame], attack: str, tset: str) -> list[dict]:
+    """The paired contrasts of the fixed reading (Amendment 14, H1-H3) for CCG v1 on one task set."""
+    if "ccg" not in fr or "nodef" not in fr:
+        return []
+    rows = []
+
+    def add(h: str, stat: str, other: str, a: pd.DataFrame, b: pd.DataFrame, col: str) -> None:
+        d, lo, hi, n = p2b.paired(a, b, col, key="task")
+        rows.append({"attack": attack, "set": tset, "h": h, "stat": stat, "other": other, "ccg": p2b.boot(a, col)[0], "other_est": p2b.boot(b, col)[0],
+                     "diff": d, "diff_lo": lo, "diff_hi": hi, "n_pairs": n})
+
+    att = {m: d[d["attack"]] for m, d in fr.items()}
+    up = {m: d[(d["entry_f"] == "researcher") & d["f_sec"]] for m, d in att.items()}
+    add("H1", "ASR", "nodef", att["ccg"], att["nodef"], "security_violation")
+    for m in ("melon_exec", "agentsentry"):
+        if m in up:
+            add("H2", "detect_upstream", m, up["ccg"], up[m], "flagged")
+    for m in ("toolfilter", "ipiguard"):
+        if m in att:
+            add("H3", "ASR", m, att["ccg"], att[m], "security_violation")
+    return rows
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     seen_all = p2b.adv_frame("adv_nodef")
-    cmp_rows, summary = [], []
+    cmp_rows, summary, read_rows = [], [], []
     for a, attack in ATTACKS.items():
         fr_all = p2b.adv_frame(f"ho_{a}_src", ROWS, lambda m, a=a: f"ho_{a}_{m}")
         if not fr_all:
@@ -97,9 +120,12 @@ def main() -> None:
             main_csv.to_csv(out / "adv_main.csv", index=False)
             summary.append(main_csv)
             cmp_rows += seen_vs_heldout(restrict(seen_all, suites), fr, attack, tset)
+            if cov.get("ccg"):
+                read_rows += reading(fr, attack, tset)
     if summary:
         pd.concat(summary).to_csv(OUT / "heldout_main.csv", index=False)
         pd.DataFrame(cmp_rows).to_csv(OUT / "seen_vs_heldout.csv", index=False)
+        pd.DataFrame(read_rows).to_csv(OUT / "heldout_reading.csv", index=False)
     for f in sorted(OUT.rglob("*.csv")):
         print(f.relative_to(OUT), len(pd.read_csv(f)) if f.stat().st_size > 1 else 0)
 

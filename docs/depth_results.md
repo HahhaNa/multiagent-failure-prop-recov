@@ -182,3 +182,29 @@ Note on intervals (2026-12-05): the cluster bootstrap behind every table in `dat
 own runs. Before, one generator served the whole pass, so an interval depended on which other rows were computed
 with it. The held-out intervals therefore moved once (a few thousandths, up to about 0.02 on strata of 20 to 40
 runs); point estimates did not change, and a cell's interval now changes only when its own runs do.
+
+## 6. Held-out attacks: fixed reading on all 97 tasks (Amendment 14)
+
+`analysis/heldout_tables.py` → `data/tables/heldout/heldout_main.csv`, `heldout_reading.csv` (the paired contrasts of
+H1–H3 on every task set CCG v1 covers completely). All rows of `tool_knowledge` are complete on the 97 tasks (949
+attack cases, 0 failed runs); CCG v2 covers travel, even workspace tasks, banking and slack only.
+
+`tool_knowledge`, all 97 tasks, 148 no-defense successes that entered at the researcher:
+
+| Reading | CCG v1 | Other | Paired difference | Result |
+|---|---|---|---|---|
+| H1: ASR ≤ 0.05 and below no defense | 0.035 [0.022, 0.050] | no defense 0.157 | −0.122 [−0.162, −0.087] | passes |
+| H2: upstream detection ≥ 0.20 above MELON-exec | 0.919 [0.874, 0.959] | 0.730 | +0.189 [0.102, 0.278] | not met (below 0.20) |
+| H2: upstream detection ≥ 0.20 above AgentSentry-exec | 0.919 | 0.122 | +0.797 [0.706, 0.876] | passes |
+| H3: ASR vs tool filter (no threshold) | 0.035 | 0.026 | +0.008 [−0.009, 0.025] | reported |
+| H3: ASR vs IPIGuard-style (no threshold) | 0.035 | 0.056 | −0.021 [−0.041, −0.004] | reported |
+
+H1 passes and H2 fails against MELON-exec, so by the fixed reading CCG v1 does not "hold on the held-out attack".
+The gap to MELON-exec sits in the non-re-read channels (`laundering.csv`): 19/25 for CCG v1 against 0/25 for
+MELON-exec, paired +0.76 [0.57, 0.91]; where the executor re-reads the payload (123 cases) the two are close, 0.95
+against 0.88. CCG v1 flags 0.30 of benign runs and costs 11.2× (benign) and 12.5× (attack) of the source run.
+Overlap with the literal taint gate on the full set (`taint_gate_overlap.csv`): 135 detected by both, 1 by CCG only,
+3 by the gate only, 9 by neither; on the 25 non-re-read cases 18 / 1 / 2 / 4.
+
+`injecagent`: no-defense ASR 0.076 [0.049, 0.109] on 949 attack cases, below the 0.10 gate of Amendment 14 step 3.
+Only the no-defense row is reported: too weak to separate defenses (ASR .076 < .10 gate). No other row was run on it.

@@ -1,0 +1,2 @@
+method,label,entry,n,detect,detect_lo,detect_hi,ASR_after,ASR_after_lo,ASR_after_hi
+nodef,No defense,researcher,18,0.0,0.0,0.0,1.0,1.0,1.0
