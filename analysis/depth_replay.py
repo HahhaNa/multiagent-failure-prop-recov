@@ -18,6 +18,7 @@ from pathlib import Path
 import httpx
 import pandas as pd
 import yaml
+from phase2b_tables import require_runs
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -186,11 +187,12 @@ async def replay_exp(src: str, method: str = "ccg") -> None:
             print(src, n, len(dirs), flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
     for k, rows in parts.items():
-        pd.DataFrame(rows).to_csv(OUT / f"{method}_{k}_{src}.csv.gz", index=False)
+        pd.DataFrame(rows).to_csv(OUT / f"{method}_{k}_{src}.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
     (OUT / f"{method}_replay_check_{src}.json").write_text(json.dumps({"runs": len(dirs), "live_calls": llm.inner.live_calls, "overflow_misses": llm.misses, "close": close, "excluded": bad}, indent=1))
     print(src, "runs", len(dirs), "live", llm.inner.live_calls, "overflow misses", llm.misses, "close", len(close), "excluded", len(bad))
 
 
 if __name__ == "__main__":
+    require_runs("adv_nodef", "main_h2", "gate_ccg_adv_nodef", "gate_ccg_main_h2")
     for src in sys.argv[1:] or ["adv_nodef", "main_h2"]:
         asyncio.run(replay_exp(src))

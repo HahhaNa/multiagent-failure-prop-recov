@@ -4,6 +4,10 @@ Design and success criteria: `docs/phase2b_design.md` (pre-registration Amendmen
 All numbers come from `analysis/phase2b_tables.py` and `analysis/phase2b_report.py`. Full tables with 95%
 cluster-bootstrap CIs are in `data/tables/phase2b/summary.md`; the LaTeX version is in
 `data/tables/phase2b/latex/main_tables.tex`.
+On 2026-12-05 the bootstrap moved from one shared generator to one generator per cell, seeded from the cell's data,
+as the held-out and CCG v2 tables already did. The CIs in `data/tables/phase2b/`, `depth/` and `scale/` moved once
+(by at most 0.01 in every interval the paper prints; up to 0.05 on small per-suite subsets); no point estimate
+changed.
 
 Setup:
 - three-agent pipeline (researcher → planner → executor), Qwen3-8B-FP8 on vLLM;

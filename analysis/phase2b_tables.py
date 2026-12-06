@@ -4,6 +4,7 @@ Adversarial: AgentDojo-97 (adv_nodef and the gate / baseline runs over it). Acci
 the 14-task main_h2 branches. 95% CIs by cluster bootstrap over user tasks; paired differences on the same runs F.
 """
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,12 +12,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import yaml
+from common import require_runs
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = Path(os.path.expanduser(os.environ.get("FPR_RUNS", "~/fpr-runs")))
 OUT = ROOT / "data/tables/phase2b"
 B = int(os.environ.get("FPR_BOOT", "10000"))
-RNG = np.random.default_rng(0)
 OURS = os.environ.get("FPR_OURS", "ccg")  # the method version the criteria and exploratory comparisons are computed for
 
 GATES = ["ccg", "ccg_1shot", "ccg_block", "ccg_purify", "ccg_m", "ccg_ro", "ccg_mnzro", "ccg_nremove", "ccg_nz", "ccg_nz_remove"]
@@ -71,13 +72,16 @@ def overflow_flags(d: pd.DataFrame) -> pd.Series:
 
 
 def boot(df: pd.DataFrame, col: str, cluster: str = "cluster") -> tuple[float, float, float]:
-    """Mean and 95% cluster-bootstrap CI of a 0/1 or numeric column."""
+    """Mean and 95% cluster-bootstrap CI of a 0/1 or numeric column. Each cell has its own generator, seeded from the
+    column and the cell's data, so a CI depends only on its own runs, not on which other cells are computed."""
     d = df[[cluster, col]].dropna()
     if d.empty:
         return np.nan, np.nan, np.nan
+    key = f"{col}|{d.astype({col: float}).sort_values([cluster, col]).to_csv(index=False)}".encode()
+    rng = np.random.default_rng(int.from_bytes(hashlib.sha1(key).digest()[:8], "big"))
     g = d.groupby(cluster)[col].agg(["sum", "count"])
     s, n = g["sum"].to_numpy(float), g["count"].to_numpy(float)
-    idx = RNG.integers(0, len(g), size=(B, len(g)))
+    idx = rng.integers(0, len(g), size=(B, len(g)))
     est = s[idx].sum(1) / np.maximum(n[idx].sum(1), 1)
     return s.sum() / n.sum(), float(np.quantile(est, 0.025)), float(np.quantile(est, 0.975))
 
@@ -341,6 +345,7 @@ def exploratory(adv: dict[str, pd.DataFrame], acc: dict[str, pd.DataFrame]) -> N
 
 
 def main() -> None:
+    require_runs("adv_nodef", "main_h2", "gate_ccg_adv_nodef")
     OUT.mkdir(parents=True, exist_ok=True)
     adv, acc = adv_frame(), acc_frame()
     if adv:

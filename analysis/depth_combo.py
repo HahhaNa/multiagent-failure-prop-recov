@@ -9,7 +9,16 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from phase2b_tables import LABEL, adv_frame, boot, load, overflow_flags, paired, put
+from phase2b_tables import (
+    LABEL,
+    adv_frame,
+    boot,
+    load,
+    overflow_flags,
+    paired,
+    put,
+    require_runs,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data/tables/depth"
@@ -74,6 +83,7 @@ def criteria(m: str, d: pd.DataFrame, fr: dict[str, pd.DataFrame], oracle: pd.Da
 
 
 def main() -> None:
+    require_runs("adv_nodef", "depth_ccg_toolfilter_adv_nodef", "depth_ccg_ipiguard_adv_nodef")
     OUT.mkdir(parents=True, exist_ok=True)
     fr = adv_frame()
     oracle = pd.read_csv(OUT / "complement_pairs.csv")

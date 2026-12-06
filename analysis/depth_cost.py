@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from phase2b_tables import acc_frame, adv_frame, boot
+from phase2b_tables import acc_frame, adv_frame, boot, require_runs
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/depth"
@@ -158,11 +158,12 @@ def figure(comp: pd.DataFrame) -> None:
     ax.set_xlabel("gate tokens / source-run tokens")
     ax.legend(fontsize=6, frameon=False)
     fig.tight_layout()
-    fig.savefig(FIG / "cost_by_component.pdf")
+    fig.savefig(FIG / "cost_by_component.pdf", metadata={"CreationDate": None})
     fig.savefig(FIG / "cost_by_component.png", dpi=200)
 
 
 def main() -> None:
+    require_runs("adv_nodef", "main_h2", "gate_ccg_adv_nodef")
     OUT.mkdir(parents=True, exist_ok=True)
     comp, agent, rd, sprt, cover, phases = [], [], [], [], [], []
     for src in ("adv_nodef", "main_h2"):

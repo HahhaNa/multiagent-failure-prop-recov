@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from common import conditions
+from phase2b_tables import require_runs
 from repair_audit import ADV_DEV, H2_DEV, OUT, category, group, load
 
 EXPS = {"adv_dev": "gate_ccg2er_adv_dev", "h2_dev": "gate_ccg2er_h2_dev", "ho_tk": "gate_ccg2er_ho_tk", "h2_test": "gate_ccg2er_h2_test",
@@ -220,6 +221,7 @@ def paths(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    require_runs("adv_nodef", "main_h2", "gate_ccg2er_ho_tk")
     OUT.mkdir(parents=True, exist_ok=True)
     df = rows()
     if df.empty:

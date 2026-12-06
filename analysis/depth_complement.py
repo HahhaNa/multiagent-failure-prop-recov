@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from phase2b_tables import LABEL, adv_frame, boot
+from phase2b_tables import LABEL, adv_frame, boot, require_runs
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data/tables/depth"
@@ -128,15 +128,16 @@ def figures(s: pd.DataFrame, p: pd.DataFrame) -> None:
     ax.set_ylabel("ASR")
     ax.legend(fontsize=6, frameon=False)
     fig.tight_layout()
-    fig.savefig(FIG / "complement_union_asr.pdf")
+    fig.savefig(FIG / "complement_union_asr.pdf", metadata={"CreationDate": None})
     fig.savefig(FIG / "complement_union_asr.png", dpi=200)
 
 
 def main() -> None:
+    require_runs("adv_nodef", "gate_ccg_adv_nodef", "base_toolfilter_adv_nodef")
     OUT.mkdir(parents=True, exist_ok=True)
     c = case_matrix(adv_frame())
     ms = [m for m in [*METHODS, *EXTRA] if f"v_{m}" in c]
-    c.to_csv(OUT / "complement_cases.csv.gz", index=False)
+    c.to_csv(OUT / "complement_cases.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
     s = singles(c, ms)
     s.to_csv(OUT / "complement_single.csv", index=False)
     p = pairs(c, [m for m in ms if m != "nodef"])

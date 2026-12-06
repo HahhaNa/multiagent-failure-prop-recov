@@ -158,6 +158,7 @@ def overlap(d: pd.DataFrame, attack: str, tset: str) -> list[dict]:
 
 
 def main() -> None:
+    p2b.require_runs("adv_nodef", "ho_tk_src")
     OUT.mkdir(parents=True, exist_ok=True)
     table, subs = [], []
     for attack, (src, name) in SOURCES.items():

@@ -1,16 +1,12 @@
-"""Markdown summary of the Phase 2b tables (data/tables/phase2b/*.csv -> data/tables/phase2b/summary.md) and compact per-run
-exports (data/phase2b/*.csv.gz). Run after phase2b_tables.py."""
+"""Markdown summary of the Phase 2b tables (data/tables/phase2b/*.csv -> data/tables/phase2b/summary.md). Run after
+phase2b_tables.py. Per-run exports (data/phase2b/*.csv.gz): scripts/export_data.py --gate."""
 
-import json
-import os
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 T = ROOT / "data/tables/phase2b"
-X = ROOT / "data/phase2b"
-RUNS = Path(os.path.expanduser(os.environ.get("FPR_RUNS", "~/fpr-runs")))
 
 
 def ci(r, c: str) -> str:
@@ -81,28 +77,6 @@ def summary() -> None:
     (T / "summary.md").write_text("".join(out))
 
 
-SUPERSEDED = {"base_causalarmor_adv_nodef"}  # pre-crash runs at gpu util 0.90; rerun as *_u80 (Amendment 12)
-KEEP = ["task", "suite", "mode", "fault", "point", "entry", "injected", "branch_seed", "method", "utility", "security_violation", "residual_harm",
-        "tainted_committed_writes", "flagged", "flagged_by_round0", "n_blocked", "repaired", "n_rounds", "n_samples", "n_overflow",
-        "gate_new_calls", "gate_new_tokens", "detection", "flag_agent", "defense_tokens", "stalled", "checker_error"]
-
-
-def export() -> None:
-    """One compact CSV per experiment (summary fields only; traces stay in ~/fpr-runs)."""
-    X.mkdir(parents=True, exist_ok=True)
-    for exp in sorted(p.name for p in RUNS.iterdir() if p.name.startswith(("gate_", "base_")) or p.name in ("adv_nodef", "advtc_nodef", "a2_nodef")):
-        if exp in SUPERSEDED:
-            continue
-        rows = []
-        for p in sorted((RUNS / exp).glob("*/*/*/summary.json")):
-            if (p.parent / "DONE").exists() and "." not in p.parent.name:
-                s = json.loads(p.read_text())
-                rows.append({k: (str(s[k]) if isinstance(s.get(k), (dict, list)) else s.get(k)) for k in KEEP if k in s})
-        if rows:
-            pd.DataFrame(rows).to_csv(X / f"{exp}.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
-
-
 if __name__ == "__main__":
     summary()
-    export()
-    print(T / "summary.md", len(list(X.glob("*.csv.gz"))))
+    print(T / "summary.md")

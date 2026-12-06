@@ -17,7 +17,7 @@ from functools import cache
 
 import pandas as pd
 import yaml
-from common import ROOT, conditions, out_dir, runs_root
+from common import ROOT, conditions, out_dir, require_runs, runs_root
 
 from fpr.recovery.faulted import FREE_TEXT, FaultedRun, norm, sig
 from fpr.recovery.gt import CLEAN_FOR, label
@@ -81,6 +81,7 @@ def classify(name: str, args: dict, clean: list[tuple[str, dict]]) -> str:
 
 
 def main() -> None:
+    require_runs(P2["src"], P2["gt_exp"])
     cond = conditions()
     rows = []
     for p in sorted((runs_root() / P2["src"]).glob("*/*/*/summary.json")):
@@ -103,7 +104,7 @@ def main() -> None:
                          "channel": "literal (taint)" if tainted else classify(a.name, a.args, items[a.level])})
     df = pd.DataFrame(rows)
     d = out_dir("tables/phase2")
-    df.to_csv(d / "channels_artifacts.csv.gz", index=False)
+    df.to_csv(d / "channels_artifacts.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
     t = df.groupby(["family", "channel"]).size().rename("n").reset_index()
     t["share"] = t.n / t.groupby("family").n.transform("sum")
     t2 = df[~df.declared_or_taint].groupby(["family", "channel"]).size().rename("n_missed_by_union").reset_index()

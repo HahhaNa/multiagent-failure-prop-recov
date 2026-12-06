@@ -5,7 +5,7 @@ Output: data/tables/phase2/harness_comparison.{csv,md}.
 """
 
 import pandas as pd
-from common import OUT, out_dir, runs_root
+from common import OUT, out_dir, require_runs, runs_root
 
 
 def disallowed(exp: str) -> dict:
@@ -19,6 +19,7 @@ def disallowed(exp: str) -> dict:
 
 
 def main() -> None:
+    require_runs("main", "main_h2")
     rows = []
     for exp, harness in (("main", "phase 1 (empty tool message)"), ("main_h2", "fixed (error text)")):
         t = OUT / "tables" / exp

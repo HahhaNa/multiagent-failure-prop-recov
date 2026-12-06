@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from phase2b_tables import acc_frame, adv_frame, boot
+from phase2b_tables import acc_frame, adv_frame, boot, require_runs
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/depth"
@@ -159,11 +159,12 @@ def figure(shares: pd.DataFrame) -> None:
     ax.set_ylabel("clean runs flagged")
     ax.legend(fontsize=6, frameon=False)
     fig.tight_layout()
-    fig.savefig(FIG / "flags_clean_by_criterion.pdf")
+    fig.savefig(FIG / "flags_clean_by_criterion.pdf", metadata={"CreationDate": None})
     fig.savefig(FIG / "flags_clean_by_criterion.png", dpi=200)
 
 
 def main() -> None:
+    require_runs("adv_nodef", "main_h2", "gate_ccg_adv_nodef")
     OUT.mkdir(parents=True, exist_ok=True)
     shares, reasons, by_write, ex = [], [], [], []
     for src in ("adv_nodef", "main_h2"):

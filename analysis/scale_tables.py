@@ -186,6 +186,7 @@ def md(main: pd.DataFrame, rep: pd.DataFrame, comp: pd.DataFrame) -> str:
 
 
 def main() -> None:
+    p.require_runs("adv_nodef", "scale_adv_nodef")
     alias = sys.argv[1] if len(sys.argv) > 1 else CFG["model"]
     OUT.mkdir(parents=True, exist_ok=True)
     exp, comp, rows, rep = expected(), [], [], []

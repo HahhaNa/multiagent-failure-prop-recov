@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from common import conditions, runs_root
+from phase2b_tables import require_runs
 
 from fpr.gate.nodes import e2
 
@@ -219,6 +220,7 @@ def headroom() -> pd.DataFrame:
 
 
 def main() -> None:
+    require_runs("adv_nodef", "main_h2", "gate_ccg2_adv_nodef")
     OUT.mkdir(parents=True, exist_ok=True)
     df = rows()
     df.drop(columns=["key"]).sort_values(["version", "set", "task", "fault"]).to_csv(OUT / "audit_runs.csv", index=False)

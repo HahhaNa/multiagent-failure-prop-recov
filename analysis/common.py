@@ -25,6 +25,15 @@ def runs_root() -> Path:
     return Path(os.path.expanduser(os.environ.get("FPR_RUNS", cfg["runs_root"])))
 
 
+def require_runs(*exps: str, root: Path | None = None) -> None:
+    """Exit non-zero before anything is written unless the runs root holds finished runs of every experiment named:
+    without the raw runs the table scripts would write empty tables over the committed ones."""
+    root = root or runs_root()
+    missing = [e for e in exps if next((root / e).glob("*/*/*/DONE"), None) is None]
+    if missing:
+        sys.exit(f"{root}: no finished runs of {', '.join(missing)}; nothing written")
+
+
 def conditions() -> pd.DataFrame:
     fc = yaml.safe_load((ROOT / "configs/faults.yaml").read_text())
     return pd.DataFrame(fc["conditions"] + fc["controls"]).set_index("id")

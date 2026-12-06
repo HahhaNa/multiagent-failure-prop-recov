@@ -29,6 +29,7 @@ def per_run(d: pd.DataFrame, n: int) -> pd.DataFrame:
 
 
 def main() -> None:
+    T.require_runs("adv_nodef", "main_h2", "gate_ccg2d_neutral_advdev")
     F = T.load("adv_nodef")
     base = F[["run_dir", "task"]].rename(columns={"run_dir": "recover_from"})
     base["attack"] = ~base["task"].str.endswith("+none")

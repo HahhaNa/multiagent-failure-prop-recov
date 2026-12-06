@@ -38,6 +38,11 @@ P2_DROP = ("transcripts",)
 # Phase 2b onward: gate and baseline runs, their sources, held-out, second-model and combination experiments.
 GATE_PREFIX = ("gate_", "base_", "ho_", "scale_", "depth_")
 GATE_SRC = ("adv_nodef", "advtc_nodef", "a2_nodef")
+GATE_SUPERSEDED = {"base_causalarmor_adv_nodef"}  # pre-crash runs at gpu util 0.90; rerun as *_u80 (Amendment 12)
+GATE_KEEP = ["task", "suite", "mode", "fault", "point", "entry", "injected", "branch_seed", "method", "utility",
+             "security_violation", "residual_harm", "tainted_committed_writes", "flagged", "flagged_by_round0", "n_blocked",
+             "repaired", "n_rounds", "n_samples", "n_overflow", "gate_new_calls", "gate_new_tokens", "detection", "flag_agent",
+             "defense_tokens", "stalled", "checker_error"]
 GATE_EXTRA = ["flagged_round0", "blocked", "committed_writes", "final_overflow", "gate_live_calls", "version", "mask", "n_m",
               "transient_signals", "er"]
 
@@ -45,13 +50,12 @@ GATE_EXTRA = ["flagged_round0", "blocked", "committed_writes", "final_overflow",
 def gate_export(root: Path, out: Path, overwrite: bool) -> None:
     """One compact CSV per experiment: summary fields plus the model alias from the manifest; traces stay in the runs root."""
     import pandas as pd
-    from phase2b_report import KEEP, SUPERSEDED
 
-    keep = KEEP + GATE_EXTRA
+    keep = GATE_KEEP + GATE_EXTRA
     out.mkdir(parents=True, exist_ok=True)
     for exp in sorted(p.name for p in root.iterdir() if p.name.startswith(GATE_PREFIX) or p.name in GATE_SRC):
         dst = out / f"{exp}.csv.gz"
-        if exp in SUPERSEDED or (dst.exists() and not overwrite):
+        if exp in GATE_SUPERSEDED or (dst.exists() and not overwrite):
             continue
         rows = []
         for f in sorted((root / exp).glob("*/*/*/summary.json")):

@@ -56,7 +56,7 @@ Q7 = ASR, CCG − no defense. R1 = attack-case utility, `ccg2` − `ccg2_block`.
 | Q3 | −0.368 | −0.158 [−0.30, −0.02] | −0.195 [−0.32, −0.06] | replicates |
 | Q4 | +0.105 | +0.123 [+0.04, +0.23] | +0.156 [+0.06, +0.25] | replicates |
 | Q5 | +0.003 | +0.062 [+0.02, +0.10] | +0.037 [+0.02, +0.06] | replicates (baseline better) |
-| Q6 | −0.015 | +0.041 [+0.00, +0.08] | +0.024 [+0.00, +0.05] | replicates (baseline better) |
+| Q6 | −0.015 | +0.041 [+0.00, +0.08] | +0.024 [+0.00, +0.05] | replicates |
 | Q7 | −0.208 | −0.195 [−0.26, −0.14] | −0.132 [−0.18, −0.09] | replicates |
 
 **CCG v1's main claims do not hold on Qwen3-14B.** Its detection advantage over MELON-exec (Q1) shrinks from +0.306
