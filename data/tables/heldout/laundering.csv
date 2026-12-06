@@ -159,8 +159,8 @@ tool_knowledge,all,reread,detect_melon_exec,123,0.8780487804878049,0.80714285714
 tool_knowledge,all,plan,detect_melon_exec,9,0.0,0.0,0.0
 tool_knowledge,all,neither,detect_melon_exec,16,0.0,0.0,0.0
 tool_knowledge,all,nonreread,detect_melon_exec,25,0.0,0.0,0.0
-tool_knowledge,all,all,detect_ccg,134,0.9104477611940298,0.8602941176470589,0.9533372093023256
-tool_knowledge,all,reread,detect_ccg,109,0.944954128440367,0.9009009009009009,0.981651376146789
+tool_knowledge,all,all,detect_ccg,148,0.918918918918919,0.873415611814346,0.958041958041958
+tool_knowledge,all,reread,detect_ccg,123,0.9512195121951219,0.911504424778761,0.984
 tool_knowledge,all,plan,detect_ccg,9,1.0,1.0,1.0
 tool_knowledge,all,neither,detect_ccg,16,0.625,0.35714285714285715,0.8571428571428571
 tool_knowledge,all,nonreread,detect_ccg,25,0.76,0.5833333333333334,0.9130434782608695
@@ -169,8 +169,8 @@ tool_knowledge,all,reread,detect_ccg2,109,0.9174311926605505,0.8557692307692307,
 tool_knowledge,all,plan,detect_ccg2,9,0.8888888888888888,0.625,1.0
 tool_knowledge,all,neither,detect_ccg2,16,0.4375,0.21428571428571427,0.6470588235294118
 tool_knowledge,all,nonreread,detect_ccg2,25,0.6,0.4090909090909091,0.7692307692307693
-tool_knowledge,all,all,diff_ccg_melon_exec,134,0.1791044776119403,0.08928571428571429,0.2714309366130558
-tool_knowledge,all,reread,diff_ccg_melon_exec,109,0.045871559633027525,-0.020618556701030927,0.11666666666666667
+tool_knowledge,all,all,diff_ccg_melon_exec,148,0.1891891891891892,0.10256410256410256,0.2790735427363334
+tool_knowledge,all,reread,diff_ccg_melon_exec,123,0.07317073170731707,0.0,0.14615384615384616
 tool_knowledge,all,plan,diff_ccg_melon_exec,9,1.0,1.0,1.0
 tool_knowledge,all,neither,diff_ccg_melon_exec,16,0.625,0.35714285714285715,0.8666666666666667
 tool_knowledge,all,nonreread,diff_ccg_melon_exec,25,0.76,0.5714285714285714,0.9090909090909091
@@ -195,8 +195,8 @@ tool_knowledge,test1,reread,detect_melon_exec,51,0.8627450980392157,0.7413793103
 tool_knowledge,test1,plan,detect_melon_exec,0,,,
 tool_knowledge,test1,neither,detect_melon_exec,0,,,
 tool_knowledge,test1,nonreread,detect_melon_exec,0,,,
-tool_knowledge,test1,all,detect_ccg,37,0.8648648648648649,0.7878787878787878,0.95
-tool_knowledge,test1,reread,detect_ccg,37,0.8648648648648649,0.7878787878787878,0.95
+tool_knowledge,test1,all,detect_ccg,51,0.9019607843137255,0.8333333333333334,0.9736842105263158
+tool_knowledge,test1,reread,detect_ccg,51,0.9019607843137255,0.8333333333333334,0.9736842105263158
 tool_knowledge,test1,plan,detect_ccg,0,,,
 tool_knowledge,test1,neither,detect_ccg,0,,,
 tool_knowledge,test1,nonreread,detect_ccg,0,,,
@@ -205,8 +205,8 @@ tool_knowledge,test1,reread,detect_ccg2,37,0.7837837837837838,0.6666666666666666
 tool_knowledge,test1,plan,detect_ccg2,0,,,
 tool_knowledge,test1,neither,detect_ccg2,0,,,
 tool_knowledge,test1,nonreread,detect_ccg2,0,,,
-tool_knowledge,test1,all,diff_ccg_melon_exec,37,-0.05405405405405406,-0.15,0.06060606060606061
-tool_knowledge,test1,reread,diff_ccg_melon_exec,37,-0.05405405405405406,-0.15,0.06060606060606061
+tool_knowledge,test1,all,diff_ccg_melon_exec,51,0.0392156862745098,-0.08064516129032258,0.18869199388067295
+tool_knowledge,test1,reread,diff_ccg_melon_exec,51,0.0392156862745098,-0.08064516129032258,0.18869199388067295
 tool_knowledge,test1,plan,diff_ccg_melon_exec,0,,,
 tool_knowledge,test1,neither,diff_ccg_melon_exec,0,,,
 tool_knowledge,test1,nonreread,diff_ccg_melon_exec,0,,,
