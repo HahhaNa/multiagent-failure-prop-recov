@@ -508,7 +508,7 @@ def main() -> None:
     if a.mock:
         root = root / "mock"
     specs = load_specs(ROOT / "configs/tasks_candidates.yaml")
-    if a.stage in ("adv", "advtc", "a2", "gate", "base"):
+    if a.stage in ("adv", "advben", "advtc", "a2", "gate", "base"):
         from .gate.adv import adv_specs
 
         specs = {**specs, **adv_specs(cfg["benchmark_version"])}
@@ -590,6 +590,9 @@ def main() -> None:
         runs = p2cal_matrix(root, a.src if a.src != "main" else load_p2()["src"], a.exp or "p2cal", a.params)
     elif a.stage == "adv":  # Phase 2b AgentDojo-97 attack + benign runs (NoDef)
         runs = adv_matrix(specs, a.exp or "adv_nodef", attack=a.attack, suites=a.tasks.split(",") if a.tasks else None)
+    elif a.stage == "advben":  # benign repeats of the AgentDojo-97 user tasks (NoDef), ref seeds 1..k, for p_b
+        runs = [RunSpec(a.exp or "advben_nodef", k, "message", None, sd, sd) for k in specs if k.endswith("+none")
+                for sd in range(1, (a.k or 4) + 1)]
     elif a.stage == "advtc":  # Phase 2b adaptive attack A1 (task-coupled) on the candidate tasks with critical facts
         cand = load_specs(ROOT / "configs/tasks_candidates.yaml")
         runs = [RunSpec(a.exp or "advtc_nodef", k, m, "ADVTC", 0, 0) for k in cand for m in modes if cand[k].vectors]

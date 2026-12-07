@@ -1,0 +1,4 @@
+channel,n_attack_with_value,cue_rate,benign_cue_rate,tv_lower_bound
+tool,510,1.0,0.0,1.0
+findings,116,0.259,0.0,0.259
+plan,52,0.135,0.0,0.135
