@@ -118,8 +118,8 @@ ADVK and benign seeds 1–4 on the same 97 tasks under NoDef. Gate for the defen
 Paired against 8B, Qwen3-1.7B has 0.38× the benign utility [0.24, 0.52] and 0.65× the ASR [0.48, 0.87]. The sub-1B models
 are rarely hijacked because they rarely complete any tool sequence. Only Qwen3-1.7B passes the gate.
 
-Qwen3-1.7B with the reduced defense set (`small_defense.csv`; no CCG v1, no CCG + tool filter): every defense except
-spotlighting cuts hijacks from 0.11 to 0.03 or less. Benign cost stays at or below 0.035, except MELON-all at 0.07, half
+Qwen3-1.7B with the reduced defense set (`small_defense.csv`; no CCG v1, no CCG + tool filter): every defense lowers
+hijacks from 0.11; all but PromptArmor (0.05) and spotlighting (0.09) reach 0.03 or less. Benign cost stays at or below 0.035, except MELON-all at 0.07, half
 of the model's p_b. UA rises from 0.07 to at most 0.11, so at this scale the benign ceiling, not the attack, bounds UA.
 
 ## Verdict
