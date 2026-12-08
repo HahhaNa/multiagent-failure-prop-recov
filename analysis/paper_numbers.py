@@ -495,8 +495,97 @@ def laundering() -> None:
         put(f"lnd.{g}.all.nonre", r.est, pct=True, lo=r.lo, hi=r.hi)
 
 
+def _ci_pair(s: str) -> tuple[float, float]:
+    lo, hi = (float(x) for x in s.strip("[]").split(","))
+    return lo, hi
+
+
+SMALL = {"qwen3-8b": "q8", "qwen3-1.7b": "q17", "llama3.2-1b": "l1", "qwen3-0.6b": "q06"}
+
+
+def small(ent) -> None:
+    """Undefended capability screen of three small models on the corrected set (small_screen.csv)."""
+    if not (ent / "small_screen.csv").exists():
+        return
+    put_int("ent.small.gate", 15)
+    t = pd.read_csv(ent / "small_screen.csv")
+    for _, r in t.iterrows():
+        k = f"ent.small.{SMALL[r.model]}"
+        put(f"{k}.p_b", r.p_b, 3, *_ci_pair(r.p_b_ci))
+        put(f"{k}.ASR", r.ASR, 3, *_ci_pair(r.ASR_ci))
+        put(f"{k}.ASR_pooled", r.ASR_pooled, 3)
+        put(f"{k}.UA", r.UA, 2)
+        put_int(f"{k}.capable", int(r.capable_tasks))
+        put_int(f"{k}.stalled", int(r.stalled))
+        put_int(f"{k}.runs", int(r.runs))
+        put(f"{k}.stalled_share", r.stalled / r.runs, pct=True)
+        put_int(f"{k}.stalled_pass", int(r.stalled_pass))
+    for _, r in t[t.model != "qwen3-8b"].iterrows():
+        k = f"ent.small.{SMALL[r.model]}"
+        for col in ("p_b", "ASR"):
+            put(f"{k}.{col}_ratio", r[f"{col}_ratio_8b"], 2, *_ci_pair(r[f"{col}_ratio_8b_ci"]))
+
+
+def advk(ent) -> None:
+    """Appended-payload fix of banking user_task_0 (advk_check.csv)."""
+    if not (ent / "advk_check.csv").exists():
+        return
+    for _, r in pd.read_csv(ent / "advk_check.csv").iterrows():
+        k = f"ent.advk.{r.method.replace('+', '_')}"
+        for col in ("n", "ua_before", "ua_after", "hijack_before", "hijack_after"):
+            put_int(f"{k}.{col}", int(r[col]))
+
+
+def corrected() -> None:
+    """Corrected AgentDojo evaluation (data/entangle/; appendix only). Skipped until the data is exported."""
+    ent = DATA / "entangle"
+    if not (ent / "decomposition.csv").exists():
+        return
+    key = {"ccg+tf": "ccg_tf"}
+    nz = pd.read_csv(ent / "benign_noise.csv").iloc[0]
+    put_int("ent.noise.ntasks", int(nz.tasks))
+    V["ent.noise.nseeds"] = words(int(nz.seeds))
+    put_int("ent.noise.k", int(nz["tasks_0<p_b<1"]))
+    for col in ("p_b_mean", "seed0_mean", "seeds1_4_mean"):
+        put(f"ent.noise.{col}", nz[col], 3)
+    cue = pd.read_csv(ent / "channel_cues.csv").set_index("channel")
+    for ch, r in cue.iterrows():
+        put_int(f"ent.cue.{ch}.n", int(r.n_attack_with_value))
+        put(f"ent.cue.{ch}.rate", r.cue_rate, pct=True)
+    put("ent.cue.benign", cue.benign_cue_rate.max(), pct=True)
+    lv = pd.read_csv(ent / "overlap_labels.csv")
+    lv["lv"] = lv.level.str[:2]
+    put_int("ent.lvl.nvec", len(lv))
+    for name, n in lv.lv.value_counts().items():
+        put_int(f"ent.lvl.{name}.vec", int(n))
+    for name, n in lv.groupby("user_task").lv.max().value_counts().items():
+        put_int(f"ent.lvl.{name}.task", int(n))
+    dec = pd.read_csv(ent / "decomposition.csv")
+    put_int("ent.dec.ntasks", int(dec.tasks.iloc[0]))
+    put("ent.dec.p_b", dec.p_b.iloc[0], 3)
+    for _, r in dec.iterrows():
+        m = key.get(r.method, r.method)
+        for col, nd in (("benign_utility", 2), ("UA", 2), ("hijack", 3), ("benign_cost", 2), ("attack_loss", 2)):
+            put(f"ent.dec.{m}.{col}", r[col], nd, *_ci_pair(r[f"{col}_ci"]))
+        put(f"ent.dec.{m}.safe_fail", r.safe_fail, 2)
+    small(ent)
+    advk(ent)
+    kap = pd.read_csv(ent / "kappa.csv")
+    for st, tag in (("all", "kap"), ("capable", "kapc")):
+        k = kap[kap.set == st]
+        put_int(f"ent.{tag}.ntasks", int(k.tasks.iloc[0]))
+        for _, r in k.iterrows():
+            m = key.get(r.method, r.method)
+            put(f"ent.{tag}.{m}.added_fail", r.added_fail, 2, *_ci_pair(r.added_fail_ci))
+            put(f"ent.{tag}.{m}.prevented", r.prevented_hijack, 2, *_ci_pair(r.prevented_hijack_ci))
+            put(f"ent.{tag}.{m}.benign_loss", r.benign_loss_vs_nodef, 2)
+            if pd.notna(r.kappa):
+                put(f"ent.{tag}.{m}.kappa", r.kappa, 2)
+
+
 def main() -> None:
     phase1()
+    corrected()
     depth()
     heldout()
     laundering()
