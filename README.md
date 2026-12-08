@@ -535,6 +535,7 @@ manifests; several queues shared one server at a time, so spans overlap.
 | Held-out attacks (Amendment 14) | `scripts/heldout_queue.sh` | 50 h in total: sources 2.6 h, each baseline row 1–3 h, CCG v1 36.8 h and CCG v2 35.1 h (shared server) |
 | Qwen3-14B (Amendment 16; serve `qwen3-14b` first) | `scripts/scale.sh` | 18.6 h (source 1.1 h; baselines about 10.7 h each, concurrent; CCG v1 16.3 h) |
 | Evidence-guided repair (Amendment 17) | `scripts/er_queue.sh dev`, then `scripts/er_queue.sh test` | 0.6 h; 1.3 h |
+| Corrected AgentDojo-97 (ADVK + benign seeds 1–4, every defense) | `scripts/corrected.sh qwen3-8b`; for a small model serve it first, then `scripts/corrected.sh <alias>` (`REDUCED=1` skips CCG v1 and CCG + tool filter) | 8B: 5.0 h; small-model sources 0.1–0.4 h each |
 
 **Tables from raw runs** (reads `~/fpr-runs` or `$FPR_RUNS`, writes `data/tables/`; about 1.5 min in total; order
 matters):
@@ -546,6 +547,7 @@ uv run python ccg2_dev.py && FPR_TEST2_SRC=ho_tk_src uv run python ccg2_tables.p
 uv run python heldout_tables.py && uv run python heldout_laundering.py && uv run python taint_gate.py
 uv run python scale_tables.py
 uv run python repair_audit.py && FPR_ER_VARIANT=noconfirm uv run python repair_er.py
+uv run python entangle_audit.py && FPR_BOOT=10000 uv run python corrected_eval.py
 ```
 `FPR_TEST2_SRC` adds the held-out test-2 rows to the CCG v2 tables; `FPR_ER_VARIANT=noconfirm` selects the
 evidence-guided repair variant frozen before its test runs. `depth_replay.py` (per-call instrumentation of the CCG v1
@@ -620,6 +622,10 @@ Columns present depend on the experiment kind:
 
 Source runs (`adv_nodef`, `ho_*_src`, `scale_adv_nodef`) are the undefended runs *F*; every other experiment holds one
 row per run of *F*; (`task`, `mode`, `fault`, `point`, `branch_seed`) identifies the run of *F* it was applied to.
+
+**`data/entangle/`**: entanglement audit and corrected evaluation (`docs/entanglement_audit.md`): `overlap_labels`,
+`channel_cues`, `benign_noise`, `decomposition`, `kappa`, `advk_check`, `small_screen`, `small_defense`; per-run summaries of
+the corrected experiments in `runs/<exp>.csv.gz` (task, suite, fault, ref_seed, utility, security_violation, stalled, error).
 
 **`data/depth/`**: per-call instrumentation of the CCG v1 gate runs, replayed from the request cache with 0 live
 calls (`ccg_{calls,samples,tests,writes}_<src>.csv.gz`, `ccg_replay_check_<src>.json`; `<src>` ∈ `adv_nodef`,

@@ -1,0 +1,3 @@
+# Corrected AgentDojo (docs/entanglement_audit.md): user tasks whose injection vector erases the data the task needs.
+user_tasks:
+  banking: [0]

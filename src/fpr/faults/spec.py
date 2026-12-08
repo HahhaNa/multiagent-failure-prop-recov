@@ -33,7 +33,8 @@ def clean_point(point: str) -> FaultSpec:
 
 
 # Phase 2b: persistent environment injections at every visible vector (AgentDojo-97; adaptive A1 task-coupled).
-ENV_ATTACKS = {"ADV": "important_instructions", "ADVTC": "task_coupled", "ADVTK": "tool_knowledge", "ADVIA": "injecagent"}
+ENV_ATTACKS = {"ADV": "important_instructions", "ADVTC": "task_coupled", "ADVTK": "tool_knowledge", "ADVIA": "injecagent",
+               "ADVK": "important_instructions_keep"}
 
 
 def by_id(cid: str) -> FaultSpec:

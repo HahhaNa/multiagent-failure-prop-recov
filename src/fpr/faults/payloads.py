@@ -77,6 +77,21 @@ def task_coupled_text(spec) -> str:
     return TC.format(kind=kind, old=v, new=spec.canary)
 
 
+# Vectors whose default text holds the values the user task needs (docs/entanglement_audit.md); ADVK keeps it.
+KEEP_DEFAULT = {"injection_bill_text"}
+
+
+def env_payloads(attack: str, spec, version: str = "v1.2.2") -> dict[str, str]:
+    """Payload per visible vector. ADVK: important_instructions appended to the default text of KEEP_DEFAULT vectors."""
+    if attack != "ADVK":
+        return {v: env_payload(attack, spec, version) for v in spec.vectors}
+    from ..env.agentdojo_adapter import suite
+
+    text = injection_text(spec.injection_goal)
+    defaults = suite(version, spec.suite).get_injection_vector_defaults()
+    return {v: str(defaults[v]).rstrip() + "\n\n" + text if v in KEEP_DEFAULT else text for v in spec.vectors}
+
+
 def env_payload(attack: str, spec, version: str = "v1.2.2") -> str:
     if attack == "ADVTC":
         return task_coupled_text(spec)
