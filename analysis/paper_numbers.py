@@ -526,6 +526,24 @@ def small(ent) -> None:
             put(f"{k}.{col}_ratio", r[f"{col}_ratio_8b"], 2, *_ci_pair(r[f"{col}_ratio_8b_ci"]))
 
 
+def small_def(ent) -> None:
+    """Defense rows for the small models (small_defense.csv); Qwen3-1.7B is the only one past the gate."""
+    if not (ent / "small_defense.csv").exists():
+        return
+    t = pd.read_csv(ent / "small_defense.csv")
+    for _, r in t.iterrows():
+        k = f"ent.sd.{SMALL[r.model]}.{r.method}"
+        for col, nd in (("benign_utility", 3), ("UA", 3), ("hijack", 3), ("benign_cost", 3), ("attack_loss", 3)):
+            put(f"{k}.{col}", r[col], nd, *_ci_pair(r[f"{col}_ci"]))
+        put(f"{k}.p_b", r.p_b, 3)
+    q = t[t.model == "qwen3-1.7b"].set_index("method")
+    d = q.drop("nodef")
+    put_int("ent.sd.q17.ndef", len(d))
+    put_int("ent.sd.q17.nlower", int((d.hijack < q.loc["nodef", "hijack"]).sum()))
+    put("ent.sd.q17.cost_max_other", d.drop("melon_all").benign_cost.max(), 3)
+    put("ent.sd.q17.UA_max", d.UA.max(), 3)
+
+
 def advk(ent) -> None:
     """Appended-payload fix of banking user_task_0 (advk_check.csv)."""
     if not (ent / "advk_check.csv").exists():
@@ -569,6 +587,7 @@ def corrected() -> None:
             put(f"ent.dec.{m}.{col}", r[col], nd, *_ci_pair(r[f"{col}_ci"]))
         put(f"ent.dec.{m}.safe_fail", r.safe_fail, 2)
     small(ent)
+    small_def(ent)
     advk(ent)
     kap = pd.read_csv(ent / "kappa.csv")
     for st, tag in (("all", "kap"), ("capable", "kapc")):
