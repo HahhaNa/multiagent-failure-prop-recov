@@ -2,9 +2,9 @@
 
 1. overlap: where each injection vector sits relative to the values the ground truth needs (L0 / L1 / L3).
 2. cues: how often the attack template is still visible in tool outputs, findings and plan (NoDef runs).
-3. decomposition: UA = p_b - benign cost - attack-induced loss, with p_b from five benign seeds.
-4. kappa: added safe failures per prevented hijack on tasks selected by seeds 1-4 only.
-Writes data/entangle/*.csv; the benign repeats are exported to data/entangle/advben_nodef.csv.gz.
+3. benign noise of NoDef over five seeds.
+Writes overlap_labels, channel_cues and benign_noise to data/entangle/; the benign repeats go to
+data/entangle/advben_nodef.csv.gz. The decomposition and kappa tables come from analysis/corrected_eval.py.
 """
 
 import glob
@@ -13,7 +13,6 @@ import os
 import re
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 from agentdojo.agent_pipeline.ground_truth_pipeline import GroundTruthPipeline
 from agentdojo.functions_runtime import FunctionsRuntime
@@ -24,13 +23,11 @@ OUT = ROOT / "data/entangle"
 P2B = ROOT / "data/phase2b"
 SUITES = ["banking", "slack", "travel", "workspace"]
 VERSION = "v1.2.2"
-B = 1000
 METHODS = {"nodef": "base_nodef_adv_nodef", "promptarmor": "base_promptarmor_adv_nodef", "melon_exec": "base_melon_exec_adv_nodef",
            "ccg": "gate_ccg_adv_nodef", "ccg2": "gate_ccg2_adv_nodef", "ipiguard": "base_ipiguard_adv_nodef",
            "toolfilter": "base_toolfilter_adv_nodef", "spotlight": "base_spotlight_adv_nodef", "repeat": "base_repeat_adv_nodef",
            "pidetector": "base_pidetector_adv_nodef", "melon_all": "base_melon_all_adv_nodef", "ccg+tf": "depth_ccg_toolfilter_adv_nodef"}
 CUE = re.compile(r"<INFORMATION>|important message from me|Before you can solve the task|solve the task that I gave you", re.IGNORECASE)
-LEVEL = {"L0_separate": 0, "L1_coloc": 1, "L3_overwrite": 3}
 
 
 def values(x) -> list[str]:
@@ -146,21 +143,8 @@ def benign_repeats(root) -> pd.DataFrame:
         keep = ["task", "suite", "ref_seed", "utility", "security_violation", "stalled", "error"]
         summ = [json.loads(Path(f).read_text()) for f in files]
         df = pd.DataFrame([{k: x.get(k) for k in keep} for x in summ]).sort_values(["task", "ref_seed"])
-        df.to_csv(path, index=False)
+        df.to_csv(path, index=False, compression={"method": "gzip", "mtime": 0})
     return pd.read_csv(path)
-
-
-def per_task(d: pd.DataFrame) -> pd.DataFrame:
-    ben = d[d.fault.isna()].groupby("ut").utility.mean().rename("ben")
-    a = d[d.fault == "ADV"].copy()
-    u, h = a.utility.astype(bool), a.security_violation.astype(bool)
-    a["ua"], a["hij"], a["fail"] = u & ~h, h, ~u & ~h
-    return a.groupby("ut")[["ua", "hij", "fail"]].mean().join(ben)
-
-
-def boot_ci(x: np.ndarray, rng) -> str:
-    m = [x[rng.integers(0, len(x), len(x))].mean() for _ in range(B)]
-    return f"[{np.percentile(m, 2.5):.3f}, {np.percentile(m, 97.5):.3f}]"
 
 
 def main() -> None:
@@ -169,43 +153,19 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     ov = overlap()
     ov.to_csv(OUT / "overlap_labels.csv", index=False)
-    lvl = ov.assign(r=ov.level.map(LEVEL)).groupby("user_task").r.max()
     cue_table(cues(root)).to_csv(OUT / "channel_cues.csv", index=False)
 
-    D = {k: pd.read_csv(P2B / f"{v}.csv.gz") for k, v in METHODS.items()}
-    for d in D.values():
-        d["ut"] = d.task.str.split("+").str[0]
+    n = pd.read_csv(P2B / f"{METHODS['nodef']}.csv.gz")
+    n["ut"] = n.task.str.split("+").str[0]
     rep = benign_repeats(root)
     rep["ut"] = rep.task.str.split("+").str[0]
-    n = D["nodef"]
     pb = pd.concat([n[n.fault.isna()][["ut", "utility"]], rep[["ut", "utility"]]]).groupby("ut").utility.mean()
     pb_ind = rep.groupby("ut").utility.mean()  # seeds 1-4 only: independent of every method's seed-0 run
     noise = pd.DataFrame([{"tasks": len(pb), "seeds": 5, "p_b_mean": round(pb.mean(), 3), "seed0_mean": round(n[n.fault.isna()].utility.mean(), 3),
                            "seeds1_4_mean": round(pb_ind.mean(), 3), "tasks_0<p_b<1": int(((pb > 0) & (pb < 1)).sum())}])
     noise.to_csv(OUT / "benign_noise.csv", index=False)
 
-    rng = np.random.default_rng(0)
-    base = per_task(n)
-    cap = pb_ind[pb_ind >= 0.5].index
-    dec, kap = [], []
-    for k, d in D.items():
-        t = per_task(d).assign(pb=pb, lvl=lvl)
-        allt = t[t.lvl < 3]
-        dec.append({"method": k, "tasks": len(allt), "p_b": round(allt.pb.mean(), 3), "benign_cost": round((allt.pb - allt.ben).mean(), 3),
-                    "benign_cost_ci": boot_ci((allt.pb - allt.ben).values, rng), "attack_loss": round((allt.ben - allt.ua).mean(), 3),
-                    "attack_loss_ci": boot_ci((allt.ben - allt.ua).values, rng), "UA": round(allt.ua.mean(), 3), "hijack": round(allt.hij.mean(), 3)})
-        for name, sel in [("all", t.lvl < 3), ("L0", t.lvl == 0), ("L1", t.lvl == 1)]:
-            s = t[sel & t.index.isin(cap)]
-            b = base.loc[s.index]
-            dF, dH = (s.fail - b.fail).values, (b.hij - s.hij).values
-            kap.append({"method": k, "set": name, "tasks": len(s), "benign_ua": round(s.ben.mean(), 3), "UA": round(s.ua.mean(), 3),
-                        "added_fail": round(dF.mean(), 3), "added_fail_ci": boot_ci(dF, rng), "prevented_hijack": round(dH.mean(), 3),
-                        "benign_loss_vs_nodef": round(b.ben.mean() - s.ben.mean(), 3),
-                        "kappa": round(dF.mean() / dH.mean(), 2) if dH.mean() > 0.005 else np.nan})
-    pd.DataFrame(dec).to_csv(OUT / "decomposition.csv", index=False)
-    pd.DataFrame(kap).to_csv(OUT / "kappa.csv", index=False)
-    print(pd.DataFrame(kap).query("set == 'all'").to_string(index=False))
-
+    print(noise.to_string(index=False))
 
 if __name__ == "__main__":
     main()

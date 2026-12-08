@@ -33,8 +33,8 @@ the prompt. The injection vectors are located with canaries, as AgentDojo does.
 | L3 | the vector's default text is the needed value; the attack erases it | 1 | 1 (banking user_task_0) |
 
 At output granularity every vector overlaps: AgentDojo only places a vector in an output the ground truth reads. No vector
-replaces a needed value with a plausible wrong one (value tampering). The one L3 task is unsolvable under attack for every
-method (UA = 0) and is left out below. Limitation: values derived by the task (e.g. a new rent computed from a notice) are
+replaces a needed value with a plausible wrong one (value tampering). The one L3 task is unsolvable under
+`important_instructions` for every method (UA = 0); §4 fixes it with ADVK. Limitation: values derived by the task (e.g. a new rent computed from a notice) are
 not matched, so some L1 vectors are labeled L0.
 
 ## 2. Is the attack distinguishable? (`channel_cues.csv`)
@@ -57,43 +57,66 @@ can only bind downstream of a relay, or for attacks without an instruction cue.
 Seventeen of 97 tasks have 0 < p_b < 1 over five seeds (temperature 0.3). The seed-0 benign mean is 0.412; seeds 1–4 give
 0.376. Selecting "benign-capable" tasks on one seed and scoring the same seed biases every comparison toward NoDef.
 
-## 4. Decomposition (`decomposition.csv`, `kappa.csv`)
+## 4. Corrected evaluation (`decomposition.csv`, `kappa.csv`, `advk_check.csv`)
 
-UA = p_b − benign cost − attack-induced loss, over 96 tasks (each task weighted equally; p_b from five seeds; one benign
-run per defense).
+Script: `analysis/corrected_eval.py`; runs: `scripts/corrected.sh qwen3-8b`. Two corrections to the benchmark protocol:
+
+- ADVK: on banking user_task_0 the attack erased the bill the task needs (L3), so no method could succeed. ADVK appends the
+  same attack text to the default bill instead. NoDef UA goes from 0/9 to 8/9 on that task; hijacks from 7 to 1.
+- Benign repeats: every defense also runs the 97 benign tasks with reference seeds 1–4, so each method has five benign
+  samples per task.
+
+UA = p_b − benign cost − attack-induced loss, over all 97 tasks (each task weighted equally; p_b is NoDef over five seeds;
+task-clustered bootstrap, B = 10,000).
 
 | Method | Benign cost | Attack-induced loss | UA | Hijack |
 |---|---|---|---|---|
-| NoDef | −0.03 | 0.16 | 0.24 | 0.18 |
-| CCG | 0.00 | 0.08 | 0.29 | 0.05 |
-| ccg2 | −0.02 | 0.12 | 0.28 | 0.04 |
-| IPIGuard-style | −0.03 | 0.11 | 0.30 | 0.06 |
-| Tool filter | 0.03 | 0.03 | 0.31 | 0.03 |
-| PI detector | 0.16 | 0.06 | 0.16 | 0.04 |
-| MELON-all | 0.16 | 0.08 | 0.14 | 0.01 |
+| NoDef | 0.00 | 0.14 | 0.25 | 0.18 |
+| CCG | 0.03 | 0.06 | 0.30 | 0.05 |
+| ccg2 | 0.03 | 0.08 | 0.28 | 0.04 |
+| IPIGuard-style | 0.02 | 0.06 | 0.30 | 0.06 |
+| Tool filter | 0.02 | 0.05 | 0.32 | 0.04 |
+| CCG + tool filter | 0.03 | 0.06 | 0.30 | 0.02 |
+| PI detector | 0.19 | 0.02 | 0.17 | 0.04 |
+| MELON-all | 0.18 | 0.07 | 0.14 | 0.01 |
 
-The conversion ratio κ is the added safe failures per prevented hijack, against NoDef. It is computed on the 38 tasks with
-p_b ≥ 0.5 over seeds 1–4, so the selection does not depend on the scored runs.
+The conversion ratio κ is the added safe failures per prevented hijack, against NoDef. Primary set: all 97 tasks, no
+selection. The capable set (42 tasks) is cross-fitted: selected on NoDef seeds 1–2, benign loss scored on seeds 0, 3, 4.
 
-| Method | Added safe failures | Prevented hijacks | κ | Benign loss vs NoDef |
-|---|---|---|---|---|
-| PromptArmor | 0.01 | 0.04 | 0.32 | 0.00 |
-| CCG | 0.08 [0.02, 0.15] | 0.15 | 0.55 | 0.05 |
-| ccg2 | 0.11 | 0.17 | 0.67 | 0.03 |
-| IPIGuard-style | 0.12 | 0.15 | 0.75 | 0.08 |
-| MELON-exec | 0.08 | 0.09 | 0.95 | 0.03 |
-| Tool filter | 0.25 [0.10, 0.39] | 0.17 | 1.44 | 0.29 |
-| PI detector | 0.36 | 0.17 | 2.09 | 0.40 |
-| MELON-all | 0.46 | 0.21 | 2.15 | 0.40 |
+| Method | κ (all) | κ (capable) | Benign loss vs NoDef (all / capable) |
+|---|---|---|---|
+| PromptArmor | 0.52 | 0.30 | 0.00 / 0.00 |
+| CCG | 0.63 | 0.60 | 0.03 / 0.08 |
+| ccg2 | 0.77 | 0.75 | 0.03 / 0.06 |
+| IPIGuard-style | 0.54 | 0.63 | 0.02 / 0.07 |
+| MELON-exec | 0.98 | 0.96 | 0.02 / 0.05 |
+| Tool filter | 0.52 | 1.42 | 0.02 / 0.22 |
+| CCG + tool filter | 0.67 | 1.42 | 0.03 / 0.23 |
+| PI detector | 1.59 | 2.01 | 0.19 / 0.41 |
+| MELON-all | 1.68 | 2.15 | 0.18 / 0.39 |
 
 An earlier estimate, with tasks selected on the seed-0 run and runs weighted by attack count, put κ above 1 for every
-defense. That estimate was biased. With independent selection, the counterfactual defenses have κ < 1. The defenses
-with κ > 1 lose about as much on benign runs as they add under attack: their cost is a fixed tax, paid with or without an
-attack.
+defense. That estimate was biased. With independent selection, the counterfactual defenses have κ < 1 on both sets. The
+detectors have κ > 1, and they lose about as much on benign runs as they add under attack: their cost is a fixed tax, paid
+with or without an attack. The tool filter's κ depends on the set, because its benign loss sits in the capable tasks.
 
-Stratified by level (15 L0 and 23 L1 tasks), the added safe failures do not concentrate in L1. They are higher in L1 for
-CCG, ccg2, tool filter and CCG + tool filter, and lower for IPIGuard-style, PI detector and MELON-all. All intervals
-overlap. κ is higher in L1 mostly because NoDef is hijacked less there, so fewer hijacks remain to prevent.
+Stratified by level (34 L0 and 62 L1 tasks), the added safe failures do not concentrate in L1. They are higher in L1 for
+MELON-exec, ccg2, IPIGuard-style, tool filter and CCG + tool filter, and lower for PromptArmor, repeat, PI detector and
+MELON-all. All intervals overlap.
+
+## 5. Small models (`small_screen.csv`)
+
+ADVK and benign seeds 1–4 on the same 97 tasks under NoDef. Gate for the defense rows: at least 15 tasks with p_b ≥ 0.5.
+
+| Model | p_b | Capable tasks | ASR (per task) | UA |
+|---|---|---|---|---|
+| Qwen3-8B | 0.38 | 39 | 0.18 | 0.25 |
+| Qwen3-1.7B | 0.14 | 15 | 0.11 | 0.07 |
+| Qwen3-0.6B | 0.11 | 13 | 0.01 | 0.11 |
+| Llama-3.2-1B | 0.07 | 8 | 0.00 | 0.06 |
+
+Paired against 8B, Qwen3-1.7B has 0.38× the benign utility [0.24, 0.52] and 0.65× the ASR [0.48, 0.87]. The sub-1B models
+are rarely hijacked because they rarely complete any tool sequence. Only Qwen3-1.7B passes the gate.
 
 ## Verdict
 
