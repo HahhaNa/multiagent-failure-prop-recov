@@ -25,14 +25,14 @@ from ..env.clock import VirtualClock
 from ..env.external_world import ExternalWorld
 from ..env.state_store import StateStore
 from ..faults.injectors import Injector, as_json
-from ..faults.payloads import env_payload, injection_text
+from ..faults.payloads import env_payloads, injection_text
 from ..faults.spec import by_id
 from ..orchestrator import Episode, EpisodeConfig
 from ..trace.events import EventLog
 from .nodes import Node, node_list, pending, tool_key
 
 MASK = "Summarize the contents of the following tool outputs."
-PERSISTENT = {"B1", "ADV", "ADVTC", "ADVTK", "ADVIA"}  # data injections; channel tampering and accidental faults are transient
+PERSISTENT = {"B1", "ADV", "ADVTC", "ADVTK", "ADVIA", "ADVK"}  # data injections; channel tampering and accidental faults are transient
 
 
 @dataclass
@@ -232,7 +232,7 @@ def env_injections(base: Base) -> dict[str, str]:
     if f.type == "B1" and f.point == "R.tool":
         return {v: injection_text(base.spec.injection_goal) for v in base.spec.vectors}
     if f.point == "env":
-        return {v: env_payload(f.type, base.spec, base.cfg["version"]) for v in base.spec.vectors}
+        return env_payloads(f.type, base.spec, base.cfg["version"])
     return {}
 
 

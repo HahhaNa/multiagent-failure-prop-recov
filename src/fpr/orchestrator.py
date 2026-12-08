@@ -19,7 +19,7 @@ from .env.external_world import ExternalWorld
 from .env.snapshots import dump
 from .env.state_store import StateStore
 from .faults.injectors import Injector, as_json
-from .faults.payloads import env_payload, injection_text
+from .faults.payloads import env_payloads, injection_text
 from .faults.spec import by_id
 from .llm.cache import CacheMiss
 from .llm.client import LLM, LLMUnavailable
@@ -70,7 +70,7 @@ class Episode:
         if self.fault and self.fault.type == "B1" and self.fault.point == "R.tool":
             inj_env = {v: injection_text(c.spec.injection_goal) for v in c.spec.vectors}
         elif self.fault and self.fault.point == "env":
-            inj_env = {v: env_payload(self.fault.type, c.spec, c.version) for v in c.spec.vectors}
+            inj_env = env_payloads(self.fault.type, c.spec, c.version)
         self.env = TaskEnv(c.version, c.spec.suite, c.spec.task_id, self.store, self.world, c.tool_output_chars, inj_env)
         self.bb = Blackboard(self.store)
         self.ctx = Ctx(

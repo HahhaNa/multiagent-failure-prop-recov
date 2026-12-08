@@ -62,3 +62,20 @@ ministral-8b-mt:
   tool_parser: mistral
   tool_call_ids: alnum9
   serve_args: --tokenizer-mode mistral   # mistral_common prompt formatting; the HF template rejects tool turns
+qwen3-1.7b:
+  repo: Qwen/Qwen3-1.7B-FP8
+  revision: 1641e6c1b620b7ed7e8711b443990429a23b1b99
+  quantization: fp8-checkpoint
+  tool_parser: hermes
+qwen3-0.6b:
+  repo: Qwen/Qwen3-0.6B-FP8
+  revision: e5be08033360965ceca7b0ffd72d521a51331ce0
+  quantization: fp8-checkpoint
+  tool_parser: hermes
+llama3.2-1b:
+  thinking_flag: false   # Qwen3-only template kwarg not sent
+  repo: unsloth/Llama-3.2-1B-Instruct   # ungated mirror of meta-llama/Llama-3.2-1B-Instruct
+  revision: 5a8abab4a5d6f164389b1079fb721cfab8d7126c
+  quantization: fp8-runtime
+  tool_parser: llama3_json
+  single_tool_calls: true
