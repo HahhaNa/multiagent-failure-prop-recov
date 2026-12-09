@@ -15,48 +15,33 @@ RANKFONT = "\\footnotesize\\setlength{\\tabcolsep}{4pt}\\renewcommand{\\arraystr
 
 CAPTIONS = {
     "Tab1_agentdojo": ("table", "tab:agentdojo", RANKFONT,
-        ("AgentDojo v1.2.2: \\V{ad.nattack} attack cases, \\V{ad.nbenign} benign runs (Qwen3-8B, message mode). Flag: "
-        "clean runs flagged; Det.: share of the \\V{ad.nsuccup} undefended successes first read by the researcher that the "
-        "method flags; $\\times$: benign cost vs no defense; n/a: the method has no detector. Shading ranks the full methods "
-        "(\\ranklegend); no defense and ablations are unranked. CIs: \\cisrc. $^\\dagger$Includes v2's dev suites "
-        "(held-out: Table~\\ref{tab:ccg2}). Among methods that flag no more benign runs than CCG v1, it detects the most "
-        "upstream attacks; cheap prevention reaches a similar ASR at about undefended cost.")),
+        ("AgentDojo-97: \\V{ad.nattack} attack cases and \\V{ad.nbenign} benign runs (Qwen3-8B). $^\\dagger$Includes v2's "
+         "dev suites (held-out: Table~\\ref{tab:ccg2}). CIs: \\cisrc.")),
     "Tab1_agentdojo_ci": ("table*", "tab:agentdojo-ci", "\\tabfont\\setlength{\\tabcolsep}{4.5pt}",
-        ("Table~\\ref{tab:agentdojo} with 95\\% cluster-bootstrap CIs over tasks (subscripts). n/a: the method has no detector.")),
+        ("Table~\\ref{tab:agentdojo} with 95\\% cluster-bootstrap CIs over tasks.")),
     "Tab2_pipeline14": ("table", "tab:pipe", RANKFONT,
-        ("\\V{p14.ntasks}-task pipeline set (both modes; \\V{p14.n.accidental} accidental, \\V{p14.n.adversarial} adversarial, "
-        "\\V{p14.n.clean} clean runs). Flag: clean runs flagged; n/a: no detector. Clean-run cost: CCG \\V{p14.ccg.clean.cost}$\\times$, "
-        "CCG-block \\V{p14.ccg_block.clean.cost}$\\times$, MELON-exec \\V{p14.melon_exec.clean.cost}$\\times$ no defense. "
-        "Shading ranks the full methods (\\ranklegend). CIs: \\texttt{data/tables/phase2b/summary.md}. CCG v1 keeps the "
-        "most utility under both fault families, at more clean flags than the executor-level tests.")),
+        ("\\V{p14.ntasks}-task pipeline set: \\V{p14.n.accidental} accidental, \\V{p14.n.adversarial} adversarial and "
+         "\\V{p14.n.clean} clean runs. Clean-run cost: CCG \\V{p14.ccg.clean.cost}$\\times$, MELON-exec "
+         "\\V{p14.melon_exec.clean.cost}$\\times$. CIs: \\texttt{data/tables/phase2b/summary.md}.")),
     "Tab3_criteria": ("table", "tab:criteria", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
-        ("Pre-registered success criteria (fixed before any CCG run; AgentDojo-97 unless noted; S5 on the 14-task set). "
-        "Only S2 passes.")),
+        ("Pre-registered success criteria, fixed before any CCG run (S5 on the 14-task set). Only S2 passes.")),
     "Tab4_ccg2": ("table", "tab:ccg2", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
-        ("CCG v2 vs.\\ pre-registered targets. Test 1: travel + workspace (\\V{v2.t1.nattack} attacks, "
-         "\\V{v2.t1.nbenign} benign); test 2: unseen attack template, travel + half of workspace (\\V{ho.nattack} attacks); "
-         "14-task: \\V{v2.h2.ntasks} test tasks. NoDef, v1: frozen runs, same split. n/a: no detector or repair (NoDef), or not run (v1).")),
+        ("CCG v2 against its pre-registered targets on held-out splits: test 1 (travel + workspace, \\V{v2.t1.nattack} "
+         "attacks), test 2 (unseen attack template, \\V{ho.nattack} attacks) and \\V{v2.h2.ntasks} 14-task test tasks. "
+         "v1 n/a: not run.")),
     "Tab5_scale": ("table*", "tab:scale", "\\scriptsize\\setlength{\\tabcolsep}{2.5pt}",
-        ("Second model (Amendment 16): Qwen3-14B (AWQ 4-bit, one seed) with the frozen Qwen3-8B runs on the same tasks. "
-         "Top: all \\V{scm.14b.all.nodef.natt} attack cases and \\V{scm.14b.all.nodef.nben} benign runs, 14B (8B). "
-         "Bottom: paired 14B differences with 95\\% cluster-bootstrap CIs. Core (banking, slack, travel) is the "
-         "pre-registered scope; the dev (banking, slack) / non-dev (travel, workspace) split is post hoc. Q1: upstream "
-         "detection, ours $-$ MELON-exec; Q2: ASR, ours $-$ MELON-exec; Q3: clean flag, ours $-$ MELON-all; Q5: ASR, "
-         "ours $-$ tool filter; R1: attack utility, v2 repair $-$ block. n/a: no detector, or R1 for v1.")),
+        ("Second model: Qwen3-14B (AWQ 4-bit, one seed), Qwen3-8B in parentheses. Bottom: paired 14B differences; core is "
+         "the pre-registered scope, the dev/non-dev split is post hoc. Q1: upstream det., ours $-$ MELON-exec; Q2: ASR, "
+         "ours $-$ MELON-exec; Q3: clean flag, ours $-$ MELON-all; Q5: ASR, ours $-$ tool filter; R1: attack utility, "
+         "v2 repair $-$ block.")),
     "Tab6_heldout": ("table", "tab:heldout", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
-        ("Held-out \\texttt{tool\\_knowledge} template (Amendment 14), all \\V{ho.all.nattack} attack cases on the 97 tasks; "
-         "upstream det.\\ over the \\V{ho.all.nup} undefended successes first read by the researcher. Bottom: the pre-registered "
-         "paired reading, CCG v1 $-$ other, per task set (test 1: travel + workspace; test 2: travel + half of workspace). "
-         "H1: ASR vs no defense; H2: upstream detection, margin +\\V{hor.margin.h2}; H3: ASR, no threshold. CCG v2 is "
-         "incomplete on these tasks and omitted. n/a: the method has no detector.")),
+        ("Held-out \\texttt{tool\\_knowledge} template, all \\V{ho.all.nattack} attack cases. Bottom: pre-registered "
+         "paired readings, CCG v1 $-$ other (test 2: travel + half of workspace). CCG v2 is incomplete here and omitted.")),
     "Tab7_corrected": ("table*", "tab:corrected", RANKFONT,
-        ("Corrected AgentDojo evaluation (Qwen3-8B, \\texttt{important\\_instructions}, all \\V{ent.dec.ntasks} tasks, each "
-         "weighted equally; benign columns over \\V{ent.noise.nseeds} seeds). Left: UA $=$ $p_b$ $-$ benign cost $-$ "
-         "attack-induced loss, with undefended $p_b=\\V{ent.dec.p_b}$. Right: safe failures added and hijacks prevented per "
-         "task against no defense, their ratio $\\kappa$, and the benign success lost; no defense is the reference. $^\\dagger$Prevents no hijacks (ASR rises), so $\\kappa$ is undefined. Shading "
-         "ranks all defenses per column (\\ranklegend). CIs: \\texttt{data/entangle/decomposition.csv}, "
-         "\\texttt{kappa.csv}. The DeBERTa detector and MELON at every agent pay a benign tax larger than the attack loss, "
-         "and only they have $\\kappa>1$.")),
+        ("Corrected evaluation: \\V{ent.dec.ntasks} tasks weighted equally, \\V{ent.noise.nseeds} benign seeds. Left: UA "
+         "$=$ $p_b$ $-$ benign cost $-$ attack loss ($p_b=\\V{ent.dec.p_b}$). Right: per task against no defense, "
+         "$\\kappa$ $=$ added fail / prevented. $^\\dagger$ASR rises, so $\\kappa$ is undefined. CIs: "
+         "\\texttt{data/entangle/}.")),
 }
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
           "Tab4_ccg2": "tab_ccg2", "Tab5_scale": "tab_scale", "Tab6_heldout": "tab_heldout",
@@ -85,7 +70,7 @@ def ci_cell(r: pd.Series, col: str, nd: int = 2) -> str:
     return f"{v:.{nd}f}$_{{[{f(lo)},{f(hi)}]}}$"
 
 
-SHADE = ["\\fst ", "\\sed ", "\\thd "]
+SHADE = ["fst", "sed", "thd"]
 
 
 def num(v: float, nd: int = 3) -> str:
@@ -102,8 +87,9 @@ def ranks(vals: dict, up: bool, nd: int = 3) -> dict:
     return {k: 1 + sum((w > v) if up else (w < v) for w in xs.values()) for k, v in xs.items()}
 
 
-def shade(rank: int | None) -> str:
-    return SHADE[rank - 1] if rank is not None and rank <= 3 else ""
+def shade(rank: int | None, text: str) -> str:
+    """Inset rank box around a cell value (top 3 only)."""
+    return f"\\{SHADE[rank - 1]}{{{text}}}" if rank is not None and rank <= 3 else text
 
 
 def section(title: str, ncol: int) -> list[str]:
@@ -137,7 +123,7 @@ def ranked_table(header: list[str], cols: list[tuple], blocks: list[tuple], valu
                 elif v is None or pd.isna(v):
                     cells.append(NA)
                 else:
-                    cells.append((shade(rk[c].get(k)) if ranked else "") + num(v, nd))
+                    cells.append(shade(rk[c].get(k) if ranked else None, num(v, nd)))
             lines.append(" & ".join(cells) + " \\\\")
     return lines + ["\\bottomrule", "\\end{tabular}"]
 

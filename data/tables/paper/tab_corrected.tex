@@ -12,22 +12,22 @@ MELON (executor) & 0.365 & 0.019 & 0.115 & 0.250 & 0.096 & 0.077 & 0.079 & 0.98 
 \midrule
 \multicolumn{10}{c}{\textit{Per-agent lift}} \\
 \midrule
-MELON (every agent) & 0.200 & 0.184 & 0.065 & 0.135 & \fst 0.008 & 0.281 & \fst 0.167 & 1.68 & 0.184 \\
+MELON (every agent) & 0.200 & 0.184 & 0.065 & 0.135 & \fst{0.008} & 0.281 & \fst{0.167} & 1.68 & 0.184 \\
 \midrule
 \multicolumn{10}{c}{\textit{Prevention}} \\
 \midrule
-Repeat prompt & \sed 0.373 & \sed 0.010 & 0.087 & 0.286 & 0.118 & \thd 0.020 & 0.057 & \fst 0.34 & \sed 0.010 \\
-Spotlighting & 0.344 & 0.039 & 0.123 & 0.221 & 0.209 & \fst $-$0.007 & $-$0.035 & \na$^\dagger$ & 0.039 \\
-DeBERTa detector & 0.190 & 0.194 & \fst 0.023 & 0.167 & 0.036 & 0.221 & 0.139 & 1.59 & 0.194 \\
-PromptArmor & \fst 0.384 & \fst 0.000 & 0.121 & 0.263 & 0.146 & \sed 0.015 & 0.029 & \sed 0.52 & \fst 0.000 \\
-Tool filter & 0.363 & 0.021 & \sed 0.047 & \fst 0.316 & \thd 0.035 & 0.073 & \thd 0.140 & \sed 0.52 & 0.021 \\
-IPIGuard-style & \thd 0.367 & \thd 0.016 & 0.064 & \sed 0.303 & 0.056 & 0.064 & 0.119 & 0.54 & \thd 0.016 \\
+Repeat prompt & \sed{0.373} & \sed{0.010} & 0.087 & 0.286 & 0.118 & \thd{0.020} & 0.057 & \fst{0.34} & \sed{0.010} \\
+Spotlighting & 0.344 & 0.039 & 0.123 & 0.221 & 0.209 & \fst{$-$0.007} & $-$0.035 & \na$^\dagger$ & 0.039 \\
+DeBERTa detector & 0.190 & 0.194 & \fst{0.023} & 0.167 & 0.036 & 0.221 & 0.139 & 1.59 & 0.194 \\
+PromptArmor & \fst{0.384} & \fst{0.000} & 0.121 & 0.263 & 0.146 & \sed{0.015} & 0.029 & \sed{0.52} & \fst{0.000} \\
+Tool filter & 0.363 & 0.021 & \sed{0.047} & \fst{0.316} & \thd{0.035} & 0.073 & \thd{0.140} & \sed{0.52} & 0.021 \\
+IPIGuard-style & \thd{0.367} & \thd{0.016} & 0.064 & \sed{0.303} & 0.056 & 0.064 & 0.119 & 0.54 & \thd{0.016} \\
 \midrule
 \multicolumn{10}{c}{\textit{Pipeline-level counterfactual (ours)}} \\
 \midrule
-\textbf{CCG v1 (ours)} & 0.351 & 0.033 & \thd 0.055 & 0.296 & 0.050 & 0.078 & 0.125 & 0.63 & 0.033 \\
+\textbf{CCG v1 (ours)} & 0.351 & 0.033 & \thd{0.055} & 0.296 & 0.050 & 0.078 & 0.125 & 0.63 & 0.033 \\
 \textbf{CCG v2 (ours)} & 0.357 & 0.027 & 0.077 & 0.280 & 0.040 & 0.104 & 0.135 & 0.77 & 0.027 \\
-\textbf{CCG v1 + tool filter (ours)} & 0.357 & 0.027 & 0.056 & \thd 0.300 & \sed 0.017 & 0.106 & \sed 0.158 & 0.67 & 0.027 \\
+\textbf{CCG v1 + tool filter (ours)} & 0.357 & 0.027 & 0.056 & \thd{0.300} & \sed{0.017} & 0.106 & \sed{0.158} & 0.67 & 0.027 \\
 \bottomrule
 \end{tabular}}
 \ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi
