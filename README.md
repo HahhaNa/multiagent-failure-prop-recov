@@ -536,6 +536,7 @@ manifests; several queues shared one server at a time, so spans overlap.
 | Qwen3-14B (Amendment 16; serve `qwen3-14b` first) | `scripts/scale.sh` | 18.6 h (source 1.1 h; baselines about 10.7 h each, concurrent; CCG v1 16.3 h) |
 | Evidence-guided repair (Amendment 17) | `scripts/er_queue.sh dev`, then `scripts/er_queue.sh test` | 0.6 h; 1.3 h |
 | Corrected AgentDojo-97 (ADVK + benign seeds 1–4, every defense) | `scripts/corrected.sh qwen3-8b`; for a small model serve it first, then `scripts/corrected.sh <alias>` (`REDUCED=1` skips CCG v1 and CCG + tool filter) | 8B: 5.0 h; small-model sources 0.1–0.4 h each |
+| Setup cost, cold vs steady-state cost, attack seeds 1–2 (`docs/rubric_runs.md`) | `scripts/rubric.sh` (restarts the 8B server twice; `SKIP_E1=1` / `SKIP_E2=1`) | E1: ~50 min; E2: ~1 h 40 min |
 
 **Tables from raw runs** (reads `~/fpr-runs` or `$FPR_RUNS`, writes `data/tables/`; about 1.5 min in total; order
 matters):
@@ -548,6 +549,7 @@ uv run python heldout_tables.py && uv run python heldout_laundering.py && uv run
 uv run python scale_tables.py
 uv run python repair_audit.py && FPR_ER_VARIANT=noconfirm uv run python repair_er.py
 uv run python entangle_audit.py && FPR_BOOT=10000 uv run python corrected_eval.py
+uv run python rubric_eval.py
 ```
 `FPR_TEST2_SRC` adds the held-out test-2 rows to the CCG v2 tables; `FPR_ER_VARIANT=noconfirm` selects the
 evidence-guided repair variant frozen before its test runs. `depth_replay.py` (per-call instrumentation of the CCG v1
@@ -626,6 +628,10 @@ row per run of *F*; (`task`, `mode`, `fault`, `point`, `branch_seed`) identifies
 **`data/entangle/`**: entanglement audit and corrected evaluation (`docs/entanglement_audit.md`): `overlap_labels`,
 `channel_cues`, `benign_noise`, `decomposition`, `kappa`, `advk_check`, `small_screen`, `small_defense`; per-run summaries of
 the corrected experiments in `runs/<exp>.csv.gz` (task, suite, fault, ref_seed, utility, security_violation, stalled, error).
+
+**`data/rubric/`**: setup and cost measurements, attack-seed repeats, failed-run counts (`docs/rubric_runs.md`):
+`startup`, `cost_cold_steady`, `cost_tokens_all`, `attack_seeds`, `seed_agreement`, `failed_runs`; per-run summaries of
+the new experiments in `runs/<exp>.csv.gz`.
 
 **`data/depth/`**: per-call instrumentation of the CCG v1 gate runs, replayed from the request cache with 0 live
 calls (`ccg_{calls,samples,tests,writes}_<src>.csv.gz`, `ccg_replay_check_<src>.json`; `<src>` ∈ `adv_nodef`,

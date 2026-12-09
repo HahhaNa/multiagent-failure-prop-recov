@@ -1,0 +1,3 @@
+label,ready_s,weights_s,engine_init_s,compile_s,graph_capture_s
+cold_compile,86.2,5.2,57.7,14.2,4.0
+warm_compile,34.1,5.1,6.2,0.1,2.0

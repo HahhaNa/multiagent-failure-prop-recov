@@ -1,0 +1,10 @@
+method,group,n,tokens_x_steady,tokens_x_cold,replayed_call_share
+melon_exec,benign,97,1.296,1.296,0.0
+melon_exec,attack,949,1.29,1.29,0.0
+melon_exec,all,1046,1.29,1.29,0.0
+ccg,benign,97,11.109,21.477,0.146
+ccg,attack,949,13.246,27.116,0.175
+ccg,all,1046,13.048,26.593,0.172
+ccg2,benign,97,3.659,4.353,0.025
+ccg2,attack,949,5.185,6.057,0.035
+ccg2,all,1046,5.044,5.899,0.034

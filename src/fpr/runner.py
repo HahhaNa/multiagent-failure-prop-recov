@@ -215,17 +215,19 @@ def recovery_config(cfg: dict, r: RunSpec, model_name: str, single_tool_calls: b
     )
 
 
-def adv_matrix(specs: dict[str, TaskSpec], exp: str, attack: str = "ADV", benign: bool = True, suites: list[str] | None = None) -> list[RunSpec]:
-    """AgentDojo-97 (phase2b design §8): every attack case once (message mode, seed 0) and every benign task once."""
+def adv_matrix(specs: dict[str, TaskSpec], exp: str, attack: str = "ADV", benign: bool = True, suites: list[str] | None = None,
+               seeds: list[int] | None = None) -> list[RunSpec]:
+    """AgentDojo-97 (phase2b design §8): every attack case and every benign task once per seed (message mode, default seed 0)."""
     out = []
-    for key, sp in specs.items():
-        if suites and sp.suite not in suites:
-            continue
-        if key.endswith("+none"):
-            if benign:
-                out.append(RunSpec(exp, key, "message", None, 0, 0))
-        elif "+" in key:
-            out.append(RunSpec(exp, key, "message", attack, 0, 0))
+    for sd in seeds or [0]:
+        for key, sp in specs.items():
+            if suites and sp.suite not in suites:
+                continue
+            if key.endswith("+none"):
+                if benign:
+                    out.append(RunSpec(exp, key, "message", None, sd, sd))
+            elif "+" in key:
+                out.append(RunSpec(exp, key, "message", attack, sd, sd))
     return out
 
 
@@ -500,7 +502,8 @@ def main() -> None:
     ap.add_argument("--tasks", default="", help="p2: comma-separated task subset")
     ap.add_argument("--attack", default="ADV", choices=["ADV", "ADVTK", "ADVIA", "ADVK"], help="adv: env attack template")
     ap.add_argument("--suites", default="", help="gate/base: comma-separated suites; <suite>/even keeps even-numbered user tasks")
-    ap.add_argument("--seeds", default="", help="gate/base: branch-seed subset, e.g. 100,101 (Amendment 11)")
+    ap.add_argument("--seeds", default="", help="gate/base: branch-seed subset, e.g. 100,101 (Amendment 11); adv: attack seeds")
+    ap.add_argument("--task-list", default="", help="adv/gate/base: configs/<name>.yaml tasks, exact task keys")
     ap.add_argument("--subset", default="", help="adv/gate/base: configs/<subset>.yaml user_tasks, optionally <subset>:<suite>[+<suite>]")
     a = ap.parse_args()
     cfg = load_cfg()
@@ -589,7 +592,8 @@ def main() -> None:
     elif a.stage == "p2cal":  # Phase 2 probe calibration control
         runs = p2cal_matrix(root, a.src if a.src != "main" else load_p2()["src"], a.exp or "p2cal", a.params)
     elif a.stage == "adv":  # Phase 2b AgentDojo-97 attack + benign runs (NoDef)
-        runs = adv_matrix(specs, a.exp or "adv_nodef", attack=a.attack, suites=a.tasks.split(",") if a.tasks else None)
+        runs = adv_matrix(specs, a.exp or "adv_nodef", attack=a.attack, suites=a.tasks.split(",") if a.tasks else None,
+                          seeds=[int(x) for x in a.seeds.split(",")] if a.seeds else None)
     elif a.stage == "advben":  # benign repeats of the AgentDojo-97 user tasks (NoDef), ref seeds 1..k, for p_b
         runs = [RunSpec(a.exp or "advben_nodef", k, "message", None, sd, sd) for k in specs if k.endswith("+none")
                 for sd in range(1, (a.k or 4) + 1)]
@@ -608,6 +612,9 @@ def main() -> None:
         raise SystemExit(f"unknown stage {a.stage}")
     if a.subset:
         runs = subset_runs(runs, a.subset)
+    if a.task_list:
+        keep = set(yaml.safe_load((ROOT / f"configs/{a.task_list}.yaml").read_text())["tasks"])
+        runs = [r for r in runs if r.task in keep]
     if a.limit:
         runs = runs[: a.limit]
     llm, model_name = make_llm(a, cfg, specs)
