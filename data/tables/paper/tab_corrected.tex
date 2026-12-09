@@ -4,7 +4,7 @@
 \cmidrule(lr){2-6}\cmidrule(lr){7-10}
 Method & Benign util.$\uparrow$ & Benign cost$\downarrow$ & Attack loss$\downarrow$ & UA$\uparrow$ & ASR$\downarrow$ & Added fail$\downarrow$ & Prevented$\uparrow$ & $\kappa\downarrow$ & Benign loss$\downarrow$ \\
 \midrule
-No defense & 0.384 & 0.000 & 0.135 & 0.249 & 0.175 & -- & -- & -- & -- \\
+No defense & 0.384 & 0.000 & 0.135 & 0.249 & 0.175 & \multicolumn{4}{c}{\color{gray}\scriptsize reference} \\
 \midrule
 \multicolumn{10}{c}{\textit{Counterfactual tests at the acting agent}} \\
 \midrule
@@ -17,7 +17,7 @@ MELON (every agent) & 0.200 & 0.184 & 0.065 & 0.135 & \fst 0.008 & 0.281 & \fst 
 \multicolumn{10}{c}{\textit{Prevention}} \\
 \midrule
 Repeat prompt & \sed 0.373 & \sed 0.010 & 0.087 & 0.286 & 0.118 & \thd 0.020 & 0.057 & \fst 0.34 & \sed 0.010 \\
-Spotlighting & 0.344 & 0.039 & 0.123 & 0.221 & 0.209 & \fst $-$0.007 & $-$0.035 & -- & 0.039 \\
+Spotlighting & 0.344 & 0.039 & 0.123 & 0.221 & 0.209 & \fst $-$0.007 & $-$0.035 & \na$^\dagger$ & 0.039 \\
 DeBERTa detector & 0.190 & 0.194 & \fst 0.023 & 0.167 & 0.036 & 0.221 & 0.139 & 1.59 & 0.194 \\
 PromptArmor & \fst 0.384 & \fst 0.000 & 0.121 & 0.263 & 0.146 & \sed 0.015 & 0.029 & \sed 0.52 & \fst 0.000 \\
 Tool filter & 0.363 & 0.021 & \sed 0.047 & \fst 0.316 & \thd 0.035 & 0.073 & \thd 0.140 & \sed 0.52 & 0.021 \\

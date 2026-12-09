@@ -4,7 +4,7 @@
 \cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
 Method & BU$\uparrow$ & UA$\uparrow$ & ASR$\downarrow$ & Flag$\downarrow$ & Det.$\uparrow$ & $\times$$\downarrow$ \\
 \midrule
-No defense & 0.412 & 0.292 & 0.125 & -- & -- & 1.0 \\
+No defense & 0.412 & 0.292 & 0.125 & \na & \na & 1.0 \\
 \midrule
 \multicolumn{7}{c}{\textit{Tests at the acting agent}} \\
 \midrule
@@ -18,12 +18,12 @@ MELON-all & 0.216 & 0.139 & \fst 0.006 & 0.619 & \fst 0.957 & 1.4 \\
 \midrule
 \multicolumn{7}{c}{\textit{Prevention}} \\
 \midrule
-Repeat prompt & 0.330 & \sed 0.317 & 0.081 & -- & -- & 1.2 \\
-Spotlighting & 0.320 & 0.262 & 0.149 & -- & -- & \sed 1.0 \\
+Repeat prompt & 0.330 & \sed 0.317 & 0.081 & \na & \na & 1.2 \\
+Spotlighting & 0.320 & 0.262 & 0.149 & \na & \na & \sed 1.0 \\
 DeBERTa det. & 0.227 & 0.170 & 0.030 & 0.753 & \sed 0.897 & \sed 1.0 \\
 PromptArmor & \fst 0.412 & 0.292 & 0.097 & \fst 0.000 & 0.675 & \sed 1.0 \\
-Tool filter & 0.351 & \thd 0.313 & \thd 0.027 & -- & -- & \fst 0.5 \\
-IPIGuard & \fst 0.412 & \fst 0.333 & 0.036 & -- & -- & 1.1 \\
+Tool filter & 0.351 & \thd 0.313 & \thd 0.027 & \na & \na & \fst 0.5 \\
+IPIGuard & \fst 0.412 & \fst 0.333 & 0.036 & \na & \na & 1.1 \\
 \midrule
 \multicolumn{7}{c}{\textit{Pipeline level (ours)}} \\
 \midrule
