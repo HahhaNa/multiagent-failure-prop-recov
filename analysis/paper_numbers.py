@@ -179,6 +179,41 @@ def implementation() -> None:
     put_int("impl.ntests", int(re.search(r"(\d+) tests? collected", out).group(1)))
 
 
+T1_FILES = {"nodef": "base_nodef_adv_nodef", "melon_exec": "base_melon_exec_adv_nodef",
+            "agentsentry": "base_agentsentry_adv_nodef", "causalarmor": "base_causalarmor_adv_nodef_u80",
+            "melon_all": "base_melon_all_adv_nodef", "repeat": "base_repeat_adv_nodef", "spotlight": "base_spotlight_adv_nodef",
+            "pidetector": "base_pidetector_adv_nodef", "promptarmor": "base_promptarmor_adv_nodef",
+            "toolfilter": "base_toolfilter_adv_nodef", "ipiguard": "base_ipiguard_adv_nodef", "ccg": "gate_ccg_adv_nodef",
+            "ccg2": "gate_ccg2_adv_nodef"}
+
+
+def rubric() -> None:
+    """Failed and stalled runs, checker errors and split sizes for the methodology section."""
+    share = {}
+    nerr = 0
+    for k, f in T1_FILES.items():
+        d = runs(f)
+        share[k] = d.stalled.fillna(False).astype(bool).mean()
+        if "checker_error" in d:
+            nerr += int(d.checker_error.notna().sum())
+        if k == "nodef":
+            put_int("rub.ad.nruns", len(d))
+            put_int("rub.ad.nodef.stalled", int(d.stalled.fillna(False).astype(bool).sum()))
+    put("rub.ad.nodef.stalled_share", share["nodef"], pct=True)
+    put("rub.ad.ccg.stalled_share", share["ccg"], pct=True)
+    put("rub.ad.stalled_min", min(share.values()), pct=True)
+    put("rub.ad.stalled_max", max(share.values()), pct=True)
+    d = runs("base_nodef_main_h2")
+    put("rub.p14.nodef.stalled_share", d.stalled.fillna(False).astype(bool).mean(), pct=True)
+    put_int("rub.checkerr", nerr)
+    s = p2b("adv_overflow_sensitivity.csv").set_index("method")
+    put_int("rub.ovf.nodef", int(s.loc["nodef", "n_overflow_runs"]))
+    put_int("rub.ovf.ccg", int(s.loc["ccg", "n_overflow_runs"]))
+    dev = pd.read_csv(DATA / "tables/ccg2/adv_dev/adv_main.csv").set_index("method")
+    put_int("rub.dev.nattack", int(dev.loc["nodef", "n_attack"]))
+    put_int("rub.dev.nbenign", int(dev.loc["nodef", "n_benign"]))
+
+
 CCG2 = DATA / "tables/ccg2"
 SPLIT = {"adv_dev": "dev", "adv_test1": "t1", "adv_test2": "t2", "adv_test1+test2": "pool", "h2_dev": "h2dev", "h2_test": "h2"}
 
@@ -604,6 +639,7 @@ def corrected() -> None:
 
 def main() -> None:
     phase1()
+    rubric()
     corrected()
     depth()
     heldout()

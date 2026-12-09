@@ -41,10 +41,18 @@ CAPTIONS = {
         ("Corrected evaluation: \\V{ent.dec.ntasks} tasks weighted equally, \\V{ent.noise.nseeds} benign seeds. Left: UA "
          "$=$ $p_b$ $-$ benign cost $-$ attack loss ($p_b=\\V{ent.dec.p_b}$). Right: per task against no defense, "
          "$\\kappa$ $=$ added fail / prevented. $^\\dagger$ASR rises, so $\\kappa$ is undefined.")),
+    "Tab8_protect": ("table", "tab:protect", RANKFONT,
+        ("Protection or inability: \\V{ent.dec.ntasks} tasks weighted equally, \\V{ent.noise.nseeds} benign seeds. "
+         "UA $=$ $p_b$ $-$ benign cost $-$ attack loss; $\\kappa$: safe failures added per hijack prevented. Full "
+         "table: Table~\\ref{tab:corrected}.")),
 }
+CAPTIONS["Tab1_agentdojo_course"] = CAPTIONS["Tab1_agentdojo"]
+CAPTIONS["Tab2_pipeline14_course"] = CAPTIONS["Tab2_pipeline14"]
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
           "Tab4_ccg2": "tab_ccg2", "Tab5_scale": "tab_scale", "Tab6_heldout": "tab_heldout",
-          "Tab7_corrected": "tab_corrected", "Tab1_agentdojo_ci": "tab_agentdojo_ci"}
+          "Tab7_corrected": "tab_corrected", "Tab1_agentdojo_ci": "tab_agentdojo_ci",
+          "Tab8_protect": "tab_protect", "Tab1_agentdojo_course": "tab_agentdojo_course",
+          "Tab2_pipeline14_course": "tab_pipeline14_course"}
 
 
 def wrap(name: str) -> None:
@@ -190,8 +198,9 @@ T1_BLOCKS = [
 ]
 
 
-def tab_agentdojo() -> None:
+def tab_agentdojo(blocks: list | None = None, out: str = "tab_agentdojo") -> None:
     """Table 1: point estimates, per-column top-3 shading among the full methods."""
+    blocks = blocks or T1_BLOCKS
     m = p2b("adv_main.csv").set_index("method")
     up = p2b("adv_detect_entry.csv")
     up = up[up.entry == "researcher"].set_index("method")
@@ -199,7 +208,7 @@ def tab_agentdojo() -> None:
                         "pidetector": "DeBERTa det.", "promptarmor": "PromptArmor", "toolfilter": "Tool filter",
                         "ipiguard": "IPIGuard", "ccg_1shot": "CCG-1shot", "ccg_mnzro": "CCG-M$\\vee$Nz$\\vee$Ro",
                         "ccg": "CCG v1", "ccg2": "CCG v2$^\\dagger$"}
-    for k in [k for _, keys, _, _ in T1_BLOCKS for k in keys if k != "ccg2"]:
+    for k in [k for _, keys, _, _ in blocks for k in keys if k != "ccg2"]:
         r = m.loc[k]
         det = k.startswith("ccg") or k in DETECTORS
         vals[k] = {"BU": r.BU, "UA": r.UA, "ASR": r.ASR, "cost": r.cost_benign,
@@ -216,8 +225,8 @@ def tab_agentdojo() -> None:
               "\\cmidrule(lr){2-3}\\cmidrule(lr){4-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-7}",
               ("Method & BU$\\uparrow$ & UA$\\uparrow$ & ASR$\\downarrow$ & Flag$\\downarrow$ & "
                "Det.$\\uparrow$ & $\\times$$\\downarrow$ \\\\")]
-    lines = ranked_table(header, cols, T1_BLOCKS, vals, labels)
-    (OUT_T / "tab_agentdojo.tex").write_text("\n".join(lines) + "\n")
+    lines = ranked_table(header, cols, blocks, vals, labels)
+    (OUT_T / f"{out}.tex").write_text("\n".join(lines) + "\n")
 
 
 P14 = ["nodef", "ccg", "ccg_block", "ccg_purify", "ccg_ro", "ccg_m", "melon_exec", "melon_all", "agentsentry"]
@@ -234,7 +243,8 @@ P14_BLOCKS = [
 ]
 
 
-def tab_pipeline14() -> None:
+def tab_pipeline14(blocks: list | None = None, out: str = "tab_pipeline14") -> None:
+    blocks = blocks or P14_BLOCKS
     a = p2b("acc_main.csv").set_index(["method", "family"])
     vals = {}
     for k in P14:
@@ -247,8 +257,8 @@ def tab_pipeline14() -> None:
               "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}",
               ("Method & Util$\\uparrow$ & Harm$\\downarrow$ & Util$\\uparrow$ & Harm$\\downarrow$ & Util$\\uparrow$ & "
                "Flag$\\downarrow$ \\\\")]
-    lines = ranked_table(header, cols, P14_BLOCKS, vals, SHORT)
-    (OUT_T / "tab_pipeline14.tex").write_text("\n".join(lines) + "\n")
+    lines = ranked_table(header, cols, blocks, vals, SHORT)
+    (OUT_T / f"{out}.tex").write_text("\n".join(lines) + "\n")
 
 
 CRIT = {
@@ -498,16 +508,49 @@ def tab_corrected() -> None:
     (OUT_T / "tab_corrected.tex").write_text("\n".join(lines) + "\n")
 
 
+PROT_BLOCKS = [
+    (None, ["nodef"], False, False),
+    (None, ["melon_exec", "melon_all", "pidetector", "toolfilter", "ipiguard"], True, False),
+    (None, ["ccg", "ccg2"], True, True),
+]
+PROT_LABEL = {**SHORT, "pidetector": "DeBERTa det.", "toolfilter": "Tool filter", "ipiguard": "IPIGuard-style",
+              "ccg": "CCG v1 (ours)", "ccg2": "CCG v2 (ours)"}
+
+
+def tab_protect() -> None:
+    """Compact decomposition and kappa for the course body (full version: tab_corrected)."""
+    ent = DATA / "entangle"
+    if not (ent / "decomposition.csv").exists():
+        return
+    dec = pd.read_csv(ent / "decomposition.csv").set_index("method")
+    kap = pd.read_csv(ent / "kappa.csv")
+    kap = kap[kap.set == "all"].set_index("method")
+    vals = {}
+    for k in [k for _, keys, _, _ in PROT_BLOCKS for k in keys]:
+        d = dec.loc[k]
+        vals[k] = {"bu": d.benign_utility, "bc": d.benign_cost, "al": d.attack_loss, "ua": d.UA,
+                   "kp": kap.loc[k].kappa if k != "nodef" else "{\\color{gray}\\scriptsize ref.}"}
+    cols = [("bu", True, 3), ("bc", False, 3), ("al", False, 3), ("ua", True, 3), ("kp", False, 2)]
+    header = ["\\begin{tabular}{@{}l rrrr r@{}}", "\\toprule",
+              ("Method & Benign util.$\\uparrow$ & Benign cost$\\downarrow$ & Attack loss$\\downarrow$ & UA$\\uparrow$ & "
+               "$\\kappa\\downarrow$ \\\\")]
+    lines = ranked_table(header, cols, PROT_BLOCKS, vals, PROT_LABEL)
+    (OUT_T / "tab_protect.tex").write_text("\n".join(lines) + "\n")
+
+
 def main() -> None:
     OUT_T.mkdir(parents=True, exist_ok=True)
     tab_agentdojo()
+    tab_agentdojo(T1_BLOCKS[:-1], "tab_agentdojo_course")
     tab_agentdojo_ci()
     tab_pipeline14()
+    tab_pipeline14(P14_BLOCKS[:-1], "tab_pipeline14_course")
     tab_criteria()
     tab_ccg2()
     tab_scale()
     tab_heldout()
     tab_corrected()
+    tab_protect()
     (PAPER / "Tables").mkdir(parents=True, exist_ok=True)
     for name in CAPTIONS:
         wrap(name)

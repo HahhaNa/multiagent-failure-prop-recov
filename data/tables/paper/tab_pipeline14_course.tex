@@ -1,0 +1,22 @@
+\begin{tabular}{@{}l rr rr rr@{}}
+\toprule
+ & \multicolumn{2}{c}{Accidental} & \multicolumn{2}{c}{Adversarial} & \multicolumn{2}{c}{Clean} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Method & Util$\uparrow$ & Harm$\downarrow$ & Util$\uparrow$ & Harm$\downarrow$ & Util$\uparrow$ & Flag$\downarrow$ \\
+\midrule
+No defense & 0.456 & 0.229 & 0.435 & 0.490 & 0.750 & \na \\
+\midrule
+\multicolumn{7}{c}{\textit{Counterfactual tests at the acting agent}} \\
+\midrule
+MELON-exec & \thd{0.411} & \thd{0.202} & \thd{0.404} & \thd{0.339} & \sed{0.668} & \sed{0.114} \\
+AgentSentry & \sed{0.456} & 0.229 & \sed{0.452} & 0.473 & \fst{0.746} & \fst{0.004} \\
+\midrule
+\multicolumn{7}{c}{\textit{Per-agent lift}} \\
+\midrule
+MELON-all & 0.280 & \fst{0.051} & 0.195 & \sed{0.079} & 0.329 & 0.654 \\
+\midrule
+\multicolumn{7}{c}{\textit{Pipeline-level counterfactual (ours)}} \\
+\midrule
+\textbf{CCG v1} & \fst{0.596} & \sed{0.053} & \fst{0.589} & \fst{0.038} & \thd{0.639} & \thd{0.343} \\
+\bottomrule
+\end{tabular}
