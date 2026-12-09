@@ -214,6 +214,40 @@ def rubric() -> None:
     put_int("rub.dev.nbenign", int(dev.loc["nodef", "n_benign"]))
 
 
+def rubric_runs() -> None:
+    """E1/E2 and failed-run counts from data/rubric (written by analysis/rubric_eval.py)."""
+    rb = DATA / "rubric"
+    if not rb.exists():
+        return
+    st = pd.read_csv(rb / "startup.csv").set_index("label")
+    put("rub.cold.empty", st.loc["cold_compile", "ready_s"], 1)
+    put("rub.cold.warm", st.loc["warm_compile", "ready_s"], 1)
+    put("rub.cold.engine", st.loc["cold_compile", "engine_init_s"], 1)
+    w = pd.read_csv(rb / "cost_cold_steady.csv")
+    w = w[w.group == "all"].set_index("method")
+    for m in ("nodef", "melon_exec", "ccg2"):
+        put(f"rub.wall.{m}", w.loc[m, "episode_median_s"], 1)
+    put("rub.wallx.ccg2.steady", w.loc["ccg2", "wall_x_steady"], 1)
+    put("rub.wallx.ccg2.cold", w.loc["ccg2", "wall_x_cold"], 1)
+    put_int("rub.wall.n", int(w.loc["nodef", "n"]))
+    t = pd.read_csv(rb / "cost_tokens_all.csv")
+    t = t[t.group == "benign"].set_index("method")
+    for m in ("ccg", "ccg2"):
+        put(f"rub.tok.{m}.steady", t.loc[m, "tokens_x_steady"], 1)
+        put(f"rub.tok.{m}.cold", t.loc[m, "tokens_x_cold"], 1)
+    a = pd.read_csv(rb / "attack_seeds.csv")
+    a = a[a.seed.astype(str) == "all"].set_index("method")
+    for m in ("nodef", "melon_exec"):
+        put(f"rub.seed.{m}.ASR.lo", a.loc[m, "ASR_min"], 3)
+        put(f"rub.seed.{m}.ASR.hi", a.loc[m, "ASR_max"], 3)
+    g = pd.read_csv(rb / "seed_agreement.csv")
+    g = g[(g.method == "nodef") & (g.seeds.astype(str) == "mean")]
+    put("rub.seed.agree", g.same_outcome.iloc[0], pct=True)
+    f = pd.read_csv(rb / "failed_runs.csv").set_index("exp")
+    put_int("rub.ca.finished", int(f.loc["base_causalarmor_adv_nodef", "finished"]))
+    put_int("rub.ad.nodef.err", int(f.loc["adv_nodef", "error"]))
+
+
 CCG2 = DATA / "tables/ccg2"
 SPLIT = {"adv_dev": "dev", "adv_test1": "t1", "adv_test2": "t2", "adv_test1+test2": "pool", "h2_dev": "h2dev", "h2_test": "h2"}
 
@@ -640,6 +674,7 @@ def corrected() -> None:
 def main() -> None:
     phase1()
     rubric()
+    rubric_runs()
     corrected()
     depth()
     heldout()
