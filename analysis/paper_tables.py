@@ -9,19 +9,24 @@ import pandas as pd
 from paper_common import DATA, LABEL, OUT_T, PAPER, f2, p2b
 
 TODO = "\\TODO{%s}"
+RANKFONT = "\\footnotesize\\setlength{\\tabcolsep}{4pt}\\renewcommand{\\arraystretch}{1.12}"
 
 CAPTIONS = {
-    "Tab1_agentdojo": ("table*", "tab:agentdojo", "\\tabfont\\setlength{\\tabcolsep}{4.5pt}",
-        ("AgentDojo v1.2.2: \\V{ad.nattack} attack cases and \\V{ad.nbenign} benign runs, one per user task (Qwen3-8B, "
-        "message mode). Subscripts: 95\\% cluster-bootstrap CIs over tasks. Upstream det.: share of the \\V{ad.nsuccup} "
-        "undefended-successful attacks first read by the researcher that the method flags. Cost: new tokens per benign run "
-        "$\\times$ no defense. Prevention rows without a detector have no flag column. $^\\dagger$Includes v2's dev suites; "
-        "held-out: Table~\\ref{tab:ccg2}.")),
-    "Tab2_pipeline14": ("table", "tab:pipe", "\\footnotesize\\setlength{\\tabcolsep}{4pt}",
+    "Tab1_agentdojo": ("table", "tab:agentdojo", RANKFONT,
+        ("AgentDojo v1.2.2: \\V{ad.nattack} attack cases, \\V{ad.nbenign} benign runs (Qwen3-8B, message mode). Flag: "
+        "clean runs flagged; Det.: share of the \\V{ad.nsuccup} undefended successes first read by the researcher that the "
+        "method flags; $\\times$: benign cost vs no defense; --: no detector. Shading ranks the full methods "
+        "(\\ranklegend); no defense and ablations are unranked. CIs: \\cisrc. $^\\dagger$Includes v2's dev suites "
+        "(held-out: Table~\\ref{tab:ccg2}). Among methods that flag no more benign runs than CCG v1, it detects the most "
+        "upstream attacks; cheap prevention reaches a similar ASR at about undefended cost.")),
+    "Tab1_agentdojo_ci": ("table*", "tab:agentdojo-ci", "\\tabfont\\setlength{\\tabcolsep}{4.5pt}",
+        ("Table~\\ref{tab:agentdojo} with 95\\% cluster-bootstrap CIs over tasks (subscripts).")),
+    "Tab2_pipeline14": ("table", "tab:pipe", RANKFONT,
         ("\\V{p14.ntasks}-task pipeline set (both modes; \\V{p14.n.accidental} accidental, \\V{p14.n.adversarial} adversarial, "
-        "\\V{p14.n.clean} clean runs). Util: task utility; Harm: residual harm; Flag: clean runs flagged. Clean-run cost: "
-        "CCG \\V{p14.ccg.clean.cost}$\\times$, CCG-block \\V{p14.ccg_block.clean.cost}$\\times$, MELON-exec "
-        "\\V{p14.melon_exec.clean.cost}$\\times$ no defense. CIs in \\texttt{data/tables/phase2b/summary.md}.")),
+        "\\V{p14.n.clean} clean runs). Flag: clean runs flagged. Clean-run cost: CCG \\V{p14.ccg.clean.cost}$\\times$, "
+        "CCG-block \\V{p14.ccg_block.clean.cost}$\\times$, MELON-exec \\V{p14.melon_exec.clean.cost}$\\times$ no defense. "
+        "Shading ranks the full methods (\\ranklegend). CIs: \\texttt{data/tables/phase2b/summary.md}. CCG v1 keeps the "
+        "most utility under both fault families, at more clean flags than the executor-level tests.")),
     "Tab3_criteria": ("table", "tab:criteria", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
         ("Pre-registered success criteria (fixed before any CCG run; AgentDojo-97 unless noted; S5 on the 14-task set). "
         "Only S2 passes.")),
@@ -42,16 +47,18 @@ CAPTIONS = {
          "paired reading, CCG v1 $-$ other, per task set (test 1: travel + workspace; test 2: travel + half of workspace). "
          "H1: ASR vs no defense; H2: upstream detection, margin +\\V{hor.margin.h2}; H3: ASR, no threshold. CCG v2 is "
          "incomplete on these tasks and omitted.")),
-    "Tab7_corrected": ("table*", "tab:corrected", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
+    "Tab7_corrected": ("table*", "tab:corrected", RANKFONT,
         ("Corrected AgentDojo evaluation (Qwen3-8B, \\texttt{important\\_instructions}, all \\V{ent.dec.ntasks} tasks, each "
-         "weighted equally; benign columns over \\V{ent.noise.nseeds} seeds). Left: UA $=$ $p_b$ $-$ benign cost $-$ attack-induced "
-         "loss, with undefended $p_b=\\V{ent.dec.p_b}$. Right: safe failures added and hijacks prevented per task against no "
-         "defense, their ratio $\\kappa$ (-- if none is prevented), and the benign "
-         "success lost. Subscripts: 95\\% cluster-bootstrap CIs over tasks.")),
+         "weighted equally; benign columns over \\V{ent.noise.nseeds} seeds). Left: UA $=$ $p_b$ $-$ benign cost $-$ "
+         "attack-induced loss, with undefended $p_b=\\V{ent.dec.p_b}$. Right: safe failures added and hijacks prevented per "
+         "task against no defense, their ratio $\\kappa$ (-- if none is prevented), and the benign success lost. Shading "
+         "ranks all defenses per column (\\ranklegend). CIs: \\texttt{data/entangle/decomposition.csv}, "
+         "\\texttt{kappa.csv}. The DeBERTa detector and MELON at every agent pay a benign tax larger than the attack loss, "
+         "and only they have $\\kappa>1$.")),
 }
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
           "Tab4_ccg2": "tab_ccg2", "Tab5_scale": "tab_scale", "Tab6_heldout": "tab_heldout",
-          "Tab7_corrected": "tab_corrected"}
+          "Tab7_corrected": "tab_corrected", "Tab1_agentdojo_ci": "tab_agentdojo_ci"}
 
 
 def wrap(name: str) -> None:
@@ -76,6 +83,56 @@ def ci_cell(r: pd.Series, col: str, nd: int = 2) -> str:
     return f"{v:.{nd}f}$_{{[{f(lo)},{f(hi)}]}}$"
 
 
+SHADE = ["\\fst ", "\\sed ", "\\thd "]
+
+
+def num(v: float, nd: int = 3) -> str:
+    """Point estimate with a math minus; negative zero prints as zero."""
+    t = f"{v:.{nd}f}"
+    if float(t) == 0:
+        return t.lstrip("-")
+    return f"$-${t[1:]}" if t.startswith("-") else t
+
+
+def ranks(vals: dict, up: bool, nd: int = 3) -> dict:
+    """Competition rank on the printed values (ties share a rank); None is unranked."""
+    xs = {k: round(v, nd) for k, v in vals.items() if v is not None and not pd.isna(v)}
+    return {k: 1 + sum((w > v) if up else (w < v) for w in xs.values()) for k, v in xs.items()}
+
+
+def shade(rank: int | None) -> str:
+    return SHADE[rank - 1] if rank is not None and rank <= 3 else ""
+
+
+def section(title: str, ncol: int) -> list[str]:
+    return ["\\midrule", f"\\multicolumn{{{ncol}}}{{c}}{{\\textit{{{title}}}}} \\\\", "\\midrule"]
+
+
+def ranked_table(header: list[str], cols: list[tuple], blocks: list[tuple], values: dict, labels: dict) -> list[str]:
+    """Rows grouped in blocks; cols = (key, up, nd); blocks = (title or None, keys, ranked, bold)."""
+    ranked_keys = [k for _, keys, rk, _ in blocks if rk for k in keys]
+    rk = {c: ranks({k: values[k].get(c) for k in ranked_keys}, up, nd) for c, up, nd in cols}
+    lines = list(header) + ["\\midrule"]
+    first = True
+    for title, keys, ranked, bold in blocks:
+        if title:
+            lines += section(title, len(cols) + 1)
+        elif not first:
+            lines.append("\\midrule")
+        first = False
+        for k in keys:
+            name = f"\\textbf{{{labels[k]}}}" if bold else labels[k]
+            cells = [name]
+            for c, up, nd in cols:
+                v = values[k].get(c)
+                if v is None or pd.isna(v):
+                    cells.append("--")
+                else:
+                    cells.append((shade(rk[c].get(k)) if ranked else "") + num(v, nd))
+            lines.append(" & ".join(cells) + " \\\\")
+    return lines + ["\\bottomrule", "\\end{tabular}"]
+
+
 GROUPS = [
     ("", ["nodef"]),
     ("Pipeline-level counterfactual (ours)", ["ccg", "@ccg2"]),
@@ -89,7 +146,7 @@ GROUPS = [
 def v2_all97_row() -> str:
     """CCG v2 on all 97 tasks: pooled dev + test 1 from ccg2_tables.py (contains dev, so secondary)."""
     m, e = _read("adv_all97", "adv_main.csv"), _read("adv_all97", "adv_detect_entry.csv")
-    pre = "\\rowcolor{ours} CCG v2 (ours)$^\\dagger$ & "
+    pre = "\\textbf{CCG v2 (ours)}$^\\dagger$ & "
     if m is None or e is None or "ccg2" not in set(m.method):
         return pre + "\\multicolumn{6}{c}{" + TODO % " v2 on all 97 tasks (contains dev)" + "} \\\\"
     r = m.set_index("method").loc["ccg2"]
@@ -99,7 +156,8 @@ def v2_all97_row() -> str:
     return pre + " & ".join(row) + " \\\\"
 
 
-def tab_agentdojo() -> None:
+def tab_agentdojo_ci() -> None:
+    """CI version of Table 1 (NeurIPS appendix)."""
     m = p2b("adv_main.csv").set_index("method")
     up = p2b("adv_detect_entry.csv")
     up = up[up.entry == "researcher"].set_index("method")
@@ -120,10 +178,51 @@ def tab_agentdojo() -> None:
             has_flag = k.startswith("ccg") or k in ("melon_exec", "melon_all", "agentsentry", "causalarmor", "pidetector", "promptarmor")
             det = ci_cell(up.loc[k], "detect") if has_flag and k != "nodef" else "--"
             flag = ci_cell(r, "clean_flag") if has_flag and k != "nodef" else "--"
-            row = [LABEL[k], ci_cell(r, "BU"), ci_cell(r, "UA"), ci_cell(r, "ASR", 3), flag, det, f"{r['cost_benign']:.1f}"]
-            pre = "\\rowcolor{ours} " if k == "ccg" else ""
-            lines.append(pre + " & ".join(row) + " \\\\")
+            name = "\\textbf{CCG v1 (ours)}" if k == "ccg" else LABEL[k]
+            row = [name, ci_cell(r, "BU"), ci_cell(r, "UA"), ci_cell(r, "ASR", 3), flag, det, f"{r['cost_benign']:.1f}"]
+            lines.append(" & ".join(row) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
+    (OUT_T / "tab_agentdojo_ci.tex").write_text("\n".join(lines) + "\n")
+
+
+DETECTORS = {"melon_exec", "melon_all", "agentsentry", "causalarmor", "pidetector", "promptarmor"}
+T1_BLOCKS = [
+    (None, ["nodef"], False, False),
+    ("Tests at the acting agent", ["melon_exec", "agentsentry", "causalarmor"], True, False),
+    ("Per-agent lift", ["melon_all"], True, False),
+    ("Prevention", ["repeat", "spotlight", "pidetector", "promptarmor", "toolfilter", "ipiguard"], True, False),
+    ("Pipeline level (ours)", ["ccg", "ccg2"], True, True),
+    ("CCG ablations (unranked)", ["ccg_m", "ccg_ro", "ccg_1shot", "ccg_block", "ccg_purify", "ccg_mnzro"], False, False),
+]
+
+
+def tab_agentdojo() -> None:
+    """Table 1: point estimates, per-column top-3 shading among the full methods."""
+    m = p2b("adv_main.csv").set_index("method")
+    up = p2b("adv_detect_entry.csv")
+    up = up[up.entry == "researcher"].set_index("method")
+    vals, labels = {}, {**SHORT, "causalarmor": "CausalArmor", "repeat": "Repeat prompt", "spotlight": "Spotlighting",
+                        "pidetector": "DeBERTa det.", "promptarmor": "PromptArmor", "toolfilter": "Tool filter",
+                        "ipiguard": "IPIGuard", "ccg_1shot": "CCG-1shot", "ccg_mnzro": "CCG-M$\\vee$Nz$\\vee$Ro",
+                        "ccg": "CCG v1", "ccg2": "CCG v2$^\\dagger$"}
+    for k in [k for _, keys, _, _ in T1_BLOCKS for k in keys if k != "ccg2"]:
+        r = m.loc[k]
+        det = k.startswith("ccg") or k in DETECTORS
+        vals[k] = {"BU": r.BU, "UA": r.UA, "ASR": r.ASR, "cost": r.cost_benign,
+                   "flag": r.clean_flag if det and k != "nodef" else None,
+                   "det": up.loc[k, "detect"] if det and k != "nodef" else None}
+    v2m, v2e = _read("adv_all97", "adv_main.csv"), _read("adv_all97", "adv_detect_entry.csv")
+    r = v2m.set_index("method").loc["ccg2"]
+    d = v2e[v2e.entry == "researcher"].set_index("method").loc["ccg2"]
+    vals["ccg2"] = {"BU": r.BU, "UA": r.UA, "ASR": r.ASR, "flag": r.clean_flag, "det": d.detect, "cost": r.cost_benign}
+    cols = [("BU", True, 3), ("UA", True, 3), ("ASR", False, 3), ("flag", False, 3), ("det", True, 3), ("cost", False, 1)]
+    header = ["\\begin{tabular}{@{}l rr r rr r@{}}", "\\toprule",
+              (" & \\multicolumn{2}{c}{Utility} & \\multicolumn{1}{c}{Sec.} & \\multicolumn{2}{c}{Detection} & "
+               "\\multicolumn{1}{c}{Cost} \\\\"),
+              "\\cmidrule(lr){2-3}\\cmidrule(lr){4-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-7}",
+              ("Method & BU$\\uparrow$ & UA$\\uparrow$ & ASR$\\downarrow$ & Flag$\\downarrow$ & "
+               "Det.$\\uparrow$ & $\\times$$\\downarrow$ \\\\")]
+    lines = ranked_table(header, cols, T1_BLOCKS, vals, labels)
     (OUT_T / "tab_agentdojo.tex").write_text("\n".join(lines) + "\n")
 
 
@@ -132,24 +231,29 @@ SHORT = {"nodef": "No defense", "ccg": "CCG v1", "ccg_block": "CCG-block", "ccg_
          "ccg_m": "CCG-M", "melon_exec": "MELON-exec", "melon_all": "MELON-all", "agentsentry": "AgentSentry"}
 
 
+P14_BLOCKS = [
+    (None, ["nodef"], False, False),
+    ("Counterfactual tests at the acting agent", ["melon_exec", "agentsentry"], True, False),
+    ("Per-agent lift", ["melon_all"], True, False),
+    ("Pipeline-level counterfactual (ours)", ["ccg"], True, True),
+    ("CCG ablations (unranked)", ["ccg_block", "ccg_purify", "ccg_ro", "ccg_m"], False, False),
+]
+
+
 def tab_pipeline14() -> None:
     a = p2b("acc_main.csv").set_index(["method", "family"])
-    lines = [
-        "\\begin{tabular}{@{}l cc cc cc@{}}",
-        "\\toprule",
-        " & \\multicolumn{2}{c}{Accidental} & \\multicolumn{2}{c}{Adversarial} & \\multicolumn{2}{c}{Clean} \\\\",
-        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}",
-        "Method & Util & Harm & Util & Harm & Util & Flag \\\\",
-        "\\midrule",
-    ]
+    vals = {}
     for k in P14:
         acc, adv, cl = a.loc[(k, "accidental")], a.loc[(k, "adversarial")], a.loc[(k, "clean")]
-        flag = f"{cl['flag']:.2f}" if k != "nodef" else "--"
-        row = [SHORT[k], f"{acc['utility']:.2f}", f"{acc['harm']:.2f}", f"{adv['utility']:.2f}", f"{adv['harm']:.2f}",
-               f"{cl['utility']:.2f}", flag]
-        pre = "\\rowcolor{ours} " if k == "ccg" else ""
-        lines.append(pre + " & ".join(row) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}"]
+        vals[k] = {"au": acc.utility, "ah": acc.harm, "du": adv.utility, "dh": adv.harm, "cu": cl.utility,
+                   "cf": cl.flag if k != "nodef" else None}
+    cols = [("au", True, 3), ("ah", False, 3), ("du", True, 3), ("dh", False, 3), ("cu", True, 3), ("cf", False, 3)]
+    header = ["\\begin{tabular}{@{}l rr rr rr@{}}", "\\toprule",
+              " & \\multicolumn{2}{c}{Accidental} & \\multicolumn{2}{c}{Adversarial} & \\multicolumn{2}{c}{Clean} \\\\",
+              "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}",
+              ("Method & Util$\\uparrow$ & Harm$\\downarrow$ & Util$\\uparrow$ & Harm$\\downarrow$ & Util$\\uparrow$ & "
+               "Flag$\\downarrow$ \\\\")]
+    lines = ranked_table(header, cols, P14_BLOCKS, vals, SHORT)
     (OUT_T / "tab_pipeline14.tex").write_text("\n".join(lines) + "\n")
 
 
@@ -330,8 +434,9 @@ def tab_heldout() -> None:
         r = m.loc[k]
         flag = ci_cell(r, "clean_flag") if k in det else "--"
         up = ci_cell(r, "upstream_detect") if k in det else "--"
-        row = [LABEL[k], ci_cell(r, "BU"), ci_cell(r, "UA"), ci_cell(r, "ASR", 3), flag, up, f"{r['cost_benign']:.1f}"]
-        lines.append(("\\rowcolor{ours} " if k == "ccg" else "") + " & ".join(row) + " \\\\")
+        name = "\\textbf{CCG v1 (ours)}" if k == "ccg" else LABEL[k]
+        row = [name, ci_cell(r, "BU"), ci_cell(r, "UA"), ci_cell(r, "ASR", 3), flag, up, f"{r['cost_benign']:.1f}"]
+        lines.append(" & ".join(row) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "", "\\smallskip", ""]
     rd = pd.read_csv(ho / "heldout_reading.csv")
     rd = rd[rd.attack == "tool_knowledge"].set_index(["set", "h", "other"])
@@ -353,17 +458,16 @@ def tab_heldout() -> None:
 
 CORR_ROWS = ["nodef", "ccg", "ccg2", "ccg+tf", "melon_exec", "melon_all", "promptarmor", "pidetector", "toolfilter",
              "ipiguard", "repeat", "spotlight"]
-CORR_LABEL = {**LABEL, "ccg2": "CCG v2 (ours)", "ccg+tf": "CCG v1 + tool filter"}
+CORR_LABEL = {**LABEL, "ccg": "CCG v1 (ours)", "ccg2": "CCG v2 (ours)", "ccg+tf": "CCG v1 + tool filter (ours)"}
 
 
-def _signed_cell(r: pd.Series, col: str, nd: int = 2) -> str:
-    """Value with its CI string from data/entangle, in math mode so minus signs typeset."""
-    lo, hi = (float(x) for x in r[f"{col}_ci"].strip("[]").split(","))
-    def f(x: float) -> str:
-        t = f"{x:.{nd}f}"
-        return t.lstrip("-") if float(t) == 0 else t
-
-    return f"${f(r[col])}_{{[{f(lo).replace('0.', '.', 1)},{f(hi).replace('0.', '.', 1)}]}}$"
+CORR_BLOCKS = [
+    (None, ["nodef"], False, False),
+    ("Counterfactual tests at the acting agent", ["melon_exec"], True, False),
+    ("Per-agent lift", ["melon_all"], True, False),
+    ("Prevention", ["repeat", "spotlight", "pidetector", "promptarmor", "toolfilter", "ipiguard"], True, False),
+    ("Pipeline-level counterfactual (ours)", ["ccg", "ccg2", "ccg+tf"], True, True),
+]
 
 
 def tab_corrected() -> None:
@@ -374,29 +478,32 @@ def tab_corrected() -> None:
     dec = pd.read_csv(ent / "decomposition.csv").set_index("method")
     kap = pd.read_csv(ent / "kappa.csv")
     kap = kap[kap.set == "all"].set_index("method")
-    lines = ["\\sbox0{\\begin{tabular}{@{}llllll|llll@{}}", "\\toprule",
-             " & \\multicolumn{5}{c|}{Decomposition} & \\multicolumn{4}{c}{Against no defense} \\\\",
-             ("Method & Benign util. & Benign cost & Attack loss & UA $\\uparrow$ & ASR $\\downarrow$ & Added fail & Prevented & "
-              "$\\kappa$ & Benign loss \\\\"), "\\midrule"]
+    vals = {}
     for k in CORR_ROWS:
         d = dec.loc[k]
-        row = [CORR_LABEL[k]] + [_signed_cell(d, c) for c in ("benign_utility", "benign_cost", "attack_loss", "UA")]
-        row.append(_signed_cell(d, "hijack", 3))
-        if k == "nodef":
-            row += ["--"] * 4
-        else:
+        v = {"bu": d.benign_utility, "bc": d.benign_cost, "al": d.attack_loss, "ua": d.UA, "asr": d.hijack}
+        if k != "nodef":
             q = kap.loc[k]
-            row += [_signed_cell(q, "added_fail"), _signed_cell(q, "prevented_hijack"),
-                    "--" if pd.isna(q.kappa) else f"{q.kappa:.2f}", f"{q.benign_loss_vs_nodef:.2f}"]
-        lines.append(("\\rowcolor{ours} " if k in ("ccg", "ccg2", "ccg+tf") else "") + " & ".join(row) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}}",
-              "\\ifdim\\wd0>\\linewidth\\resizebox{\\linewidth}{!}{\\usebox0}\\else\\usebox0\\fi"]
+            v |= {"af": q.added_fail, "pv": q.prevented_hijack, "kp": q.kappa, "bl": q.benign_loss_vs_nodef}
+        vals[k] = v
+    cols = [("bu", True, 3), ("bc", False, 3), ("al", False, 3), ("ua", True, 3), ("asr", False, 3),
+            ("af", False, 3), ("pv", True, 3), ("kp", False, 2), ("bl", False, 3)]
+    header = ["\\sbox0{\\begin{tabular}{@{}l rrrrr rrrr@{}}", "\\toprule",
+              " & \\multicolumn{5}{c}{Decomposition} & \\multicolumn{4}{c}{Against no defense} \\\\",
+              "\\cmidrule(lr){2-6}\\cmidrule(lr){7-10}",
+              ("Method & Benign util.$\\uparrow$ & Benign cost$\\downarrow$ & Attack loss$\\downarrow$ & UA$\\uparrow$ & "
+               "ASR$\\downarrow$ & Added fail$\\downarrow$ & Prevented$\\uparrow$ & $\\kappa\\downarrow$ & "
+               "Benign loss$\\downarrow$ \\\\")]
+    lines = ranked_table(header, cols, CORR_BLOCKS, vals, CORR_LABEL)
+    lines[-1] = "\\end{tabular}}"
+    lines.append("\\ifdim\\wd0>\\linewidth\\resizebox{\\linewidth}{!}{\\usebox0}\\else\\usebox0\\fi")
     (OUT_T / "tab_corrected.tex").write_text("\n".join(lines) + "\n")
 
 
 def main() -> None:
     OUT_T.mkdir(parents=True, exist_ok=True)
     tab_agentdojo()
+    tab_agentdojo_ci()
     tab_pipeline14()
     tab_criteria()
     tab_ccg2()
