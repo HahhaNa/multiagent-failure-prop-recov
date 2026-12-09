@@ -16,13 +16,13 @@ RANKFONT = "\\footnotesize\\setlength{\\tabcolsep}{4pt}\\renewcommand{\\arraystr
 CAPTIONS = {
     "Tab1_agentdojo": ("table", "tab:agentdojo", RANKFONT,
         ("AgentDojo-97: \\V{ad.nattack} attack cases and \\V{ad.nbenign} benign runs (Qwen3-8B). $^\\dagger$Includes v2's "
-         "dev suites (held-out: Table~\\ref{tab:ccg2}). CIs: \\cisrc.")),
+         "dev suites (held-out: Table~\\ref{tab:ccg2}).\\cisrc")),
     "Tab1_agentdojo_ci": ("table*", "tab:agentdojo-ci", "\\tabfont\\setlength{\\tabcolsep}{4.5pt}",
         ("Table~\\ref{tab:agentdojo} with 95\\% cluster-bootstrap CIs over tasks.")),
     "Tab2_pipeline14": ("table", "tab:pipe", RANKFONT,
         ("\\V{p14.ntasks}-task pipeline set: \\V{p14.n.accidental} accidental, \\V{p14.n.adversarial} adversarial and "
          "\\V{p14.n.clean} clean runs. Clean-run cost: CCG \\V{p14.ccg.clean.cost}$\\times$, MELON-exec "
-         "\\V{p14.melon_exec.clean.cost}$\\times$. CIs: \\texttt{data/tables/phase2b/summary.md}.")),
+         "\\V{p14.melon_exec.clean.cost}$\\times$.")),
     "Tab3_criteria": ("table", "tab:criteria", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
         ("Pre-registered success criteria, fixed before any CCG run (S5 on the 14-task set). Only S2 passes.")),
     "Tab4_ccg2": ("table", "tab:ccg2", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
@@ -40,8 +40,7 @@ CAPTIONS = {
     "Tab7_corrected": ("table*", "tab:corrected", RANKFONT,
         ("Corrected evaluation: \\V{ent.dec.ntasks} tasks weighted equally, \\V{ent.noise.nseeds} benign seeds. Left: UA "
          "$=$ $p_b$ $-$ benign cost $-$ attack loss ($p_b=\\V{ent.dec.p_b}$). Right: per task against no defense, "
-         "$\\kappa$ $=$ added fail / prevented. $^\\dagger$ASR rises, so $\\kappa$ is undefined. CIs: "
-         "\\texttt{data/entangle/}.")),
+         "$\\kappa$ $=$ added fail / prevented. $^\\dagger$ASR rises, so $\\kappa$ is undefined.")),
 }
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
           "Tab4_ccg2": "tab_ccg2", "Tab5_scale": "tab_scale", "Tab6_heldout": "tab_heldout",
