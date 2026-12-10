@@ -107,6 +107,9 @@ def pipeline14() -> None:
     put("p14.upshare", est, lo=lo, hi=hi, pct=True)
     est, lo, hi = boot(harm, "laund", "task")
     put("p14.laundshare", est, lo=lo, hi=hi, pct=True)
+    harm["laundup"] = harm.up * harm.laund
+    est, lo, hi = boot(harm, "laundup", "task")
+    put("p14.laundupshare", est, lo=lo, hi=hi, pct=True)
     put_int("p14.ntasks", d.task.nunique())
 
     a = p2b("acc_main.csv").set_index(["method", "family"])

@@ -24,7 +24,8 @@ CAPTIONS = {
          "\\V{p14.n.clean} clean runs. Clean-run cost: CCG \\V{p14.ccg.clean.cost}$\\times$, MELON-exec "
          "\\V{p14.melon_exec.clean.cost}$\\times$.")),
     "Tab3_criteria": ("table", "tab:criteria", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
-        ("Pre-registered success criteria, fixed before any CCG run (S5 on the 14-task set). Only S2 passes.")),
+        ("Pre-registered success criteria, fixed before any CCG run (S5 on the 14-task set; it fails because the utility "
+         "gain's CI includes 0). Only S2 passes.")),
     "Tab4_ccg2": ("table", "tab:ccg2", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
         ("CCG v2 against its pre-registered targets on held-out splits: test 1 (travel + workspace, \\V{v2.t1.nattack} "
          "attacks), test 2 (unseen attack template, \\V{ho.nattack} attacks) and \\V{v2.h2.ntasks} 14-task test tasks. "
@@ -43,7 +44,7 @@ CAPTIONS = {
          "$\\kappa$ $=$ added fail / prevented. $^\\dagger$ASR rises, so $\\kappa$ is undefined.")),
     "Tab8_protect": ("table", "tab:protect", RANKFONT,
         ("Protection or inability: \\V{ent.dec.ntasks} tasks weighted equally, \\V{ent.noise.nseeds} benign seeds. "
-         "UA $=$ $p_b$ $-$ benign cost $-$ attack loss; $\\kappa$: safe failures added per hijack prevented. Full "
+         "UA $=$ $p_b$ $-$ benign cost $-$ attack loss; $\\kappa$: failures without a hijack added per hijack prevented. Full "
          "table: Table~\\ref{tab:corrected}.")),
 }
 CAPTIONS["Tab1_agentdojo_course"] = CAPTIONS["Tab1_agentdojo"]
@@ -284,6 +285,10 @@ def tab_criteria() -> None:
         if not pd.isna(r["lo"]) and k not in ("S8",):
             nd = 3 if k == "S2" else 2
             est += f" [{f2(r['lo'], nd)}, {f2(r['hi'], nd)}]"
+        if k == "S5":
+            du = re.search(r"utility ([-\d.]+) \[([-\d.]+),\s*([-\d.]+)\]", str(r["note"]))
+            est = (f"\\begin{{tabular}}[t]{{@{{}}l@{{}}}}harm {est};\\\\ $\\Delta$util.\\ {f2(float(du[1]))} "
+                   f"[{f2(float(du[2]))}, {f2(float(du[3]))}]\\end{{tabular}}")
         ok = "\\cmark" if bool(r["pass"]) else "\\xmark"
         lines.append(f"{k} & {CRIT[k]} & {est} & {ok} \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
