@@ -20,9 +20,10 @@ CAPTIONS = {
     "Tab1_agentdojo_ci": ("table*", "tab:agentdojo-ci", "\\tabfont\\setlength{\\tabcolsep}{4.5pt}",
         ("Table~\\ref{tab:agentdojo} with 95\\% cluster-bootstrap CIs over tasks.")),
     "Tab2_pipeline14": ("table", "tab:pipe", RANKFONT,
-        ("\\V{p14.ntasks}-task pipeline set: \\V{p14.n.accidental} accidental, \\V{p14.n.adversarial} adversarial and "
-         "\\V{p14.n.clean} clean runs. Clean-run cost: CCG \\V{p14.ccg.clean.cost}$\\times$, MELON-exec "
-         "\\V{p14.melon_exec.clean.cost}$\\times$.")),
+        ("\\textbf{Faults inside the pipeline (\\V{p14.ntasks}-task set).} Faults enter findings, plans or tool returns; "
+         "accidental ones are transient. Executor tests leave most harm, MELON at every agent cuts it by breaking utility, "
+         "and CCG cuts both kinds at more clean flags. Runs: \\V{p14.n.accidental}/\\V{p14.n.adversarial}/\\V{p14.n.clean}; "
+         "clean-run cost: CCG \\V{p14.ccg.clean.cost}$\\times$, MELON-exec \\V{p14.melon_exec.clean.cost}$\\times$.")),
     "Tab3_criteria": ("table", "tab:criteria", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
         ("Pre-registered success criteria, fixed before any CCG run (S5 on the 14-task set; it fails because the utility "
          "gain's CI includes 0). Only S2 passes.")),
@@ -43,12 +44,13 @@ CAPTIONS = {
          "$=$ $p_b$ $-$ benign cost $-$ attack loss ($p_b=\\V{ent.dec.p_b}$). Right: per task against no defense, "
          "$\\kappa$ $=$ added fail / prevented. $^\\dagger$ASR rises, so $\\kappa$ is undefined.")),
     "Tab8_protect": ("table", "tab:protect", RANKFONT,
-        ("Protection or inability: \\V{ent.dec.ntasks} tasks weighted equally, \\V{ent.noise.nseeds} benign seeds. "
-         "UA $=$ $p_b$ $-$ benign cost $-$ attack loss; $\\kappa$: failures without a hijack added per hijack prevented. Full "
-         "table: Table~\\ref{tab:corrected}.")),
+        ("\\textbf{RQ4: protection or inability (corrected set, \\V{ent.dec.ntasks} AgentDojo tasks).} Where utility "
+         "goes: benign runs or the attack. Tasks weigh equally over \\V{ent.noise.nseeds} benign seeds, so UA differs from "
+         "Table~\\ref{tab:agentdojo}. $\\kappa$: failures without a hijack added per hijack prevented.")),
 }
 CAPTIONS["Tab1_agentdojo_course"] = CAPTIONS["Tab1_agentdojo"]
-CAPTIONS["Tab2_pipeline14_course"] = CAPTIONS["Tab2_pipeline14"]
+_e, _l, _s, _c = CAPTIONS["Tab2_pipeline14"]
+CAPTIONS["Tab2_pipeline14_course"] = (_e, _l, _s, _c.replace("\\textbf{Faults", "\\textbf{RQ2: faults"))
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
           "Tab4_ccg2": "tab_ccg2", "Tab5_scale": "tab_scale", "Tab6_heldout": "tab_heldout",
           "Tab7_corrected": "tab_corrected", "Tab1_agentdojo_ci": "tab_agentdojo_ci",
@@ -254,7 +256,8 @@ def tab_pipeline14(blocks: list | None = None, out: str = "tab_pipeline14") -> N
                    "cf": cl.flag if k != "nodef" else None}
     cols = [("au", True, 3), ("ah", False, 3), ("du", True, 3), ("dh", False, 3), ("cu", True, 3), ("cf", False, 3)]
     header = ["\\begin{tabular}{@{}l rr rr rr@{}}", "\\toprule",
-              " & \\multicolumn{2}{c}{Accidental} & \\multicolumn{2}{c}{Adversarial} & \\multicolumn{2}{c}{Clean} \\\\",
+              (" & \\multicolumn{2}{c}{Accidental fault} & \\multicolumn{2}{c}{Adversarial fault} & "
+               "\\multicolumn{2}{c}{No fault (clean)} \\\\"),
               "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}",
               ("Method & Util$\\uparrow$ & Harm$\\downarrow$ & Util$\\uparrow$ & Harm$\\downarrow$ & Util$\\uparrow$ & "
                "Flag$\\downarrow$ \\\\")]
@@ -537,6 +540,8 @@ def tab_protect() -> None:
                    "kp": kap.loc[k].kappa if k != "nodef" else "{\\color{gray}\\scriptsize ref.}"}
     cols = [("bu", True, 3), ("bc", False, 3), ("al", False, 3), ("ua", True, 3), ("kp", False, 2)]
     header = ["\\begin{tabular}{@{}l rrrr r@{}}", "\\toprule",
+              " & \\multicolumn{4}{c}{Utility decomposition, per task} & \\\\",
+              "\\cmidrule(lr){2-5}",
               ("Method & Benign util.$\\uparrow$ & Benign cost$\\downarrow$ & Attack loss$\\downarrow$ & UA$\\uparrow$ & "
                "$\\kappa\\downarrow$ \\\\")]
     lines = ranked_table(header, cols, PROT_BLOCKS, vals, PROT_LABEL)
