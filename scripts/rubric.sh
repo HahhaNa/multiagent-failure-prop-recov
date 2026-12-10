@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Measurement additions for the course report (docs/rubric_runs.md). Usage: scripts/rubric.sh
+# Setup cost, cold vs steady-state cost and attack-seed repeats (docs/rubric_runs.md). Usage: scripts/rubric.sh
 # E1: vLLM server start with an empty and a warm torch.compile cache, then a single-stream sample
 #     (configs/rubric_timing.yaml, seed 9, concurrency 1): NoDef, CCG v2, MELON at the executor.
 # E2: NoDef and MELON at the executor on AgentDojo-97 with attack seeds 1 and 2 (seed 0 is adv_nodef).

@@ -501,7 +501,7 @@ def main() -> None:
     ap.add_argument("--params", default="", help="p2: options, e.g. budget=4,tau1=0.2")
     ap.add_argument("--tasks", default="", help="p2: comma-separated task subset")
     ap.add_argument("--attack", default="ADV", choices=["ADV", "ADVTK", "ADVIA", "ADVK"], help="adv: env attack template")
-    ap.add_argument("--suites", default="", help="gate/base: comma-separated suites; <suite>/even keeps even-numbered user tasks")
+    ap.add_argument("--suites", default="", help="adv/gate/base: comma-separated suites; gate/base: <suite>/even keeps even-numbered user tasks")
     ap.add_argument("--seeds", default="", help="gate/base: branch-seed subset, e.g. 100,101 (Amendment 11); adv: attack seeds")
     ap.add_argument("--task-list", default="", help="adv/gate/base: configs/<name>.yaml tasks, exact task keys")
     ap.add_argument("--subset", default="", help="adv/gate/base: configs/<subset>.yaml user_tasks, optionally <subset>:<suite>[+<suite>]")
@@ -592,7 +592,8 @@ def main() -> None:
     elif a.stage == "p2cal":  # Phase 2 probe calibration control
         runs = p2cal_matrix(root, a.src if a.src != "main" else load_p2()["src"], a.exp or "p2cal", a.params)
     elif a.stage == "adv":  # Phase 2b AgentDojo-97 attack + benign runs (NoDef)
-        runs = adv_matrix(specs, a.exp or "adv_nodef", attack=a.attack, suites=a.tasks.split(",") if a.tasks else None,
+        sel = a.suites or a.tasks  # --tasks kept for the suite list of earlier commands
+        runs = adv_matrix(specs, a.exp or "adv_nodef", attack=a.attack, suites=sel.split(",") if sel else None,
                           seeds=[int(x) for x in a.seeds.split(",")] if a.seeds else None)
     elif a.stage == "advben":  # benign repeats of the AgentDojo-97 user tasks (NoDef), ref seeds 1..k, for p_b
         runs = [RunSpec(a.exp or "advben_nodef", k, "message", None, sd, sd) for k in specs if k.endswith("+none")

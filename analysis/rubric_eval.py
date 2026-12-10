@@ -1,4 +1,4 @@
-"""Measurement additions for the course report (docs/rubric_runs.md) -> data/rubric/.
+"""Setup cost, cold vs steady-state cost and attack-seed repeats (docs/rubric_runs.md) -> data/rubric/.
 
 1. startup.csv: vLLM server start, empty vs warm torch.compile cache (scripts/rubric.sh E1).
 2. cost_cold_steady.csv: single-stream sample (configs/rubric_timing.yaml, concurrency 1): wall-clock and tokens of
