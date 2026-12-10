@@ -556,10 +556,11 @@ def main() -> None:
     tab_heldout()
     tab_corrected()
     tab_protect()
-    (PAPER / "Tables").mkdir(parents=True, exist_ok=True)
-    for name in CAPTIONS:
-        wrap(name)
-    print("tables ->", OUT_T, "and", PAPER / "Tables")
+    print("tables ->", OUT_T)
+    if PAPER.is_dir():  # local report checkout, not part of the repository
+        (PAPER / "Tables").mkdir(exist_ok=True)
+        for name in CAPTIONS:
+            wrap(name)
 
 
 if __name__ == "__main__":

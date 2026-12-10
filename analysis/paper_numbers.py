@@ -699,7 +699,8 @@ def main() -> None:
     for k in sorted(V):
         lines.append(f"\\expandafter\\def\\csname v@{k}\\endcsname{{{V[k]}}}")
     (OUT_T / "numbers.tex").write_text("\n".join(lines) + "\n")
-    (PAPER / "numbers.tex").write_text("\n".join(lines) + "\n")
+    if PAPER.is_dir():  # local report checkout, not part of the repository
+        (PAPER / "numbers.tex").write_text("\n".join(lines) + "\n")
     pd.DataFrame(ROWS).to_csv(OUT_T / "derived.csv", index=False)
     print(f"{len(V)} macros -> {OUT_T / 'numbers.tex'}")
 

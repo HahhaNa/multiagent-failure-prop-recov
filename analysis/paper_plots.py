@@ -117,21 +117,25 @@ def save(fig, path, **kw) -> None:
 def main() -> None:
     style()
     OUT_F.mkdir(parents=True, exist_ok=True)
-    (PAPER / "Figures").mkdir(parents=True, exist_ok=True)
+    local = PAPER.is_dir()  # local report checkout, not part of the repository
+    if local:
+        (PAPER / "Figures").mkdir(exist_ok=True)
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.95), gridspec_kw={"width_ratios": [0.8, 1.5]})
     panel_entry(axes[0])
     panel_points(axes[1])
     fig.tight_layout(pad=0.2, w_pad=1.2)
     for ext in ("pdf", "png"):
         save(fig, OUT_F / f"fig_entry_detection.{ext}", dpi=300)
-    save(fig, PAPER / "Figures/fig_entry_detection.pdf")
+    if local:
+        save(fig, PAPER / "Figures/fig_entry_detection.pdf")
     plt.close(fig)
     fig, ax = plt.subplots(figsize=(3.3, 2.25))
     panel_tradeoff(ax)
     fig.tight_layout(pad=0.2)
     for ext in ("pdf", "png"):
         save(fig, OUT_F / f"fig_tradeoff.{ext}", dpi=300)
-    save(fig, PAPER / "Figures/fig_tradeoff.pdf")
+    if local:
+        save(fig, PAPER / "Figures/fig_tradeoff.pdf")
     print("figures ->", OUT_F)
 
 

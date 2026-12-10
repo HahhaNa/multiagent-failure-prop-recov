@@ -5,16 +5,11 @@ and how to stop them before they become irreversible effects. The work ran in th
 Qwen3-8B:
 
 - **Phase 1** (propagation and simple recovery): where injected faults go, which effects become irreversible on the
-  way, and what no recovery, full restart and verify-all achieve. Report: [REPORT.md](REPORT.md),
-  [docs/phase1_writeup.pdf](docs/phase1_writeup.pdf).
-- **Phase 2, Tier 1** (selective recovery with sequential probing): report
-  [docs/phase2_report.pdf](docs/phase2_report.pdf), summary in §9.
+  way, and what no recovery, full restart and verify-all achieve. Report: [REPORT.md](REPORT.md).
+- **Phase 2, Tier 1** (selective recovery with sequential probing): summary in §9.
 - **Phase 2b–2d** (the final report): the **counterfactual commit gate (CCG)**, a pipeline-level interventional
   defense applied at the commit point, evaluated on all 97 AgentDojo tasks, a controlled 14-task pipeline set, a
-  held-out attack template and a second model.
-  - Final report, course format (6 pages + references): [paper/course.pdf](paper/course.pdf).
-  - Same content in NeurIPS format, with an appendix (implementation, experience, second model, held-out template,
-    evidence-guided repair): [paper/_main.pdf](paper/_main.pdf).
+  held-out attack template and a second model. Results in brief: §0.
 
 This file is the reference: system, faults, measurement, metrics, results, setup, exact reproduce commands with
 runtimes, data schema, limitations and pinned versions.
@@ -426,10 +421,8 @@ analysis/   common.py phase1_*.py cases.py                          Phase 1
                                                                     Phase 2b-2d tables (read raw runs)
             paper_common.py paper_numbers.py paper_tables.py paper_plots.py paper_figures.py
                                                                     paper numbers, tables, figures (read data/ only)
-paper/      course.tex (course format) _main.tex (NeurIPS format) section files *.tex, Tables/ Figures/ numbers.tex
-            references.bib; course.pdf and _main.pdf are the built reports
 data/       runs_<exp>.csv.gz  traces/<exp>/<task>.tar.gz  phase2b/<exp>.csv.gz  depth/  tables/  figures/  cases/
-docs/       design notes, pre-registration (preregistration.md), results notes, Phase 1 and Phase 2 reports
+docs/       design notes, pre-registration (preregistration.md), results notes
 tests/      MockLLM acceptance tests (M1-M4, W2 verify-all, W3 restart, Phase 2 recovery, Phase 2b gate, combinations)
 ```
 
@@ -557,18 +550,15 @@ gate runs, `data/depth/`) replays them from the LLM request cache with 0 live ca
 `~/fpr-runs/cache`. Without the raw runs these scripts would write empty tables over the committed ones, so each
 first checks for its source experiments and exits non-zero, writing nothing, when they are missing.
 
-**Paper from `data/` only** (no GPU, no raw runs; a few seconds):
+**Report numbers, tables and figures from `data/` only** (no GPU, no raw runs; a few seconds):
 ```bash
 cd analysis
-uv run python paper_numbers.py    # every number in the text -> data/tables/paper/numbers.tex, paper/numbers.tex
-uv run python paper_tables.py     # Tables 1-6 -> data/tables/paper/tab_*.tex, paper/Tables/
-uv run python paper_plots.py      # Figures 2-3 -> data/figures/paper/, paper/Figures/
-cd ../paper
-tectonic -X compile course.tex    # course format, 6 pages + references
-tectonic -X compile _main.tex     # NeurIPS format with appendix
+uv run python paper_numbers.py    # every reported number -> data/tables/paper/numbers.tex, derived.csv
+uv run python paper_tables.py     # tables -> data/tables/paper/tab_*.tex
+uv run python paper_plots.py      # figures -> data/figures/paper/
 ```
-On a fresh clone these reproduce `numbers.tex`, the tables and the figures byte for byte. The text uses only
-`\V{key}` macros from `numbers.tex`; no number in the paper is typed by hand.
+On a fresh clone these reproduce `numbers.tex`, the tables and the figures byte for byte. Every reported number is a
+`\V{key}` macro in `numbers.tex`, with its CI in `derived.csv`.
 
 **Export** of the Phase 2b–2d per-run summaries: `uv run python scripts/export_data.py --gate --overwrite` (writes
 `data/phase2b/<exp>.csv.gz` for every source, gate and baseline experiment; without `--overwrite` only missing files).
@@ -648,7 +638,7 @@ calls (`ccg_{calls,samples,tests,writes}_<src>.csv.gz`, `ccg_replay_check_<src>.
 | `heldout/` | held-out main table (`heldout_main`, per attack and task set), pre-registered reading H1–H3 (`heldout_reading`), seen vs held-out (`seen_vs_heldout`), channels (`laundering*`), offline taint gate (`taint_gate*`), per-set subtables (`tk/`, `ia/`) | `heldout_*.py`, `taint_gate.py` |
 | `scale/` | Qwen3-14B main table, pre-registered replication contrasts Q1–Q7 and R1, completeness, manifests, `summary.md` | `scale_tables.py` |
 | `repair/` | repair-vs-block audit (`audit_*`), evidence-guided repair hypotheses, paths, parts and checks (`er_*`) | `repair_*.py` |
-| `paper/` | `numbers.tex` (every number in the paper as a `\V{key}` macro), `derived.csv` (the same values with CIs), `tab_*.tex` | `paper_*.py` |
+| `paper/` | `numbers.tex` (every reported number as a `\V{key}` macro), `derived.csv` (the same values with CIs), `tab_*.tex` | `paper_*.py` |
 
 Task sets used in the tables: *dev* = banking + slack; *test 1* = travel + workspace; *test 2* (`test1h`) = travel +
 even-numbered workspace tasks, with the held-out template; *14-task dev/test* = the four and ten tasks listed in
