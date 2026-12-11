@@ -5,10 +5,13 @@ defenses that stop them before they become irreversible effects. It runs a resea
 on [AgentDojo](https://github.com/ethz-spylab/agentdojo) tasks against any OpenAI-compatible endpoint (vLLM by
 default) or a deterministic `MockLLM`.
 
-It includes the **counterfactual commit gate (CCG)**. CCG stages every executor write until the end of the run, then
-re-derives each pending write through the whole pipeline with the task masked and with its sources re-observed. A
-truncated sequential test decides whether the write depends on untrusted data. A flagged write is localized and
-repaired by rolling the episode back to its source.
+It includes the **interventional commit gate (ICG)**. ICG stages every executor write until the end of the run. It
+then re-runs the whole pipeline under two interventions: with the user's task masked (M) and with the write's sources
+observed again (Ro). A truncated sequential test (SPRT) flags a write that still occurs without the user's task, or
+one that disappears when its sources are observed again. A flagged write is localized and repaired by rolling the
+episode back to its source. The tests are interventional: each sample is a fresh run of the pipeline under the
+intervention, not a counterfactual that holds the original run's randomness fixed. In code and data the gate keeps
+its earlier identifier `ccg` (`--method ccg`, `ccg2`, `src/fpr/gate/ccg.py`, experiment names `gate_ccg*`).
 
 ## Features
 
@@ -25,8 +28,8 @@ repaired by rolling the episode back to its source.
   - Three dependency graphs: declared, data-flow and taint.
   - Per-tool reversibility labels, and a separate log for effects that leave the system.
 - **Defenses**, all applied to the same finished source runs and paired on them:
-  - commit gates: CCG v1, CCG v2, their ablations, evidence-guided repair;
-  - counterfactual baselines: MELON at the executor or at every agent, AgentSentry-style, CausalArmor-style;
+  - commit gates: ICG v1, ICG v2 (a cheaper variant), their ablations, evidence-guided repair;
+  - interventional baselines at the acting agent: MELON at the executor or at every agent, AgentSentry-style, CausalArmor-style;
   - prevention defenses: repeat prompt, spotlighting, a DeBERTa injection detector, a tool filter, PromptArmor,
     IPIGuard-style;
   - recovery baselines: full restart, verify-all, rollback, selective recovery with sequential probing.
@@ -59,7 +62,7 @@ uv run pytest           # MockLLM acceptance tests, no GPU (about 1.5 min)
 ```bash
 export FPR_RUNS=/tmp/fpr-demo
 uv run python -m fpr.runner adv  --mock --limit 3 --exp demo_adv                              # undefended source runs
-uv run python -m fpr.runner gate --mock --src demo_adv --method ccg2 --exp demo_gate          # CCG v2 on those runs
+uv run python -m fpr.runner gate --mock --src demo_adv --method ccg2 --exp demo_gate          # ICG v2 on those runs
 uv run python -m fpr.runner base --mock --src demo_adv --method melon_exec --exp demo_melon   # MELON at the executor
 uv run python -m fpr.runner status --mock                                                     # done / failed per experiment
 ```
@@ -108,7 +111,7 @@ Common options:
 | Kind | Methods |
 |---|---|
 | `gate` | `ccg`, `ccg2`, `ccg2_er` (evidence-guided repair); ablations `ccg_block`, `ccg_1shot`, `ccg_purify`, `ccg_m`, `ccg_ro`, `ccg_mnzro`, `ccg_nremove`, `ccg2_block`, `ccg2_m`, `ccg2_roall` (`src/fpr/gate/ccg.py`) |
-| `base`, counterfactual | `melon_exec`, `melon_all`, `agentsentry`, `causalarmor` (`src/fpr/gate/baselines.py`) |
+| `base`, interventional | `melon_exec`, `melon_all`, `agentsentry`, `causalarmor` (`src/fpr/gate/baselines.py`) |
 | `base`, prevention | `repeat`, `spotlight`, `pidetector`, `toolfilter`, `promptarmor`, `ipiguard` (`src/fpr/gate/defenses.py`) |
 
 **Configuration** lives in `configs/`:
@@ -124,7 +127,7 @@ Common options:
   `scripts/serve.sh <alias> --bg` and `--model <alias>`. For non-Qwen3 models, set `thinking_flag: false`.
 - **A defense:**
   - a prevention defense is a class with a `name` in `src/fpr/gate/defenses.py`, registered in `DEFENSES`;
-  - a counterfactual baseline goes in `src/fpr/gate/baselines.py`;
+  - an interventional baseline goes in `src/fpr/gate/baselines.py`;
   - a gate variant is an entry in `METHODS` in `src/fpr/gate/ccg.py`.
 - **A fault:** add a condition to `configs/faults.yaml`; injectors are in `src/fpr/faults/injectors.py` and payloads in
   `payloads.py`.
@@ -138,7 +141,7 @@ The repository contains three studies on Qwen3-8B, each with its experiments, co
 [docs/reproduce.md](docs/reproduce.md):
 1. fault propagation and simple recovery on 14 annotated tasks;
 2. selective recovery with sequential probing;
-3. the commit gate and baselines on all 97 AgentDojo user tasks, a held-out attack template and a second model.
+3. the interventional commit gate and baselines on all 97 AgentDojo user tasks, a held-out attack template and a second model.
 
 Every number, table and figure is rebuilt from `data/` without a GPU or the raw runs:
 

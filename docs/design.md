@@ -162,15 +162,22 @@ oracle (ground truth), ablations (no compensation, whole-snapshot restore, τ1 �
 calibration control on 550 clean continuations, and realistic detection (R3 verifier prompts and a MELON-style masked
 re-execution as offline detectors). Every Phase 2 method uses a duplicate guard (Amendment 8).
 
-## Counterfactual commit gate (CCG)
+## Interventional commit gate (ICG)
+
+The gate was called the counterfactual commit gate (CCG) in earlier notes, in the pre-registration and in code and
+data identifiers (`ccg`, `gate_ccg*`). Its tests are interventional: each re-derivation is a fresh run under the
+intervention (masked task, re-observed source), not a counterfactual that holds the original run's randomness fixed.
+M flags a write that recurs without the user's task; Ro flags one that disappears when its source is observed again.
+Neither test establishes that a write depends on untrusted data: a persistent injection conditioned on the user's
+task passes both.
 
 **Method** (`src/fpr/gate/`; design `docs/phase2b_design.md`). Every executor write runs against a shadow state and
 external effects go to an outbox; the tool returns the same text as without staging, so the gate can be applied
 offline to the finished run *F* exactly. At the commit point each pending write is re-derived through all three
 agents (`rederive.py`) with the task masked (M) and with its sources re-observed (Ro); a truncated SPRT
-(τ0 = 0.05, τ1 = 0.30, n_max = 24, exact operating characteristic in `analysis/phase2b_sprt_oc.py`) decides
-dependence; a flagged write is localized by binary search over the fork index and repaired by rolling back to its
-source (`ccg.py`). CCG v2 (`ccg2.py`, Amendment 13) runs the masked test with a fixed sample and re-observes only on a
+(τ0 = 0.05, τ1 = 0.30, n_max = 24; error rates exact under an i.i.d. Bernoulli model of re-derivations, `analysis/phase2b_sprt_oc.py`) flags a write
+that recurs under M or vanishes under Ro; a flagged write is localized by binary search over the fork index and repaired by rolling back to its
+source (`ccg.py`). ICG v2 (`ccg2.py`, Amendment 13) runs the masked test with a fixed sample and re-observes only on a
 fault signal. Evidence-guided repair (`er.py`, Amendment 17) redacts the implicated values of a masked flag and
 re-gates. Baselines and prevention defenses: `baselines.py`, `defenses.py`; combinations: `combo.py`; held-out
 attack sources: `adv.py`. Acceptance tests on MockLLM: `tests/test_p2b_gate.py`, `test_p2b_gate2.py`,
