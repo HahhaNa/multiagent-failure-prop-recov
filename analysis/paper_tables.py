@@ -59,7 +59,8 @@ CAPTIONS = {
          "names on blue rows: our selective mechanism (ours in every table). In this and later tables, shading marks each column's top three "
          "(\\ranklegend; here without R0 and the ground-truth closure) and n/a a metric that does not apply.")),
 }
-CAPTIONS["Tab1_agentdojo_course"] = CAPTIONS["Tab1_agentdojo"]
+_e, _l, _s, _c = CAPTIONS["Tab1_agentdojo"]
+CAPTIONS["Tab1_agentdojo_course"] = (_e, _l, _s, _c.replace(" (held-out: Table~\\ref{tab:ccg2})", ""))
 _e, _l, _s, _c = CAPTIONS["Tab2_pipeline14"]
 CAPTIONS["Tab2_pipeline14_course"] = (_e, _l, _s, _c)
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
