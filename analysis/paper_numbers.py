@@ -164,6 +164,22 @@ def sprt() -> None:
         put(f"sprt.ro.{nmax}.En", g("Ro", nmax, 0.05, "E_n"), 1)
         put(f"sprt.m.{nmax}.falseflag", g("M", nmax, 0.05, "P_H1"), 3)
         put(f"sprt.m.{nmax}.miss", g("M", nmax, 0.3, "P_H0"), 3)
+    from dataclasses import replace
+
+    from fpr.gate.ccg import RO, M
+    from fpr.recovery.sprt import operating_characteristic, wald_lower_bound
+
+    for name, spec in (("ro", RO), ("m", M)):
+        h0, h1 = wald_lower_bound(spec)
+        put(f"sprt.{name}.wald.h0", h0, 2)
+        put(f"sprt.{name}.wald.h1", h1, 2)
+        put(f"sprt.{name}.en.h0", operating_characteristic(spec, spec.tau0)["E_n"], 1)
+        put(f"sprt.{name}.en.h1", operating_characteristic(spec, spec.tau1)["E_n"], 1)
+        exact = replace(spec, alpha=operating_characteristic(spec, spec.tau0)["reuse"],
+                        beta=operating_characteristic(spec, spec.tau1)["invalidate"])
+        h0x, h1x = wald_lower_bound(exact)
+        put(f"sprt.{name}.waldx.h0", h0x, 1)
+        put(f"sprt.{name}.waldx.h1", h1x, 1)
 
 
 def phase1() -> None:
