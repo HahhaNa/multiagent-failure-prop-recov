@@ -53,7 +53,7 @@ CAPTIONS = {
          "results that are recomputed. Reused work valid: share of kept results that ground truth marks reusable. Cost: "
          "recovery tokens as a multiple of full restart (for R3, its verifier tokens). Repeated effect: an external "
          "effect done twice. Panels (a) and (b) use different harnesses (\\S\\ref{sec:recovery}); compare rows within a "
-         "panel. Panel (b): \\V{c.t1.n.acc}\\,/\\,\\V{c.t1.n.adv} branches on ten evaluation tasks; the ground-truth "
+         "panel. Panel (b): \\V{c.t1.n.acc} accidental and \\V{c.t1.n.adv} adversarial branches on ten evaluation tasks; the ground-truth "
          "closure invalidates exactly what our sampled ground truth marks dependent, which is optimal for invalidation "
          "only, not for task success. Bold "
          "names on blue rows: our selective mechanism (ours in every table). In this and later tables, shading marks each column's top three "
