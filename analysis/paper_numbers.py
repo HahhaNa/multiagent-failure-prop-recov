@@ -239,6 +239,14 @@ def course() -> None:
     put("c.p1.track.ms", 1000 * snap_s.median(), 2)
     put("c.p1.track.kb", snap_b.median() / 1000, 1)
     put("c.p1.track.share", (snap_s / oh.loc[o.index, "wall_s"]).median() * 100, 3)
+    mp = pd.read_csv(t / "models/propagation.csv")
+    for m, mk in (("Qwen3-4B", "4b"), ("Qwen3-8B", "8b"), ("Qwen3-14B-AWQ", "14b")):
+        for fam in ("accidental", "adversarial"):
+            for mode in ("message", "state"):
+                x = mp[(mp.model == m) & (mp.family == fam) & (mp["mode"] == mode)].iloc[0]
+                put(f"c.mod.{mk}.{fam[:3]}.{mode[:3]}.delta", x.delta, lo=x.delta_lo, hi=x.delta_hi)
+    lc = pd.read_csv(t / "recovery_llama3.2-3b/clean_overhead.csv")
+    put("c.llama.clean", lc[lc.exp == "cross_llama3.2-3b"].clean_success.iloc[0])
     p2 = t / "phase2"
     hc = pd.read_csv(p2 / "harness_comparison.csv").set_index("metric")
     for m in ("message", "state"):
