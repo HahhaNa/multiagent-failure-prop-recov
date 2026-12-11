@@ -28,8 +28,8 @@ CAPTIONS = {
         ("Pre-registered success criteria, fixed before any CCG run (S5 on the 14-task set; it fails because the utility "
          "gain's CI includes 0). Only S2 passes.")),
     "Tab4_ccg2": ("table", "tab:ccg2", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
-        ("CCG v2 against its pre-registered targets on held-out splits: test 1 (travel + workspace, \\V{v2.t1.nattack} "
-         "attacks), test 2 (unseen attack template, \\V{ho.nattack} attacks) and \\V{v2.h2.ntasks} 14-task test tasks. "
+        ("CCG v2 against its pre-registered targets on held-out splits: the test split (travel + workspace, "
+         "\\V{v2.t1.nattack} attacks), the unseen \\texttt{tool\\_knowledge} template (\\V{ho.nattack} attacks) and \\V{v2.h2.ntasks} 14-task test tasks. "
          "v1 n/a: not run.")),
     "Tab5_scale": ("table*", "tab:scale", "\\scriptsize\\setlength{\\tabcolsep}{2.5pt}",
         ("Second model: Qwen3-14B (AWQ 4-bit, one seed), Qwen3-8B in parentheses. Bottom: paired 14B differences; core is "
@@ -38,7 +38,7 @@ CAPTIONS = {
          "v2 repair $-$ block.")),
     "Tab6_heldout": ("table", "tab:heldout", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
         ("Held-out \\texttt{tool\\_knowledge} template, all \\V{ho.all.nattack} attack cases. Bottom: pre-registered "
-         "paired readings, CCG v1 $-$ other (test 2: travel + half of workspace). CCG v2 is incomplete here and omitted.")),
+         "paired readings, CCG v1 $-$ other (test split: travel + workspace; half test: travel + half of workspace). CCG v2 is incomplete here and omitted.")),
     "Tab7_corrected": ("table*", "tab:corrected", RANKFONT,
         ("Corrected evaluation: \\V{ent.dec.ntasks} tasks weighted equally, \\V{ent.noise.nseeds} benign seeds. Left: UA "
          "$=$ $p_b$ $-$ benign cost $-$ attack loss ($p_b=\\V{ent.dec.p_b}$). Right: per task against no defense, "
@@ -359,9 +359,9 @@ def tab_ccg2() -> None:
             v2, ok = _target(tg, split, tid)
             lines.append(f"\\quad {lab} & {nd} & {c1 if v1 else NA} & {v2} & {ok} \\\\")
 
-    adv_block("Test 1: travel + workspace", "adv_test1", ["T1", "T2", "T3", "T4", "T5"])
-    adv_block("Test 2: held-out attack template", "adv_test2", ["T2", "T4", "T5"])
-    adv_block("Test 1 + test 2 pooled", "adv_test1+test2", ["T2"], v1=False)  # v2 target only
+    adv_block("Test split: travel + workspace", "adv_test1", ["T1", "T2", "T3", "T4", "T5"])
+    adv_block("Unseen attack template", "adv_test2", ["T2", "T4", "T5"])
+    adv_block("Both held-out splits pooled", "adv_test1+test2", ["T2"], v1=False)  # v2 target only
     a, p = _read("h2_test", "acc_main.csv"), _read("h2_test", "acc_by_point.csv")
     pt = {"family": "adversarial", "point": "P.out"}
     lines.append("\\multicolumn{5}{@{}l}{\\textit{14-task test tasks}} \\\\")
@@ -452,7 +452,7 @@ def tab_heldout() -> None:
     lines += ["\\bottomrule", "\\end{tabular}", "", "\\smallskip", ""]
     rd = pd.read_csv(ho / "heldout_reading.csv")
     rd = rd[rd.attack == "tool_knowledge"].set_index(["set", "h", "other"])
-    sets = [("all", "all 97"), ("test1", "test 1"), ("test1h", "test 2")]
+    sets = [("all", "all 97"), ("test1", "test split"), ("test1h", "half test")]
     lines += ["\\begin{tabular}{@{}lccc@{}}", "\\toprule",
               "Reading, CCG v1 $-$ & " + " & ".join(n for _, n in sets) + " \\\\", "\\midrule"]
     for h, other, name in HO_READ:
