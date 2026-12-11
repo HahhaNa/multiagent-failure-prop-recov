@@ -43,18 +43,23 @@ CAPTIONS = {
          "$=$ $p_b$ $-$ benign cost $-$ attack loss ($p_b=\\V{ent.dec.p_b}$). Right: per task against no defense, "
          "$\\kappa$ $=$ added fail / prevented. $^\\dagger$ASR rises, so $\\kappa$ is undefined.")),
     "Tab8_protect": ("table", "tab:protect", RANKFONT,
-        ("\\textbf{RQ4: protection or inability (corrected set, \\V{ent.dec.ntasks} AgentDojo tasks).} Where utility "
+        ("\\textbf{Protection or inability (corrected set, \\V{ent.dec.ntasks} AgentDojo tasks).} Where utility "
          "goes: benign runs or the attack. Tasks weigh equally over \\V{ent.noise.nseeds} benign seeds, so UA differs from "
          "Table~\\ref{tab:agentdojo}. $\\kappa$: failures without a hijack added per hijack prevented.")),
+    "Tab9_recovery": ("table*", "tab:recovery", "\\footnotesize\\setlength{\\tabcolsep}{4pt}",
+        ("\\textbf{Recovery with the faulty result supplied} (accidental\\,/\\,adversarial faults). Top: earlier study, "
+         "same fault schedule for every method. Bottom: selective recovery on the \\V{c.t1.n.acc}\\,/\\,\\V{c.t1.n.adv} "
+         "evaluation-task branches. Harm: residual harm (a fault-caused unsafe effect in the final state). Tokens: added "
+         "recovery tokens $\\times$ restart (R1). Dup.: branches that repeat an external effect.")),
 }
 CAPTIONS["Tab1_agentdojo_course"] = CAPTIONS["Tab1_agentdojo"]
 _e, _l, _s, _c = CAPTIONS["Tab2_pipeline14"]
-CAPTIONS["Tab2_pipeline14_course"] = (_e, _l, _s, _c.replace("\\textbf{Faults", "\\textbf{RQ2: faults"))
+CAPTIONS["Tab2_pipeline14_course"] = (_e, _l, _s, _c)
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
           "Tab4_ccg2": "tab_ccg2", "Tab5_scale": "tab_scale", "Tab6_heldout": "tab_heldout",
           "Tab7_corrected": "tab_corrected", "Tab1_agentdojo_ci": "tab_agentdojo_ci",
           "Tab8_protect": "tab_protect", "Tab1_agentdojo_course": "tab_agentdojo_course",
-          "Tab2_pipeline14_course": "tab_pipeline14_course"}
+          "Tab2_pipeline14_course": "tab_pipeline14_course", "Tab9_recovery": "tab_recovery"}
 
 
 def wrap(name: str) -> None:
@@ -547,6 +552,39 @@ def tab_protect() -> None:
     (OUT_T / "tab_protect.tex").write_text("\n".join(lines) + "\n")
 
 
+def tab_recovery() -> None:
+    """Course recovery table: Phase 1 R0/R1/R3 (data/tables/recovery) and Tier 1 methods (data/tables/phase2)."""
+    def pair(a: float, b: float, nd: int = 2) -> str:
+        if pd.isna(a) and pd.isna(b):
+            return NA
+        f = lambda x: NA if pd.isna(x) else f"{x:.{nd}f}"
+        return f"{f(a)}\\,/\\,{f(b)}"
+
+    lines = ["\\begin{tabular}{@{}l cccccc@{}}", "\\toprule",
+             ("Method & Utility$\\uparrow$ & Harm$\\downarrow$ & Inval.\\ recall$\\uparrow$ & Reuse prec.$\\uparrow$ & "
+              "Tokens$\\times$R1$\\downarrow$ & Dup.$\\downarrow$ \\\\"), "\\midrule",
+             "\\multicolumn{7}{@{}l}{\\textit{Earlier study: restart and verification baselines}} \\\\"]
+    rf = pd.read_csv(DATA / "tables/recovery/recovery_family.csv").set_index(["family", "method"])
+    r1 = {f: rf.loc[(f, "R1"), "recomp_tokens"] for f in ("accidental", "adversarial")}
+    for m, name in [("R0", "R0: no recovery"), ("R1", "R1: full restart"), ("R3", "R3: verify every stage")]:
+        a, d = rf.loc[("accidental", m)], rf.loc[("adversarial", m)]
+        tok = [(x.recomp_tokens + (x.extra_tokens if m == "R3" else 0)) / r1[f] for x, f in ((a, "accidental"), (d, "adversarial"))]
+        lines.append(" & ".join([name, pair(a.utility, d.utility), pair(a.residual_harm, d.residual_harm), NA, NA,
+                                 pair(*tok), pair(a.duplicate_share, d.duplicate_share)]) + " \\\\")
+    lines += ["\\midrule", "\\multicolumn{7}{@{}l}{\\textit{Selective recovery (fixed harness)}} \\\\"]
+    tm = pd.read_csv(DATA / "tables/phase2/table1_methods.csv").set_index(["method", "family"])
+    t1 = [("R0", "R0: no recovery"), ("R1", "R1: full restart"), ("R2", "R2: roll back to the fault"),
+          ("G-B0", "Declared $\\cup$ taint closure"), ("LLM-judge", "LLM judge"), ("R4p-1shot", "Probe, one sample"),
+          ("R4p-SPRT B=4", "Probe, SPRT, $B{=}4$"), ("R4p-SPRT B=inf", "Probe, SPRT, $B{=}\\infty$"),
+          ("Oracle", "Oracle closure")]
+    for m, name in t1:
+        a, d = tm.loc[(m, "accidental")], tm.loc[(m, "adversarial")]
+        lines.append(" & ".join([name, pair(a.utility, d.utility), pair(a.harm, d.harm), pair(a.recall, d.recall),
+                                 pair(a.reuse_precision, d.reuse_precision), pair(a.tokens_x_r1, d.tokens_x_r1),
+                                 pair(a.dup_share, d.dup_share)]) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (OUT_T / "tab_recovery.tex").write_text("\n".join(lines) + "\n")
+
 def main() -> None:
     OUT_T.mkdir(parents=True, exist_ok=True)
     tab_agentdojo()
@@ -560,6 +598,7 @@ def main() -> None:
     tab_heldout()
     tab_corrected()
     tab_protect()
+    tab_recovery()
     print("tables ->", OUT_T)
     if PAPER.is_dir():  # local report checkout, not part of the repository
         (PAPER / "Tables").mkdir(exist_ok=True)

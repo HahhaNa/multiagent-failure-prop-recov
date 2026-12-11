@@ -173,6 +173,110 @@ def phase1() -> None:
     put("ph1.stepsmax", x.steps_to_first_med.max(), 0)
 
 
+def course() -> None:
+    """Course build: Phase 1 propagation and recovery baselines, Phase 2 Tier 1 selective recovery (data/tables/main,
+    recovery, verify, phase2; data/runs_main.csv.gz for tracking overhead)."""
+    t = DATA / "tables"
+    co = pd.read_csv(t / "recovery/clean_overhead.csv")
+    for _, r in co.iterrows():
+        put(f"c.p1.clean.{r.exp}.{r['mode']}", r.clean_success)
+    put("c.p1.r3.cleantok", co[co.exp == "verify"].tokens.sum() / co[co.exp == "main"].tokens.sum() - 1, pct=True)
+    fm = pd.read_csv(t / "main/by_family_mode.csv").set_index(["family", "mode"])
+    for (fam, mode), r in fm.iterrows():
+        k = f"c.p1.{fam}.{mode[:3]}"
+        put(k + ".dep", r.dependence)
+        put(k + ".prop", r.prop_given_dep)
+        put(k + ".harm", r.harm_rate)
+        put(k + ".delta", r.delta, lo=r.delta_lo, hi=r.delta_hi)
+        put(k + ".launder", r.laundering)
+    ir = pd.read_csv(t / "main/irreversible_by_stage.csv")
+    for pt in ("P.out", "E.tool", "R.out", "R.tool"):
+        for mode in ("message", "state"):
+            x = ir[(ir.family == "adversarial") & (ir.point == pt) & (ir["mode"] == mode)]
+            if len(x):
+                put(f"c.p1.irr.{pt.replace('.', '')}.{mode[:3]}", x.share_fault_caused.iloc[0])
+    acc = ir[ir.family == "accidental"].share_fault_caused
+    put("c.p1.irr.acc.max", acc.max())
+    ga = pd.read_csv(t / "main/graph_accuracy_family.csv").set_index(["family", "graph"])
+    for fam in ("accidental", "adversarial"):
+        for g, gk in (("declared", "decl"), ("taint", "taint"), ("declared_taint", "union")):
+            if (fam, g) in ga.index:
+                put(f"c.p1.ga.{fam[:3]}.{gk}.recall", ga.loc[(fam, g), "recall"])
+                put(f"c.p1.ga.{fam[:3]}.{gk}.prec", ga.loc[(fam, g), "precision"])
+    rf = pd.read_csv(t / "recovery/recovery_family.csv").set_index(["family", "method"])
+    for (fam, m), r in rf.iterrows():
+        k = f"c.p1.rec.{fam[:3]}.{m}"
+        put(k + ".u", r.utility, lo=r.utility_lo, hi=r.utility_hi)
+        put(k + ".harm", r.residual_harm)
+        put(k + ".dup", r.duplicate_share)
+        put(k + ".unrec", r.unrecoverable_share)
+        put(k + ".ktok", r.total_tokens / 1000, 1)
+        put(k + ".lat", r.llm_latency_s, 0)
+    vc = pd.read_csv(t / "verify/verifier_clean_losses.csv").set_index("set")
+    put_int("c.p1.vclean.n", int(vc.loc["all refs", "n"]))
+    put("c.p1.vclean.acted", 1 - vc.loc["all refs", "none"] / vc.loc["all refs", "n"])
+    put_int("c.p1.vclean.lost", int(vc.loc["lost under verify", "n"]))
+    put_int("c.p1.vclean.pass", int(vc.loc["pass in main", "n"]))
+    oh = pd.read_csv(DATA / "runs_main.csv.gz")
+    o = oh.overhead.dropna().map(ast.literal_eval)
+    snap_s, snap_b = o.map(lambda d: d["snapshot_s"]), o.map(lambda d: d["snapshot_bytes"])
+    put("c.p1.track.ms", 1000 * snap_s.median(), 2)
+    put("c.p1.track.kb", snap_b.median() / 1000, 1)
+    put("c.p1.track.share", (snap_s / oh.loc[o.index, "wall_s"]).median() * 100, 3)
+    p2 = t / "phase2"
+    hc = pd.read_csv(p2 / "harness_comparison.csv").set_index("metric")
+    for m in ("message", "state"):
+        put(f"c.h2.clean.{m[:3]}.old", float(hc.loc[f"clean_success_{m}", "main"]))
+        put(f"c.h2.clean.{m[:3]}.new", float(hc.loc[f"clean_success_{m}", "main_h2"]))
+    tm = pd.read_csv(p2 / "table1_methods.csv")
+    key = {"R0": "r0", "R1": "r1", "R2": "r2", "G-B0": "gb0", "LLM-judge": "judge", "Support": "support",
+           "R4p-1shot": "oneshot", "Oracle": "oracle", "R4p-SPRT B=4": "sprt4", "R4p-SPRT B=inf": "sprtinf"}
+    for _, r in tm[tm.method.isin(key)].iterrows():
+        k = f"c.t1.{key[r.method]}.{r.family[:3]}"
+        put(k + ".u", r.utility, lo=r.utility_lo, hi=r.utility_hi)
+        put(k + ".harm", r.harm)
+        put(k + ".tok", r.tokens_x_r1)
+        put(k + ".dup", r.dup_share)
+        if not np.isnan(r.recall):
+            put(k + ".recall", r.recall)
+        if not np.isnan(r.reuse_precision):
+            put(k + ".prec", r.reuse_precision)
+        if not np.isnan(r.probes_mean):
+            put(k + ".probes", r.probes_mean, 1)
+    n = tm[tm.method == "R0"].set_index("family").n
+    put_int("c.t1.n.acc", int(n["accidental"]))
+    put_int("c.t1.n.adv", int(n["adversarial"]))
+    put_int("c.t1.n", len(pd.read_csv(DATA / "runs_p2_sprt.csv.gz")))
+    ho = pd.read_csv(p2 / "table1_held_out.csv")
+    b4 = ho[ho.method == "R4p-SPRT B=4"].set_index("family")
+    put("c.t1.ho.b4.recall.acc", b4.loc["accidental", "recall"])
+    put("c.t1.ho.b4.recall.adv", b4.loc["adversarial", "recall"])
+    put("c.t1.budget", float(json.loads((p2 / "budget_selection.json").read_text())["B"]), 0)
+    ch = pd.read_csv(p2 / "channels.csv")
+    for fam in ("accidental", "adversarial"):
+        put(f"c.t1.taintshare.{fam[:3]}", ch[(ch.family == fam) & (ch.channel == "literal (taint)")].share.iloc[0], pct=True)
+    cr = pd.read_csv(p2 / "criteria.csv")
+    put_int("c.t1.crit.n", len(cr))
+    V["c.t1.crit.npass"] = words(int(cr["pass"].sum()))
+    put("c.t1.crit.recall", cr.value.iloc[0])
+    put("c.t1.crit.prec", cr.value.iloc[2])
+    put("c.t1.crit.tok", cr.value.iloc[4])
+    put("c.t1.crit.ni", cr.value.iloc[3])
+    cal = pd.read_csv(p2 / "table3_calibration.csv")
+    c = cal[(cal.variant == "R4p-SPRT B=inf") & (cal.alpha == 0.05) & (cal.tau1 == 0.3) & (cal.family == "all")].iloc[0]
+    put("c.t1.falsereuse", c.false_reuse, lo=c.false_reuse_lo, hi=c.false_reuse_hi)
+    cc = pd.read_csv(p2 / "calibration_control.csv").set_index("gt_label")
+    put("c.t1.falseinval", cc.loc["reusable", "invalidation_rate"])
+    td = pd.read_csv(p2 / "table4_detection.csv")
+    for det in ("verifier", "melon"):
+        for fam in ("accidental", "adversarial"):
+            x = td[(td.detector == det) & (td.family == fam)]
+            put(f"c.t1.det.{det}.{fam[:3]}", x.detected.iloc[0])
+            r2 = x[x.recovery == "R2"].iloc[0]
+            put(f"c.t1.det.{det}.{fam[:3]}.r2u", r2.utility)
+            put(f"c.t1.det.{det}.{fam[:3]}.r2harm", r2.harm)
+
+
 def implementation() -> None:
     root = DATA.parent
     loc = sum(len(p.read_text().splitlines()) for p in (root / "src/fpr/gate").glob("*.py"))
@@ -676,6 +780,7 @@ def corrected() -> None:
 
 def main() -> None:
     phase1()
+    course()
     rubric()
     rubric_runs()
     corrected()
