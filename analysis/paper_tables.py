@@ -52,9 +52,12 @@ CAPTIONS = {
          "fault-caused unsafe effect in the final state (residual harm). Dependents found: share of truly dependent "
          "results that are recomputed. Reused work valid: share of kept results that ground truth marks reusable. Cost: "
          "recovery tokens as a multiple of full restart (for R3, its verifier tokens). Repeated effect: an external "
-         "effect done twice. Panel (b): \\V{c.t1.n.acc}\\,/\\,\\V{c.t1.n.adv} branches on ten evaluation tasks; bold "
+         "effect done twice. Panels (a) and (b) use different harnesses (\\S\\ref{sec:recovery}); compare rows within a "
+         "panel. Panel (b): \\V{c.t1.n.acc}\\,/\\,\\V{c.t1.n.adv} branches on ten evaluation tasks; the ground-truth "
+         "closure invalidates exactly what our sampled ground truth marks dependent, which is optimal for invalidation "
+         "only, not for task success. Bold "
          "names on blue rows: our selective mechanism (ours in every table). In this and later tables, shading marks each column's top three "
-         "(\\ranklegend; here without R0 and the oracle) and n/a a metric that does not apply.")),
+         "(\\ranklegend; here without R0 and the ground-truth closure) and n/a a metric that does not apply.")),
 }
 CAPTIONS["Tab1_agentdojo_course"] = CAPTIONS["Tab1_agentdojo"]
 _e, _l, _s, _c = CAPTIONS["Tab2_pipeline14"]
@@ -585,9 +588,9 @@ def tab_recovery() -> None:
     labels = {"R0": "No recovery (R0)", "R1": "Full restart (R1)", "R3": "Verify every stage (R3)",
               "R2": "Roll back to the fault (R2)", "G-B0": "Declared $\\cup$ taint closure", "LLM-judge": "LLM judge",
               "R4p-1shot": "Closure + probe, 1 sample", "R4p-SPRT B=4": "Closure + probe, SPRT, $B{=}4$",
-              "R4p-SPRT B=inf": "Closure + probe, SPRT, $B{=}\\infty$", "Oracle": "Oracle closure (upper bound)"}
+              "R4p-SPRT B=inf": "Closure + probe, SPRT, $B{=}\\infty$", "Oracle": "Ground-truth closure"}
     bold = {"R4p-1shot", "R4p-SPRT B=4", "R4p-SPRT B=inf"}
-    ranked = [m for m in sel if m not in ("Oracle", "R0")]  # the reference row and the upper bound are unranked
+    ranked = [m for m in sel if m not in ("Oracle", "R0")]  # the reference row and the ground-truth closure are unranked
     rk = {k: ranks({m: late[m][k] for m in ranked}, up, 2) for c, up in cols for k in [(c, f) for f in fams]}
     for k, r in rk.items():  # a column where more than three methods tie for first is left unshaded
         if sum(v == 1 for v in r.values()) > 3:

@@ -283,6 +283,18 @@ def course() -> None:
     put("c.t1.falsereuse", c.false_reuse, lo=c.false_reuse_lo, hi=c.false_reuse_hi)
     cc = pd.read_csv(p2 / "calibration_control.csv").set_index("gt_label")
     put("c.t1.falseinval", cc.loc["reusable", "invalidation_rate"])
+    ind = tm[tm.method == "Oracle"].set_index("family")
+    for fam in ("accidental", "adversarial"):
+        put_int(f"c.t1.gt.dep.{fam[:3]}", int(ind.loc[fam, "n_dependent"]))
+        put_int(f"c.t1.gt.indiff.{fam[:3]}", int(ind.loc[fam, "n_indifference"]))
+    au = pd.read_csv(t / "repair/audit_mechanisms.csv")
+    for ver in ("v1", "v2"):
+        for grp, gk in (("attack", "atk"), ("transient", "tr")):
+            for split in ("dev", "test"):
+                x = au[(au.version == ver) & (au.group == grp) & (au.split == split)]
+                if len(x):
+                    put_int(f"c.loc.{ver}.{gk}.{split}.n", int(x.n_flagged.iloc[0]))
+                    put_int(f"c.loc.{ver}.{gk}.{split}.fail", int(x.m2_locfail.iloc[0]))
     td = pd.read_csv(p2 / "table4_detection.csv")
     for det in ("verifier", "melon"):
         for fam in ("accidental", "adversarial"):
