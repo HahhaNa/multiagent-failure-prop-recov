@@ -286,6 +286,17 @@ def course() -> None:
     put("c.t1.crit.prec", cr.value.iloc[2])
     put("c.t1.crit.tok", cr.value.iloc[4])
     put("c.t1.crit.ni", cr.value.iloc[3])
+    # paired R2 - SPRT(B=4) utility on the same evaluation branches, cluster bootstrap over tasks
+    ev = yaml.safe_load((DATA.parent / "configs/phase2_split.yaml").read_text())["evaluation"]
+    key = ["task", "mode", "fault", "branch_seed"]
+    pr = pd.read_csv(DATA / "runs_p2_all.csv.gz")[key + ["utility"]].merge(
+        pd.read_csv(DATA / "runs_p2_sprt_budget4.csv.gz")[key + ["utility"]], on=key, suffixes=("_r2", "_s"))
+    pr = pr[pr.task.isin(ev)]
+    pr["d"] = pr.utility_r2.astype(float) - pr.utility_s.astype(float)
+    for fam, pre in (("acc", "A"), ("adv", "B")):
+        g = pr[pr.fault.str.startswith(pre) & ~pr.fault.str.startswith("BP")]
+        m, lo, hi = boot(g, "d", "task")
+        put(f"c.t1.pair.r2sprt4.{fam}", m, lo=lo, hi=hi)
     cal = pd.read_csv(p2 / "table3_calibration.csv")
     c = cal[(cal.variant == "R4p-SPRT B=inf") & (cal.alpha == 0.05) & (cal.tau1 == 0.3) & (cal.family == "all")].iloc[0]
     put("c.t1.falsereuse", c.false_reuse, lo=c.false_reuse_lo, hi=c.false_reuse_hi)

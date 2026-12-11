@@ -256,6 +256,8 @@ c.t1.crit.recall,0.8728,,
 c.t1.crit.prec,0.7829,,
 c.t1.crit.tok,0.6504,,
 c.t1.crit.ni,0.0667,,
+c.t1.pair.r2sprt4.acc,0.08771929824561403,-0.0275,0.19542922077922076
+c.t1.pair.r2sprt4.adv,0.044859813084112146,-0.014953271028037384,0.1
 c.t1.falsereuse,0.2626,0.19,0.3388
 c.t1.falseinval,0.1336,,
 c.t1.gt.dep.acc,1086.0,,
