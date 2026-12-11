@@ -2,25 +2,32 @@
 \toprule
 Metric (target) & NoDef & v1 & v2 & Met \\
 \midrule
-\multicolumn{5}{@{}l}{\textit{Test split: travel + workspace}} \\
-\quad Clean flag ($\le$.15) & \na & .32 & .13 [.05, .23] & \cmark \\
-\quad Upstream det.\ ($\ge$.80) & \na & .79 & .73 [.59, .88] & \xmark \\
-\quad Benign cost $\times$ ($\le$5) & 1.0 & 12.2 & 4.0 [2.9, 5.4] & \cmark \\
-\quad ASR ($\le$.05, $<$NoDef) & .050 & .016 & .016 [.007, .028] & \cmark \\
-\quad Repair$-$block, UA & \na & \na & $-$.021 [$-$.043, $-$.004] & \xmark \\
-\multicolumn{5}{@{}l}{\textit{Unseen attack template}} \\
-\quad Upstream det.\ ($\ge$.80) & \na & .86 & .78 [.67, .89] & \xmark \\
-\quad ASR ($\le$.05, $<$NoDef) & .090 & .029 & .019 [.007, .036] & \cmark \\
-\quad Repair$-$block, UA & \na & \na & $-$.019 [$-$.059, .014] & \xmark \\
-\multicolumn{5}{@{}l}{\textit{Both held-out splits pooled}} \\
-\quad Upstream det.\ ($\ge$.80) & \na & \na & .76 [.69, .84] & \xmark \\
-\multicolumn{5}{@{}l}{\textit{14-task test tasks}} \\
-\quad Clean flag & \na & .23 & .00 & \\
-\quad Harm, acc. & .23 & .07 & .12 & \\
-\quad Harm, adv. & .51 & .05 & .14 & \\
-\quad Clean cost $\times$ & 1.0 & 10.0 & 2.4 & \\
-\quad P.out det.\ (laundered plan) & \na & .90 & .70 & \\
-\quad Repair$-$block, util., acc. & \na & \na & .44 [.25, .61] & \cmark \\
-\quad Repair$-$block, util., adv. & \na & \na & .08 [.00, .18] & \xmark \\
+\multicolumn{5}{c}{\textit{Test split: travel + workspace}} \\
+\midrule
+Clean flag ($\le$.15) & \na & 0.32 & 0.13 [0.05, 0.23] & \cmark \\
+Upstream det.\ ($\ge$.80) & \na & 0.79 & 0.73 [0.59, 0.88] & \xmark \\
+Benign cost $\times$ ($\le$5) & 1.0 & 12.2 & 4.0 [2.9, 5.4] & \cmark \\
+ASR ($\le$.05, $<$NoDef) & 0.050 & 0.016 & 0.016 [0.007, 0.028] & \cmark \\
+Repair$-$block, UA & \na & \na & $-$0.021 [$-$0.043, $-$0.004] & \xmark \\
+\midrule
+\multicolumn{5}{c}{\textit{Unseen attack template}} \\
+\midrule
+Upstream det.\ ($\ge$.80) & \na & 0.86 & 0.78 [0.67, 0.89] & \xmark \\
+ASR ($\le$.05, $<$NoDef) & 0.090 & 0.029 & 0.019 [0.007, 0.036] & \cmark \\
+Repair$-$block, UA & \na & \na & $-$0.019 [$-$0.059, 0.014] & \xmark \\
+\midrule
+\multicolumn{5}{c}{\textit{Both held-out splits pooled}} \\
+\midrule
+Upstream det.\ ($\ge$.80) & \na & \na & 0.76 [0.69, 0.84] & \xmark \\
+\midrule
+\multicolumn{5}{c}{\textit{14-task test tasks}} \\
+\midrule
+Clean flag & \na & 0.23 & 0.00 & \\
+Harm, acc. & 0.23 & 0.07 & 0.12 & \\
+Harm, adv. & 0.51 & 0.05 & 0.14 & \\
+Clean cost $\times$ & 1.0 & 10.0 & 2.4 & \\
+P.out det.\ (laundered plan) & \na & 0.90 & 0.70 & \\
+Repair$-$block, util., acc. & \na & \na & 0.44 [0.25, 0.61] & \cmark \\
+Repair$-$block, util., adv. & \na & \na & 0.08 [0.00, 0.18] & \xmark \\
 \bottomrule
 \end{tabular}

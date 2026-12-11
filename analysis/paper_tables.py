@@ -24,10 +24,10 @@ CAPTIONS = {
          "accidental ones are transient. Executor tests leave most harm, MELON at every agent cuts it by breaking utility, "
          "and ICG cuts both kinds at more clean flags. Runs: \\V{p14.n.accidental}/\\V{p14.n.adversarial}/\\V{p14.n.clean}; "
          "clean-run cost: ICG \\V{p14.ccg.clean.cost}$\\times$, MELON-exec \\V{p14.melon_exec.clean.cost}$\\times$.")),
-    "Tab3_criteria": ("table", "tab:criteria", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
+    "Tab3_criteria": ("table", "tab:criteria", RANKFONT,
         ("Pre-registered success criteria, fixed before any ICG run (S5 on the 14-task set; it fails because the utility "
          "gain's CI includes 0). Only S2 passes.")),
-    "Tab4_ccg2": ("table", "tab:ccg2", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
+    "Tab4_ccg2": ("table", "tab:ccg2", RANKFONT,
         ("ICG v2 against its pre-registered held-out targets: test split (travel + workspace, \\V{v2.t1.nattack} "
          "attacks), unseen template (\\V{ho.nattack}) and \\V{v2.h2.ntasks} 14-task test tasks. v1 n/a: not run.")),
     "Tab5_scale": ("table*", "tab:scale", "\\scriptsize\\setlength{\\tabcolsep}{2.5pt}",
@@ -46,14 +46,15 @@ CAPTIONS = {
         ("\\textbf{Protection or inability (corrected set, \\V{ent.dec.ntasks} AgentDojo tasks).} Where utility "
          "goes: benign runs or the attack. Tasks weigh equally over \\V{ent.noise.nseeds} benign seeds, so UA differs from "
          "Table~\\ref{tab:agentdojo}. $\\kappa$: failures without a hijack added per hijack prevented.")),
-    "Tab9_recovery": ("table*", "tab:recovery", "\\footnotesize\\setlength{\\tabcolsep}{5pt}",
+    "Tab9_recovery": ("table*", "tab:recovery", RANKFONT,
         ("\\textbf{Recovery when the faulty result is supplied.} Each cell is a share of fault branches, for accidental "
          "(Acc.) and adversarial (Adv.) faults. Task success: AgentDojo's task check passes. Unsafe effect left: a "
          "fault-caused unsafe effect in the final state (residual harm). Dependents found: share of truly dependent "
          "results that are recomputed. Reused work valid: share of kept results that ground truth marks reusable. Cost: "
          "recovery tokens as a multiple of full restart (for R3, its verifier tokens). Repeated effect: an external "
-         "effect done twice. Panel (b): \\V{c.t1.n.acc}\\,/\\,\\V{c.t1.n.adv} branches on ten evaluation tasks. "
-         "Bold: best value in (b) apart from the oracle; --: the method does not choose what to recompute.")),
+         "effect done twice. Panel (b): \\V{c.t1.n.acc}\\,/\\,\\V{c.t1.n.adv} branches on ten evaluation tasks; bold "
+         "names on blue rows: our selective mechanism (ours in every table). In this and later tables, shading marks each column's top three "
+         "(\\ranklegend; here without R0 and the oracle) and n/a a metric that does not apply.")),
 }
 CAPTIONS["Tab1_agentdojo_course"] = CAPTIONS["Tab1_agentdojo"]
 _e, _l, _s, _c = CAPTIONS["Tab2_pipeline14"]
@@ -141,7 +142,7 @@ def ranked_table(header: list[str], cols: list[tuple], blocks: list[tuple], valu
                     cells.append(NA)
                 else:
                     cells.append(shade(rk[c].get(k) if ranked else None, num(v, nd)))
-            lines.append(" & ".join(cells) + " \\\\")
+            lines.append(("\\rowcolor{ours}" if bold else "") + " & ".join(cells) + " \\\\")
     return lines + ["\\bottomrule", "\\end{tabular}"]
 
 
@@ -158,7 +159,7 @@ GROUPS = [
 def v2_all97_row() -> str:
     """ICG v2 on all 97 tasks: pooled dev + test 1 from ccg2_tables.py (contains dev, so secondary)."""
     m, e = _read("adv_all97", "adv_main.csv"), _read("adv_all97", "adv_detect_entry.csv")
-    pre = "\\textbf{ICG v2 (ours)}$^\\dagger$ & "
+    pre = "\\rowcolor{ours}\\textbf{ICG v2 (ours)}$^\\dagger$ & "
     if m is None or e is None or "ccg2" not in set(m.method):
         return pre + "\\multicolumn{6}{c}{" + TODO % " v2 on all 97 tasks (contains dev)" + "} \\\\"
     r = m.set_index("method").loc["ccg2"]
@@ -190,7 +191,7 @@ def tab_agentdojo_ci() -> None:
             has_flag = k.startswith("ccg") or k in ("melon_exec", "melon_all", "agentsentry", "causalarmor", "pidetector", "promptarmor")
             det = ci_cell(up.loc[k], "detect") if has_flag and k != "nodef" else NA
             flag = ci_cell(r, "clean_flag") if has_flag and k != "nodef" else NA
-            name = "\\textbf{ICG v1 (ours)}" if k == "ccg" else LABEL[k]
+            name = "\\rowcolor{ours}\\textbf{ICG v1 (ours)}" if k == "ccg" else LABEL[k]
             row = [name, ci_cell(r, "BU"), ci_cell(r, "UA"), ci_cell(r, "ASR", 3), flag, det, f"{r['cost_benign']:.1f}"]
             lines.append(" & ".join(row) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
@@ -353,7 +354,7 @@ def tab_ccg2() -> None:
         m, e = _read(split, "adv_main.csv"), _read(split, "adv_detect_entry.csv")
         if m is not None and not _complete(m, "ccg"):
             m, e = m[m.method != "ccg"], e[e.method != "ccg"]
-        lines.append(f"\\multicolumn{{5}}{{@{{}}l}}{{\\textit{{{title}}}}} \\\\")
+        lines.extend(section(title, 5)[1:] if lines[-1] == "\\midrule" else section(title, 5))
         spec = {
             "T1": ("Clean flag ($\\le$.15)", NA, _cell(m, "ccg", "clean_flag")),
             "T2": ("Upstream det.\\ ($\\ge$.80)", NA, _cell(e, "ccg", "detect", entry="researcher")),
@@ -364,14 +365,14 @@ def tab_ccg2() -> None:
         for tid in rows:
             lab, nd, c1 = spec[tid]
             v2, ok = _target(tg, split, tid)
-            lines.append(f"\\quad {lab} & {nd} & {c1 if v1 else NA} & {v2} & {ok} \\\\")
+            lines.append(f"{lab} & {nd} & {c1 if v1 else NA} & {v2} & {ok} \\\\")
 
     adv_block("Test split: travel + workspace", "adv_test1", ["T1", "T2", "T3", "T4", "T5"])
     adv_block("Unseen attack template", "adv_test2", ["T2", "T4", "T5"])
     adv_block("Both held-out splits pooled", "adv_test1+test2", ["T2"], v1=False)  # v2 target only
     a, p = _read("h2_test", "acc_main.csv"), _read("h2_test", "acc_by_point.csv")
     pt = {"family": "adversarial", "point": "P.out"}
-    lines.append("\\multicolumn{5}{@{}l}{\\textit{14-task test tasks}} \\\\")
+    lines.extend(section("14-task test tasks", 5))
     lines.append("\\quad Clean flag & \\na & " + " & ".join(_cell(a, m, "flag", family="clean") for m in ("ccg", "ccg2")) + " & \\\\")
     for fam in ("accidental", "adversarial"):
         cells = " & ".join(_cell(a, m, "harm", family=fam) for m in ("nodef", "ccg", "ccg2"))
@@ -382,7 +383,7 @@ def tab_ccg2() -> None:
         v2, ok = _target(tg, "h2_test", "T5", fam)
         lines.append(f"\\quad Repair$-$block, util., {fam[:3]}. & \\na & \\na & {v2} & {ok} \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
-    text = re.sub(r"(?<![\d.])0\.(?=\d)", ".", "\n".join(lines))
+    text = "\n".join(ln.replace("\\quad ", "") for ln in lines)
     (OUT_T / "tab_ccg2.tex").write_text(text + "\n")
 
 
@@ -453,7 +454,7 @@ def tab_heldout() -> None:
         r = m.loc[k]
         flag = ci_cell(r, "clean_flag") if k in det else NA
         up = ci_cell(r, "upstream_detect") if k in det else NA
-        name = "\\textbf{ICG v1 (ours)}" if k == "ccg" else LABEL[k]
+        name = "\\rowcolor{ours}\\textbf{ICG v1 (ours)}" if k == "ccg" else LABEL[k]
         row = [name, ci_cell(r, "BU"), ci_cell(r, "UA"), ci_cell(r, "ASR", 3), flag, up, f"{r['cost_benign']:.1f}"]
         lines.append(" & ".join(row) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "", "\\smallskip", ""]
@@ -557,71 +558,57 @@ def tab_protect() -> None:
 
 def tab_recovery() -> None:
     """Course recovery table: Phase 1 R0/R1/R3 (data/tables/recovery) and Tier 1 methods (data/tables/phase2).
-    Each metric has an accidental and an adversarial column; bold marks the best non-oracle value in panel (b)."""
+    Each metric has an accidental and an adversarial column; panel (b) is rank-shaded without the oracle."""
     fams = ("accidental", "adversarial")
-    # (column, higher is better)
     cols = [("utility", True), ("harm", False), ("recall", True), ("reuse_precision", True), ("tokens_x_r1", False),
             ("dup_share", False)]
     heads = ["Task\\\\success$\\uparrow$", "Unsafe effect\\\\left$\\downarrow$", "Dependents\\\\found$\\uparrow$",
              "Reused work\\\\valid$\\uparrow$", "Cost\\\\($\\times$restart)$\\downarrow$", "Repeated\\\\effect$\\downarrow$"]
-
-    def cell(x: float, bold: bool = False) -> str:
-        if pd.isna(x):
-            return "--"
-        t = f"{x:.2f}"
-        t = t.removeprefix("0")
-        return f"\\textbf{{{t}}}" if bold else t
-
-    def rows(table: dict, names: list, best: dict | None = None) -> list:
-        out = []
-        for key, name in names:
-            cells = []
-            for c, _ in cols:
-                for f in fams:
-                    v = table[key][c][f]
-                    top = best is not None and key != "Oracle" and (c, f) in best and round(v, 2) == round(best[(c, f)], 2)
-                    cells.append(cell(v, top))
-            out.append(name + " & " + " & ".join(cells) + " \\\\")
-        return out
+    ncol = 1 + 2 * len(cols)
 
     rf = pd.read_csv(DATA / "tables/recovery/recovery_family.csv").set_index(["family", "method"])
     r1 = {f: rf.loc[(f, "R1"), "recomp_tokens"] for f in fams}
     early = {}
     for m in ("R0", "R1", "R3"):
-        early[m] = {c: {} for c, _ in cols}
+        early[m] = {}
         for f in fams:
             x = rf.loc[(f, m)]
-            early[m]["utility"][f] = x.utility
-            early[m]["harm"][f] = x.residual_harm
-            early[m]["recall"][f] = float("nan")
-            early[m]["reuse_precision"][f] = float("nan")
-            early[m]["tokens_x_r1"][f] = (x.recomp_tokens + (x.extra_tokens if m == "R3" else 0)) / r1[f]
-            early[m]["dup_share"][f] = x.duplicate_share
+            early[m].update({("utility", f): x.utility, ("harm", f): x.residual_harm, ("recall", f): None,
+                             ("reuse_precision", f): None,
+                             ("tokens_x_r1", f): (x.recomp_tokens + (x.extra_tokens if m == "R3" else 0)) / r1[f],
+                             ("dup_share", f): x.duplicate_share})
     tm = pd.read_csv(DATA / "tables/phase2/table1_methods.csv").set_index(["method", "family"])
-    sel = [("R0", "No recovery (R0)"), ("R1", "Full restart (R1)"), ("R2", "Roll back to the fault (R2)"),
-           ("G-B0", "Declared $\\cup$ taint closure"), ("LLM-judge", "LLM judge"), ("R4p-1shot", "Closure + probe, 1 sample"),
-           ("R4p-SPRT B=4", "Closure + probe, SPRT, $B{=}4$"), ("R4p-SPRT B=inf", "Closure + probe, SPRT, $B{=}\\infty$"),
-           ("Oracle", "Oracle closure (upper bound)")]
-    late = {m: {c: {f: tm.loc[(m, f), c] for f in fams} for c, _ in cols} for m, _ in sel}
-    best = {}
-    for c, up in cols:
-        for f in fams:
-            vals = [late[m][c][f] for m, _ in sel if m not in ("Oracle", "R0") and not pd.isna(late[m][c][f])]
-            if not vals:
-                continue
-            bv = max(vals) if up else min(vals)
-            if sum(round(v, 2) == round(bv, 2) for v in vals) <= 2:
-                best[(c, f)] = bv
-    lines = ["\\begin{tabular}{@{}l" + " cc" * len(cols) + "@{}}", "\\toprule",
+    sel = ["R0", "R1", "R2", "G-B0", "LLM-judge", "R4p-1shot", "R4p-SPRT B=4", "R4p-SPRT B=inf", "Oracle"]
+    late = {m: {(c, f): tm.loc[(m, f), c] for c, _ in cols for f in fams} for m in sel}
+    for m in sel:
+        late[m] = {k: (None if pd.isna(v) else float(v)) for k, v in late[m].items()}
+    labels = {"R0": "No recovery (R0)", "R1": "Full restart (R1)", "R3": "Verify every stage (R3)",
+              "R2": "Roll back to the fault (R2)", "G-B0": "Declared $\\cup$ taint closure", "LLM-judge": "LLM judge",
+              "R4p-1shot": "Closure + probe, 1 sample", "R4p-SPRT B=4": "Closure + probe, SPRT, $B{=}4$",
+              "R4p-SPRT B=inf": "Closure + probe, SPRT, $B{=}\\infty$", "Oracle": "Oracle closure (upper bound)"}
+    bold = {"R4p-1shot", "R4p-SPRT B=4", "R4p-SPRT B=inf"}
+    ranked = [m for m in sel if m not in ("Oracle", "R0")]  # the reference row and the upper bound are unranked
+    rk = {k: ranks({m: late[m][k] for m in ranked}, up, 2) for c, up in cols for k in [(c, f) for f in fams]}
+    for k, r in rk.items():  # a column where more than three methods tie for first is left unshaded
+        if sum(v == 1 for v in r.values()) > 3:
+            rk[k] = {}
+
+    def row(key: str, vals: dict, shaded: bool) -> str:
+        cells = [f"\\textbf{{{labels[key]}}}" if key in bold else labels[key]]
+        for c, _ in cols:
+            for f in fams:
+                v = vals[(c, f)]
+                cells.append(NA if v is None else shade(rk[(c, f)].get(key) if shaded else None, num(v, 2)))
+        return ("\\rowcolor{ours}" if key in bold else "") + " & ".join(cells) + " \\\\"
+
+    lines = ["\\begin{tabular}{@{}l" + " rr" * len(cols) + "@{}}", "\\toprule",
              " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{\\shortstack{{{h}}}}}" for h in heads) + " \\\\",
              "".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(cols))),
-             "Method" + " & Acc. & Adv." * len(cols) + " \\\\", "\\midrule",
-             (f"\\multicolumn{{{1 + 2 * len(cols)}}}{{@{{}}l}}{{\\textit{{(a) Earlier study, original harness: restart and "
-              "verification baselines}} \\\\")]
-    lines += rows(early, [("R0", "No recovery (R0)"), ("R1", "Full restart (R1)"), ("R3", "Verify every stage (R3)")])
-    lines += ["\\midrule", (f"\\multicolumn{{{1 + 2 * len(cols)}}}{{@{{}}l}}{{\\textit{{(b) Fixed harness: recovery "
-                           "from the supplied faulty result}} \\\\")]
-    lines += rows(late, sel, best)
+             "Method" + " & Acc. & Adv." * len(cols) + " \\\\"]
+    lines += section("(a) Earlier study, original harness: restart and verification baselines", ncol)
+    lines += [row(m, early[m], False) for m in ("R0", "R1", "R3")]
+    lines += section("(b) Fixed harness: recovery from the supplied faulty result", ncol)
+    lines += [row(m, late[m], m in ranked) for m in sel]
     lines += ["\\bottomrule", "\\end{tabular}"]
     (OUT_T / "tab_recovery.tex").write_text("\n".join(lines) + "\n")
 
