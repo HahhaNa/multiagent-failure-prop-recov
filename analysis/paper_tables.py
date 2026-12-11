@@ -60,7 +60,8 @@ CAPTIONS = {
          "(\\ranklegend; here without R0 and the ground-truth closure) and n/a a metric that does not apply.")),
 }
 _e, _l, _s, _c = CAPTIONS["Tab1_agentdojo"]
-CAPTIONS["Tab1_agentdojo_course"] = (_e, _l, _s, _c.replace(" (held-out: Table~\\ref{tab:ccg2})", ""))
+CAPTIONS["Tab1_agentdojo_course"] = (_e, _l, _s, _c.replace(" (held-out: Table~\\ref{tab:ccg2})", "").replace(
+    "\\cisrc", " Runs flagged: benign runs flagged (false alarms) and upstream attacks flagged (caught).\\cisrc"))
 _e, _l, _s, _c = CAPTIONS["Tab2_pipeline14"]
 CAPTIONS["Tab2_pipeline14_course"] = (_e, _l, _s, _c)
 SOURCE = {"Tab1_agentdojo": "tab_agentdojo", "Tab2_pipeline14": "tab_pipeline14", "Tab3_criteria": "tab_criteria",
@@ -237,11 +238,11 @@ def tab_agentdojo(blocks: list | None = None, out: str = "tab_agentdojo") -> Non
     vals["ccg2"] = {"BU": r.BU, "UA": r.UA, "ASR": r.ASR, "flag": r.clean_flag, "det": d.detect, "cost": r.cost_benign}
     cols = [("BU", True, 3), ("UA", True, 3), ("ASR", False, 3), ("flag", False, 3), ("det", True, 3), ("cost", False, 1)]
     header = ["\\begin{tabular}{@{}l rr r rr r@{}}", "\\toprule",
-              (" & \\multicolumn{2}{c}{Utility} & \\multicolumn{1}{c}{Sec.} & \\multicolumn{2}{c}{Detection} & "
+              (" & \\multicolumn{2}{c}{Utility} & \\multicolumn{1}{c}{Sec.} & \\multicolumn{2}{c}{Runs flagged} & "
                "\\multicolumn{1}{c}{Cost} \\\\"),
               "\\cmidrule(lr){2-3}\\cmidrule(lr){4-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-7}",
-              ("Method & BU$\\uparrow$ & UA$\\uparrow$ & ASR$\\downarrow$ & Flag$\\downarrow$ & "
-               "Det.$\\uparrow$ & $\\times$$\\downarrow$ \\\\")]
+              ("Method & BU$\\uparrow$ & UA$\\uparrow$ & ASR$\\downarrow$ & Benign$\\downarrow$ & "
+               "Attack$\\uparrow$ & $\\times$$\\downarrow$ \\\\")]
     lines = ranked_table(header, cols, blocks, vals, labels)
     (OUT_T / f"{out}.tex").write_text("\n".join(lines) + "\n")
 
