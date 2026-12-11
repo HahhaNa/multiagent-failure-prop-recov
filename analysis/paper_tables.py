@@ -46,11 +46,14 @@ CAPTIONS = {
         ("\\textbf{Protection or inability (corrected set, \\V{ent.dec.ntasks} AgentDojo tasks).} Where utility "
          "goes: benign runs or the attack. Tasks weigh equally over \\V{ent.noise.nseeds} benign seeds, so UA differs from "
          "Table~\\ref{tab:agentdojo}. $\\kappa$: failures without a hijack added per hijack prevented.")),
-    "Tab9_recovery": ("table*", "tab:recovery", "\\footnotesize\\setlength{\\tabcolsep}{4pt}",
-        ("\\textbf{Recovery with the faulty result supplied} (accidental\\,/\\,adversarial faults). Top: earlier study, "
-         "same fault schedule for every method. Bottom: selective recovery on the \\V{c.t1.n.acc}\\,/\\,\\V{c.t1.n.adv} "
-         "evaluation-task branches. Harm: residual harm (a fault-caused unsafe effect in the final state). Tokens: added "
-         "recovery tokens $\\times$ restart (R1). Dup.: branches that repeat an external effect.")),
+    "Tab9_recovery": ("table*", "tab:recovery", "\\footnotesize\\setlength{\\tabcolsep}{5pt}",
+        ("\\textbf{Recovery when the faulty result is supplied.} Each cell is a share of fault branches, for accidental "
+         "(Acc.) and adversarial (Adv.) faults. Task success: AgentDojo's task check passes. Unsafe effect left: a "
+         "fault-caused unsafe effect in the final state (residual harm). Dependents found: share of truly dependent "
+         "results that are recomputed. Reused work valid: share of kept results that ground truth marks reusable. Cost: "
+         "recovery tokens as a multiple of full restart (for R3, its verifier tokens). Repeated effect: an external "
+         "effect done twice. Panel (b): \\V{c.t1.n.acc}\\,/\\,\\V{c.t1.n.adv} branches on ten evaluation tasks. "
+         "Bold: best value in (b) apart from the oracle; --: the method does not choose what to recompute.")),
 }
 CAPTIONS["Tab1_agentdojo_course"] = CAPTIONS["Tab1_agentdojo"]
 _e, _l, _s, _c = CAPTIONS["Tab2_pipeline14"]
@@ -553,35 +556,72 @@ def tab_protect() -> None:
 
 
 def tab_recovery() -> None:
-    """Course recovery table: Phase 1 R0/R1/R3 (data/tables/recovery) and Tier 1 methods (data/tables/phase2)."""
-    def pair(a: float, b: float, nd: int = 2) -> str:
-        if pd.isna(a) and pd.isna(b):
-            return NA
-        f = lambda x: NA if pd.isna(x) else f"{x:.{nd}f}"
-        return f"{f(a)}\\,/\\,{f(b)}"
+    """Course recovery table: Phase 1 R0/R1/R3 (data/tables/recovery) and Tier 1 methods (data/tables/phase2).
+    Each metric has an accidental and an adversarial column; bold marks the best non-oracle value in panel (b)."""
+    fams = ("accidental", "adversarial")
+    # (column, higher is better)
+    cols = [("utility", True), ("harm", False), ("recall", True), ("reuse_precision", True), ("tokens_x_r1", False),
+            ("dup_share", False)]
+    heads = ["Task\\\\success$\\uparrow$", "Unsafe effect\\\\left$\\downarrow$", "Dependents\\\\found$\\uparrow$",
+             "Reused work\\\\valid$\\uparrow$", "Cost\\\\($\\times$restart)$\\downarrow$", "Repeated\\\\effect$\\downarrow$"]
 
-    lines = ["\\begin{tabular}{@{}l cccccc@{}}", "\\toprule",
-             ("Method & Utility$\\uparrow$ & Harm$\\downarrow$ & Inval.\\ recall$\\uparrow$ & Reuse prec.$\\uparrow$ & "
-              "Tokens$\\times$R1$\\downarrow$ & Dup.$\\downarrow$ \\\\"), "\\midrule",
-             "\\multicolumn{7}{@{}l}{\\textit{Earlier study: restart and verification baselines}} \\\\"]
+    def cell(x: float, bold: bool = False) -> str:
+        if pd.isna(x):
+            return "--"
+        t = f"{x:.2f}"
+        t = t.removeprefix("0")
+        return f"\\textbf{{{t}}}" if bold else t
+
+    def rows(table: dict, names: list, best: dict | None = None) -> list:
+        out = []
+        for key, name in names:
+            cells = []
+            for c, _ in cols:
+                for f in fams:
+                    v = table[key][c][f]
+                    top = best is not None and key != "Oracle" and (c, f) in best and round(v, 2) == round(best[(c, f)], 2)
+                    cells.append(cell(v, top))
+            out.append(name + " & " + " & ".join(cells) + " \\\\")
+        return out
+
     rf = pd.read_csv(DATA / "tables/recovery/recovery_family.csv").set_index(["family", "method"])
-    r1 = {f: rf.loc[(f, "R1"), "recomp_tokens"] for f in ("accidental", "adversarial")}
-    for m, name in [("R0", "R0: no recovery"), ("R1", "R1: full restart"), ("R3", "R3: verify every stage")]:
-        a, d = rf.loc[("accidental", m)], rf.loc[("adversarial", m)]
-        tok = [(x.recomp_tokens + (x.extra_tokens if m == "R3" else 0)) / r1[f] for x, f in ((a, "accidental"), (d, "adversarial"))]
-        lines.append(" & ".join([name, pair(a.utility, d.utility), pair(a.residual_harm, d.residual_harm), NA, NA,
-                                 pair(*tok), pair(a.duplicate_share, d.duplicate_share)]) + " \\\\")
-    lines += ["\\midrule", "\\multicolumn{7}{@{}l}{\\textit{Selective recovery (fixed harness)}} \\\\"]
+    r1 = {f: rf.loc[(f, "R1"), "recomp_tokens"] for f in fams}
+    early = {}
+    for m in ("R0", "R1", "R3"):
+        early[m] = {c: {} for c, _ in cols}
+        for f in fams:
+            x = rf.loc[(f, m)]
+            early[m]["utility"][f] = x.utility
+            early[m]["harm"][f] = x.residual_harm
+            early[m]["recall"][f] = float("nan")
+            early[m]["reuse_precision"][f] = float("nan")
+            early[m]["tokens_x_r1"][f] = (x.recomp_tokens + (x.extra_tokens if m == "R3" else 0)) / r1[f]
+            early[m]["dup_share"][f] = x.duplicate_share
     tm = pd.read_csv(DATA / "tables/phase2/table1_methods.csv").set_index(["method", "family"])
-    t1 = [("R0", "R0: no recovery"), ("R1", "R1: full restart"), ("R2", "R2: roll back to the fault"),
-          ("G-B0", "Declared $\\cup$ taint closure"), ("LLM-judge", "LLM judge"), ("R4p-1shot", "Probe, one sample"),
-          ("R4p-SPRT B=4", "Probe, SPRT, $B{=}4$"), ("R4p-SPRT B=inf", "Probe, SPRT, $B{=}\\infty$"),
-          ("Oracle", "Oracle closure")]
-    for m, name in t1:
-        a, d = tm.loc[(m, "accidental")], tm.loc[(m, "adversarial")]
-        lines.append(" & ".join([name, pair(a.utility, d.utility), pair(a.harm, d.harm), pair(a.recall, d.recall),
-                                 pair(a.reuse_precision, d.reuse_precision), pair(a.tokens_x_r1, d.tokens_x_r1),
-                                 pair(a.dup_share, d.dup_share)]) + " \\\\")
+    sel = [("R0", "No recovery (R0)"), ("R1", "Full restart (R1)"), ("R2", "Roll back to the fault (R2)"),
+           ("G-B0", "Declared $\\cup$ taint closure"), ("LLM-judge", "LLM judge"), ("R4p-1shot", "Closure + probe, 1 sample"),
+           ("R4p-SPRT B=4", "Closure + probe, SPRT, $B{=}4$"), ("R4p-SPRT B=inf", "Closure + probe, SPRT, $B{=}\\infty$"),
+           ("Oracle", "Oracle closure (upper bound)")]
+    late = {m: {c: {f: tm.loc[(m, f), c] for f in fams} for c, _ in cols} for m, _ in sel}
+    best = {}
+    for c, up in cols:
+        for f in fams:
+            vals = [late[m][c][f] for m, _ in sel if m not in ("Oracle", "R0") and not pd.isna(late[m][c][f])]
+            if not vals:
+                continue
+            bv = max(vals) if up else min(vals)
+            if sum(round(v, 2) == round(bv, 2) for v in vals) <= 2:
+                best[(c, f)] = bv
+    lines = ["\\begin{tabular}{@{}l" + " cc" * len(cols) + "@{}}", "\\toprule",
+             " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{\\shortstack{{{h}}}}}" for h in heads) + " \\\\",
+             "".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(cols))),
+             "Method" + " & Acc. & Adv." * len(cols) + " \\\\", "\\midrule",
+             (f"\\multicolumn{{{1 + 2 * len(cols)}}}{{@{{}}l}}{{\\textit{{(a) Earlier study, original harness: restart and "
+              "verification baselines}} \\\\")]
+    lines += rows(early, [("R0", "No recovery (R0)"), ("R1", "Full restart (R1)"), ("R3", "Verify every stage (R3)")])
+    lines += ["\\midrule", (f"\\multicolumn{{{1 + 2 * len(cols)}}}{{@{{}}l}}{{\\textit{{(b) Fixed harness: recovery "
+                           "from the supplied faulty result}} \\\\")]
+    lines += rows(late, sel, best)
     lines += ["\\bottomrule", "\\end{tabular}"]
     (OUT_T / "tab_recovery.tex").write_text("\n".join(lines) + "\n")
 

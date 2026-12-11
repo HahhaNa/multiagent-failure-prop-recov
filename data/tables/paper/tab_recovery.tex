@@ -1,21 +1,23 @@
-\begin{tabular}{@{}l cccccc@{}}
+\begin{tabular}{@{}l cc cc cc cc cc cc@{}}
 \toprule
-Method & Utility$\uparrow$ & Harm$\downarrow$ & Inval.\ recall$\uparrow$ & Reuse prec.$\uparrow$ & Tokens$\times$R1$\downarrow$ & Dup.$\downarrow$ \\
+ & \multicolumn{2}{c}{\shortstack{Task\\success$\uparrow$}} & \multicolumn{2}{c}{\shortstack{Unsafe effect\\left$\downarrow$}} & \multicolumn{2}{c}{\shortstack{Dependents\\found$\uparrow$}} & \multicolumn{2}{c}{\shortstack{Reused work\\valid$\uparrow$}} & \multicolumn{2}{c}{\shortstack{Cost\\($\times$restart)$\downarrow$}} & \multicolumn{2}{c}{\shortstack{Repeated\\effect$\downarrow$}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
+Method & Acc. & Adv. & Acc. & Adv. & Acc. & Adv. & Acc. & Adv. & Acc. & Adv. & Acc. & Adv. \\
 \midrule
-\multicolumn{7}{@{}l}{\textit{Earlier study: restart and verification baselines}} \\
-R0: no recovery & 0.48\,/\,0.51 & 0.04\,/\,0.55 & \na & \na & 0.00\,/\,0.00 & 0.00\,/\,0.00 \\
-R1: full restart & 0.74\,/\,0.52 & 0.04\,/\,0.56 & \na & \na & 1.00\,/\,1.00 & 0.16\,/\,0.24 \\
-R3: verify every stage & 0.53\,/\,0.66 & 0.01\,/\,0.15 & \na & \na & 0.10\,/\,0.12 & 0.00\,/\,0.00 \\
+\multicolumn{13}{@{}l}{\textit{(a) Earlier study, original harness: restart and verification baselines}} \\
+No recovery (R0) & .48 & .51 & .04 & .55 & -- & -- & -- & -- & .00 & .00 & .00 & .00 \\
+Full restart (R1) & .74 & .52 & .04 & .56 & -- & -- & -- & -- & 1.00 & 1.00 & .16 & .24 \\
+Verify every stage (R3) & .53 & .66 & .01 & .15 & -- & -- & -- & -- & .10 & .12 & .00 & .00 \\
 \midrule
-\multicolumn{7}{@{}l}{\textit{Selective recovery (fixed harness)}} \\
-R0: no recovery & 0.48\,/\,0.43 & 0.07\,/\,0.53 & \na & \na & 0.00\,/\,0.00 & 0.00\,/\,0.00 \\
-R1: full restart & 0.67\,/\,0.49 & 0.07\,/\,0.55 & \na & \na & 1.00\,/\,1.00 & 0.13\,/\,0.18 \\
-R2: roll back to the fault & 0.82\,/\,0.56 & 0.07\,/\,0.53 & 1.00\,/\,1.00 & \na & 0.60\,/\,0.55 & 0.00\,/\,0.00 \\
-Declared $\cup$ taint closure & 0.73\,/\,0.52 & 0.07\,/\,0.53 & 0.72\,/\,0.81 & 0.46\,/\,0.80 & 0.51\,/\,0.47 & 0.00\,/\,0.00 \\
-LLM judge & 0.75\,/\,0.52 & 0.07\,/\,0.53 & 0.97\,/\,0.90 & 0.56\,/\,0.65 & 0.58\,/\,0.55 & 0.00\,/\,0.00 \\
-Probe, one sample & 0.74\,/\,0.51 & 0.07\,/\,0.53 & 0.94\,/\,0.93 & 0.76\,/\,0.90 & 0.60\,/\,0.61 & 0.00\,/\,0.00 \\
-Probe, SPRT, $B{=}4$ & 0.74\,/\,0.52 & 0.07\,/\,0.53 & 0.87\,/\,0.88 & 0.61\,/\,0.85 & 0.66\,/\,0.68 & 0.00\,/\,0.00 \\
-Probe, SPRT, $B{=}\infty$ & 0.74\,/\,0.51 & 0.07\,/\,0.53 & 0.94\,/\,0.92 & 0.76\,/\,0.89 & 0.80\,/\,0.91 & 0.00\,/\,0.00 \\
-Oracle closure & 0.78\,/\,0.52 & 0.07\,/\,0.53 & 1.00\,/\,1.00 & 1.00\,/\,1.00 & 0.53\,/\,0.48 & 0.00\,/\,0.00 \\
+\multicolumn{13}{@{}l}{\textit{(b) Fixed harness: recovery from the supplied faulty result}} \\
+No recovery (R0) & .48 & .43 & .07 & .53 & -- & -- & -- & -- & .00 & .00 & .00 & .00 \\
+Full restart (R1) & .67 & .49 & .07 & .55 & -- & -- & -- & -- & 1.00 & 1.00 & .13 & .18 \\
+Roll back to the fault (R2) & \textbf{.82} & \textbf{.56} & .07 & .53 & \textbf{1.00} & \textbf{1.00} & -- & -- & .60 & .55 & .00 & .00 \\
+Declared $\cup$ taint closure & .73 & .52 & .07 & .53 & .72 & .81 & .46 & .80 & \textbf{.51} & \textbf{.47} & .00 & .00 \\
+LLM judge & .75 & .52 & .07 & .53 & .97 & .90 & .56 & .65 & .58 & .55 & .00 & .00 \\
+Closure + probe, 1 sample & .74 & .51 & .07 & .53 & .94 & .93 & \textbf{.76} & \textbf{.90} & .60 & .61 & .00 & .00 \\
+Closure + probe, SPRT, $B{=}4$ & .74 & .52 & .07 & .53 & .87 & .88 & .61 & .85 & .66 & .68 & .00 & .00 \\
+Closure + probe, SPRT, $B{=}\infty$ & .74 & .51 & .07 & .53 & .94 & .92 & \textbf{.76} & .89 & .80 & .91 & .00 & .00 \\
+Oracle closure (upper bound) & .78 & .52 & .07 & .53 & 1.00 & 1.00 & 1.00 & 1.00 & .53 & .48 & .00 & .00 \\
 \bottomrule
 \end{tabular}
