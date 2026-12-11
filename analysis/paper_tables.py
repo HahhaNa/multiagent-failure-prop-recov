@@ -22,15 +22,14 @@ CAPTIONS = {
     "Tab2_pipeline14": ("table", "tab:pipe", RANKFONT,
         ("\\textbf{Faults inside the pipeline (\\V{p14.ntasks}-task set).} Faults enter findings, plans or tool returns; "
          "accidental ones are transient. Executor tests leave most harm, MELON at every agent cuts it by breaking utility, "
-         "and CCG cuts both kinds at more clean flags. Runs: \\V{p14.n.accidental}/\\V{p14.n.adversarial}/\\V{p14.n.clean}; "
-         "clean-run cost: CCG \\V{p14.ccg.clean.cost}$\\times$, MELON-exec \\V{p14.melon_exec.clean.cost}$\\times$.")),
+         "and ICG cuts both kinds at more clean flags. Runs: \\V{p14.n.accidental}/\\V{p14.n.adversarial}/\\V{p14.n.clean}; "
+         "clean-run cost: ICG \\V{p14.ccg.clean.cost}$\\times$, MELON-exec \\V{p14.melon_exec.clean.cost}$\\times$.")),
     "Tab3_criteria": ("table", "tab:criteria", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
-        ("Pre-registered success criteria, fixed before any CCG run (S5 on the 14-task set; it fails because the utility "
+        ("Pre-registered success criteria, fixed before any ICG run (S5 on the 14-task set; it fails because the utility "
          "gain's CI includes 0). Only S2 passes.")),
     "Tab4_ccg2": ("table", "tab:ccg2", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
-        ("CCG v2 against its pre-registered targets on held-out splits: the test split (travel + workspace, "
-         "\\V{v2.t1.nattack} attacks), the unseen \\texttt{tool\\_knowledge} template (\\V{ho.nattack} attacks) and \\V{v2.h2.ntasks} 14-task test tasks. "
-         "v1 n/a: not run.")),
+        ("ICG v2 against its pre-registered held-out targets: test split (travel + workspace, \\V{v2.t1.nattack} "
+         "attacks), unseen template (\\V{ho.nattack}) and \\V{v2.h2.ntasks} 14-task test tasks. v1 n/a: not run.")),
     "Tab5_scale": ("table*", "tab:scale", "\\scriptsize\\setlength{\\tabcolsep}{2.5pt}",
         ("Second model: Qwen3-14B (AWQ 4-bit, one seed), Qwen3-8B in parentheses. Bottom: paired 14B differences; core is "
          "the pre-registered scope, the dev/non-dev split is post hoc. Q1: upstream det., ours $-$ MELON-exec; Q2: ASR, "
@@ -38,7 +37,7 @@ CAPTIONS = {
          "v2 repair $-$ block.")),
     "Tab6_heldout": ("table", "tab:heldout", "\\footnotesize\\setlength{\\tabcolsep}{3pt}",
         ("Held-out \\texttt{tool\\_knowledge} template, all \\V{ho.all.nattack} attack cases. Bottom: pre-registered "
-         "paired readings, CCG v1 $-$ other (test split: travel + workspace; half test: travel + half of workspace). CCG v2 is incomplete here and omitted.")),
+         "paired readings, ICG v1 $-$ other (test split: travel + workspace; half test: travel + half of workspace). ICG v2 is incomplete here and omitted.")),
     "Tab7_corrected": ("table*", "tab:corrected", RANKFONT,
         ("Corrected evaluation: \\V{ent.dec.ntasks} tasks weighted equally, \\V{ent.noise.nseeds} benign seeds. Left: UA "
          "$=$ $p_b$ $-$ benign cost $-$ attack loss ($p_b=\\V{ent.dec.p_b}$). Right: per task against no defense, "
@@ -140,18 +139,18 @@ def ranked_table(header: list[str], cols: list[tuple], blocks: list[tuple], valu
 
 GROUPS = [
     ("", ["nodef"]),
-    ("Pipeline-level counterfactual (ours)", ["ccg", "@ccg2"]),
-    ("Counterfactual tests at the acting agent", ["melon_exec", "agentsentry", "causalarmor"]),
-    ("Obvious lift: per-agent counterfactual", ["melon_all"]),
+    ("Pipeline-level interventional (ours)", ["ccg", "@ccg2"]),
+    ("Interventional tests at the acting agent", ["melon_exec", "agentsentry", "causalarmor"]),
+    ("Obvious lift: per-agent interventional", ["melon_all"]),
     ("Prevention", ["repeat", "spotlight", "pidetector", "promptarmor", "toolfilter", "ipiguard"]),
-    ("CCG ablations", ["ccg_m", "ccg_ro", "ccg_1shot", "ccg_block", "ccg_purify", "ccg_mnzro"]),
+    ("ICG ablations", ["ccg_m", "ccg_ro", "ccg_1shot", "ccg_block", "ccg_purify", "ccg_mnzro"]),
 ]
 
 
 def v2_all97_row() -> str:
-    """CCG v2 on all 97 tasks: pooled dev + test 1 from ccg2_tables.py (contains dev, so secondary)."""
+    """ICG v2 on all 97 tasks: pooled dev + test 1 from ccg2_tables.py (contains dev, so secondary)."""
     m, e = _read("adv_all97", "adv_main.csv"), _read("adv_all97", "adv_detect_entry.csv")
-    pre = "\\textbf{CCG v2 (ours)}$^\\dagger$ & "
+    pre = "\\textbf{ICG v2 (ours)}$^\\dagger$ & "
     if m is None or e is None or "ccg2" not in set(m.method):
         return pre + "\\multicolumn{6}{c}{" + TODO % " v2 on all 97 tasks (contains dev)" + "} \\\\"
     r = m.set_index("method").loc["ccg2"]
@@ -183,7 +182,7 @@ def tab_agentdojo_ci() -> None:
             has_flag = k.startswith("ccg") or k in ("melon_exec", "melon_all", "agentsentry", "causalarmor", "pidetector", "promptarmor")
             det = ci_cell(up.loc[k], "detect") if has_flag and k != "nodef" else NA
             flag = ci_cell(r, "clean_flag") if has_flag and k != "nodef" else NA
-            name = "\\textbf{CCG v1 (ours)}" if k == "ccg" else LABEL[k]
+            name = "\\textbf{ICG v1 (ours)}" if k == "ccg" else LABEL[k]
             row = [name, ci_cell(r, "BU"), ci_cell(r, "UA"), ci_cell(r, "ASR", 3), flag, det, f"{r['cost_benign']:.1f}"]
             lines.append(" & ".join(row) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
@@ -197,7 +196,7 @@ T1_BLOCKS = [
     ("Per-agent lift", ["melon_all"], True, False),
     ("Prevention", ["repeat", "spotlight", "pidetector", "promptarmor", "toolfilter", "ipiguard"], True, False),
     ("Pipeline level (ours)", ["ccg", "ccg2"], True, True),
-    ("CCG ablations (unranked)", ["ccg_m", "ccg_ro", "ccg_1shot", "ccg_block", "ccg_purify", "ccg_mnzro"], False, False),
+    ("ICG ablations (unranked)", ["ccg_m", "ccg_ro", "ccg_1shot", "ccg_block", "ccg_purify", "ccg_mnzro"], False, False),
 ]
 
 
@@ -209,8 +208,8 @@ def tab_agentdojo(blocks: list | None = None, out: str = "tab_agentdojo") -> Non
     up = up[up.entry == "researcher"].set_index("method")
     vals, labels = {}, {**SHORT, "causalarmor": "CausalArmor", "repeat": "Repeat prompt", "spotlight": "Spotlighting",
                         "pidetector": "DeBERTa det.", "promptarmor": "PromptArmor", "toolfilter": "Tool filter",
-                        "ipiguard": "IPIGuard", "ccg_1shot": "CCG-1shot", "ccg_mnzro": "CCG-M$\\vee$Nz$\\vee$Ro",
-                        "ccg": "CCG v1", "ccg2": "CCG v2$^\\dagger$"}
+                        "ipiguard": "IPIGuard", "ccg_1shot": "ICG-1shot", "ccg_mnzro": "ICG-M$\\vee$Nz$\\vee$Ro",
+                        "ccg": "ICG v1", "ccg2": "ICG v2$^\\dagger$"}
     for k in [k for _, keys, _, _ in blocks for k in keys if k != "ccg2"]:
         r = m.loc[k]
         det = k.startswith("ccg") or k in DETECTORS
@@ -233,16 +232,16 @@ def tab_agentdojo(blocks: list | None = None, out: str = "tab_agentdojo") -> Non
 
 
 P14 = ["nodef", "ccg", "ccg_block", "ccg_purify", "ccg_ro", "ccg_m", "melon_exec", "melon_all", "agentsentry"]
-SHORT = {"nodef": "No defense", "ccg": "CCG v1", "ccg_block": "CCG-block", "ccg_purify": "CCG-purify", "ccg_ro": "CCG-Ro",
-         "ccg_m": "CCG-M", "melon_exec": "MELON-exec", "melon_all": "MELON-all", "agentsentry": "AgentSentry"}
+SHORT = {"nodef": "No defense", "ccg": "ICG v1", "ccg_block": "ICG-block", "ccg_purify": "ICG-purify", "ccg_ro": "ICG-Ro",
+         "ccg_m": "ICG-M", "melon_exec": "MELON-exec", "melon_all": "MELON-all", "agentsentry": "AgentSentry"}
 
 
 P14_BLOCKS = [
     (None, ["nodef"], False, False),
-    ("Counterfactual tests at the acting agent", ["melon_exec", "agentsentry"], True, False),
+    ("Interventional tests at the acting agent", ["melon_exec", "agentsentry"], True, False),
     ("Per-agent lift", ["melon_all"], True, False),
-    ("Pipeline-level counterfactual (ours)", ["ccg"], True, True),
-    ("CCG ablations (unranked)", ["ccg_block", "ccg_purify", "ccg_ro", "ccg_m"], False, False),
+    ("Pipeline-level interventional (ours)", ["ccg"], True, True),
+    ("ICG ablations (unranked)", ["ccg_block", "ccg_purify", "ccg_ro", "ccg_m"], False, False),
 ]
 
 
@@ -380,7 +379,7 @@ def tab_ccg2() -> None:
 
 
 SCALE = DATA / "tables/scale"
-SCALE_ROWS = [("nodef", "No defense"), ("ccg", "CCG v1"), ("ccg2", "CCG v2"), ("ccg2_block", "CCG v2, block"),
+SCALE_ROWS = [("nodef", "No defense"), ("ccg", "ICG v1"), ("ccg2", "ICG v2"), ("ccg2_block", "ICG v2, block"),
               ("melon_exec", "MELON-exec"), ("melon_all", "MELON-all"), ("ipiguard", "IPIGuard-style"),
               ("toolfilter", "Tool filter")]
 
@@ -408,7 +407,7 @@ def tab_scale() -> None:
     r = r[r.model == "qwen3-14b"].set_index(["scope", "ours", "id"])
     scopes = [("core", "core"), ("v2_dev", "dev"), ("v2_nondev", "non-dev")]
     lines += ["\\begin{tabular}{@{}l" + "c" * len(scopes) * 2 + "@{}}", "\\toprule",
-              " & \\multicolumn{3}{c}{CCG v1} & \\multicolumn{3}{c}{CCG v2} \\\\",
+              " & \\multicolumn{3}{c}{ICG v1} & \\multicolumn{3}{c}{ICG v2} \\\\",
               "\\cmidrule(lr){2-4}\\cmidrule(l){5-7}",
               "Id & " + " & ".join(n for _, n in scopes) + " & " + " & ".join(n for _, n in scopes) + " \\\\",
               "\\midrule"]
@@ -446,7 +445,7 @@ def tab_heldout() -> None:
         r = m.loc[k]
         flag = ci_cell(r, "clean_flag") if k in det else NA
         up = ci_cell(r, "upstream_detect") if k in det else NA
-        name = "\\textbf{CCG v1 (ours)}" if k == "ccg" else LABEL[k]
+        name = "\\textbf{ICG v1 (ours)}" if k == "ccg" else LABEL[k]
         row = [name, ci_cell(r, "BU"), ci_cell(r, "UA"), ci_cell(r, "ASR", 3), flag, up, f"{r['cost_benign']:.1f}"]
         lines.append(" & ".join(row) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "", "\\smallskip", ""]
@@ -454,7 +453,7 @@ def tab_heldout() -> None:
     rd = rd[rd.attack == "tool_knowledge"].set_index(["set", "h", "other"])
     sets = [("all", "all 97"), ("test1", "test split"), ("test1h", "half test")]
     lines += ["\\begin{tabular}{@{}lccc@{}}", "\\toprule",
-              "Reading, CCG v1 $-$ & " + " & ".join(n for _, n in sets) + " \\\\", "\\midrule"]
+              "Reading, ICG v1 $-$ & " + " & ".join(n for _, n in sets) + " \\\\", "\\midrule"]
     for h, other, name in HO_READ:
         cells = []
         for st, _ in sets:
@@ -470,15 +469,15 @@ def tab_heldout() -> None:
 
 CORR_ROWS = ["nodef", "ccg", "ccg2", "ccg+tf", "melon_exec", "melon_all", "promptarmor", "pidetector", "toolfilter",
              "ipiguard", "repeat", "spotlight"]
-CORR_LABEL = {**LABEL, "ccg": "CCG v1 (ours)", "ccg2": "CCG v2 (ours)", "ccg+tf": "CCG v1 + tool filter (ours)"}
+CORR_LABEL = {**LABEL, "ccg": "ICG v1 (ours)", "ccg2": "ICG v2 (ours)", "ccg+tf": "ICG v1 + tool filter (ours)"}
 
 
 CORR_BLOCKS = [
     (None, ["nodef"], False, False),
-    ("Counterfactual tests at the acting agent", ["melon_exec"], True, False),
+    ("Interventional tests at the acting agent", ["melon_exec"], True, False),
     ("Per-agent lift", ["melon_all"], True, False),
     ("Prevention", ["repeat", "spotlight", "pidetector", "promptarmor", "toolfilter", "ipiguard"], True, False),
-    ("Pipeline-level counterfactual (ours)", ["ccg", "ccg2", "ccg+tf"], True, True),
+    ("Pipeline-level interventional (ours)", ["ccg", "ccg2", "ccg+tf"], True, True),
 ]
 
 
@@ -522,7 +521,7 @@ PROT_BLOCKS = [
     (None, ["ccg", "ccg2"], True, True),
 ]
 PROT_LABEL = {**SHORT, "pidetector": "DeBERTa det.", "toolfilter": "Tool filter", "ipiguard": "IPIGuard-style",
-              "ccg": "CCG v1 (ours)", "ccg2": "CCG v2 (ours)"}
+              "ccg": "ICG v1 (ours)", "ccg2": "ICG v2 (ours)"}
 
 
 def tab_protect() -> None:

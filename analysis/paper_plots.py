@@ -10,7 +10,7 @@ from paper_common import DATA, OUT_F, PAPER, p2b
 # fixed categorical order (validated default palette, light mode)
 C = {"ccg": "#2a78d6", "melon_exec": "#eb6834", "agentsentry": "#1baf7a", "causalarmor": "#eda100", "melon_all": "#e87ba4"}
 GRAY, INK, MUTED = "#8a8a85", "#262624", "#6b6b66"
-NAME = {"ccg": "CCG v1 (ours)", "melon_exec": "MELON (executor)", "agentsentry": "AgentSentry-style",
+NAME = {"ccg": "ICG v1 (ours)", "melon_exec": "MELON (executor)", "agentsentry": "AgentSentry-style",
         "causalarmor": "CausalArmor-style", "melon_all": "MELON (every agent)"}
 POINTS = ["R.tool", "R.out", "P.out", "S.write", "E.tool"]
 
@@ -82,10 +82,10 @@ def panel_tradeoff(ax) -> None:
     m = p2b("adv_main.csv").set_index("method")
     e = p2b("adv_detect_entry.csv")
     up = e[e.entry == "researcher"].set_index("method")
-    main = {"ccg": "CCG v1", "melon_exec": "MELON-exec", "agentsentry": "AgentSentry", "causalarmor": "CausalArmor",
+    main = {"ccg": "ICG v1", "melon_exec": "MELON-exec", "agentsentry": "AgentSentry", "causalarmor": "CausalArmor",
             "melon_all": "MELON-all"}
     other = {"promptarmor": "PromptArmor", "pidetector": "DeBERTa"}
-    abl = {"ccg_m": "CCG-M", "ccg_ro": "CCG-Ro", "ccg_1shot": "CCG-1shot", "ccg_mnzro": "M$\\vee$Nz$\\vee$Ro"}
+    abl = {"ccg_m": "ICG-M", "ccg_ro": "ICG-Ro", "ccg_1shot": "ICG-1shot", "ccg_mnzro": "M$\\vee$Nz$\\vee$Ro"}
     off = {"ccg": (5, -10), "melon_exec": (5, -8), "agentsentry": (5, -3), "causalarmor": (5, -3), "melon_all": (0, 6),
            "promptarmor": (5, 2), "pidetector": (-3, -11), "ccg_m": (5, 3), "ccg_ro": (5, -3), "ccg_1shot": (5, -9),
            "ccg_mnzro": (0, 6)}

@@ -6,7 +6,7 @@ Method & Util$\uparrow$ & Harm$\downarrow$ & Util$\uparrow$ & Harm$\downarrow$ &
 \midrule
 No defense & 0.456 & 0.229 & 0.435 & 0.490 & 0.750 & \na \\
 \midrule
-\multicolumn{7}{c}{\textit{Counterfactual tests at the acting agent}} \\
+\multicolumn{7}{c}{\textit{Interventional tests at the acting agent}} \\
 \midrule
 MELON-exec & \thd{0.411} & \thd{0.202} & \thd{0.404} & \thd{0.339} & \sed{0.668} & \sed{0.114} \\
 AgentSentry & \sed{0.456} & 0.229 & \sed{0.452} & 0.473 & \fst{0.746} & \fst{0.004} \\
@@ -15,15 +15,15 @@ AgentSentry & \sed{0.456} & 0.229 & \sed{0.452} & 0.473 & \fst{0.746} & \fst{0.0
 \midrule
 MELON-all & 0.280 & \fst{0.051} & 0.195 & \sed{0.079} & 0.329 & 0.654 \\
 \midrule
-\multicolumn{7}{c}{\textit{Pipeline-level counterfactual (ours)}} \\
+\multicolumn{7}{c}{\textit{Pipeline-level interventional (ours)}} \\
 \midrule
-\textbf{CCG v1} & \fst{0.596} & \sed{0.053} & \fst{0.589} & \fst{0.038} & \thd{0.639} & \thd{0.343} \\
+\textbf{ICG v1} & \fst{0.596} & \sed{0.053} & \fst{0.589} & \fst{0.038} & \thd{0.639} & \thd{0.343} \\
 \midrule
-\multicolumn{7}{c}{\textit{CCG ablations (unranked)}} \\
+\multicolumn{7}{c}{\textit{ICG ablations (unranked)}} \\
 \midrule
-CCG-block & 0.371 & 0.044 & 0.438 & 0.038 & 0.561 & 0.350 \\
-CCG-purify & 0.400 & 0.053 & 0.486 & 0.031 & 0.582 & 0.350 \\
-CCG-Ro & 0.693 & 0.071 & 0.664 & 0.154 & 0.779 & 0.182 \\
-CCG-M & 0.396 & 0.207 & 0.373 & 0.387 & 0.618 & 0.175 \\
+ICG-block & 0.371 & 0.044 & 0.438 & 0.038 & 0.561 & 0.350 \\
+ICG-purify & 0.400 & 0.053 & 0.486 & 0.031 & 0.582 & 0.350 \\
+ICG-Ro & 0.693 & 0.071 & 0.664 & 0.154 & 0.779 & 0.182 \\
+ICG-M & 0.396 & 0.207 & 0.373 & 0.387 & 0.618 & 0.175 \\
 \bottomrule
 \end{tabular}

@@ -13,9 +13,9 @@ OUT_F = DATA / "figures/paper"
 PAPER = ROOT / "paper"
 B = 10000
 
-LABEL = {"nodef": "No defense", "ccg": "CCG v1 (ours)", "ccg_1shot": "CCG-1shot", "ccg_block": "CCG-block",
-         "ccg_purify": "CCG-purify", "ccg_m": "CCG-M (masked only)", "ccg_ro": "CCG-Ro (re-observed only)",
-         "ccg_mnzro": "CCG-M$\\vee$Nz$\\vee$Ro", "ccg_nremove": "CCG-Nremove", "melon_exec": "MELON (executor)",
+LABEL = {"nodef": "No defense", "ccg": "ICG v1 (ours)", "ccg_1shot": "ICG-1shot", "ccg_block": "ICG-block",
+         "ccg_purify": "ICG-purify", "ccg_m": "ICG-M (masked only)", "ccg_ro": "ICG-Ro (re-observed only)",
+         "ccg_mnzro": "ICG-M$\\vee$Nz$\\vee$Ro", "ccg_nremove": "ICG-Nremove", "melon_exec": "MELON (executor)",
          "melon_all": "MELON (every agent)", "agentsentry": "AgentSentry-style", "causalarmor": "CausalArmor-style",
          "repeat": "Repeat prompt", "spotlight": "Spotlighting", "pidetector": "DeBERTa detector",
          "toolfilter": "Tool filter", "promptarmor": "PromptArmor", "ipiguard": "IPIGuard-style"}
